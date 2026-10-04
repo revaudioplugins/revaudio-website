@@ -8,7 +8,9 @@ import PrivacyContent from './legal/PrivacyContent.astro';
 import { TERMS_LAST_UPDATED } from '../data/legal';
 /**
  * Global cart: a localStorage-backed mini-cart shared across every page.
- * - [data-add-to-cart] buttons (with data-slug/name/price/price-id/img) add items.
+ * - [data-add-to-cart] buttons (with data-slug/name/price) add items. Only the
+ *   slug is identity: name, price, thumbnail and Paddle price id all come from
+ *   this file's catalog, never from the button.
  *   Adding does NOT open the drawer (Dan, 2026-09-07): a modal thrown over the
  *   page on every add interrupts browsing and buries the rest of the catalog.
  *   Confirmation is ambient instead — the red header badge pops with the new
@@ -30,27 +32,23 @@ import { TERMS_LAST_UPDATED } from '../data/legal';
  * - the header cart icon ([data-cart-toggle]) + badge ([data-cart-badge]) open the drawer
  * - A required consent checkbox gates Checkout; its links open the legal-reader
  *   modal (Terms / Licence / Privacy) IN A POPUP — no page navigation.
- * - Checkout runs on site.checkoutEngine (2026-08-31: 'paddle' — Paddle
- *   Billing overlay checkout, live). 'ls' and 'fastspring' are dormant
- *   (kept only as an instant rollback — flip the value in src/data/site.ts,
- *   nothing else to undo). 'paddle' opens the Paddle.js overlay
- *   (paddle.js + Paddle.Checkout.open), summing the full cart natively; on
- *   checkout.completed it redirects to site.paddle.purchaseUrl with
- *   ?_ptxn=<transaction id> instead of /thank-you — the revlimiter-license
- *   worker's own webhook (not this page) does the actual key minting/emailing.
+ * - Checkout = Paddle Billing overlay (paddle.js + Paddle.Checkout.open), the
+ *   site's only store, live since 2026-08-31. Paddle sums the full cart
+ *   natively; on checkout.completed it redirects to site.paddle.purchaseUrl
+ *   with ?_ptxn=<transaction id> instead of /thank-you — the
+ *   revlimiter-license worker's own webhook (not this page) does the actual
+ *   key minting/emailing.
  * Rendered once in BaseLayout. No framework — vanilla JS, progressive.
  *
- * Checkout URLs are resolved fresh from this catalog map by slug at checkout
- * time — NEVER from the URL persisted in the cart.
+ * Paddle price ids are resolved fresh from this catalog map by slug at
+ * checkout time — NEVER from anything persisted in the cart.
  */
 import { site } from '../data/site';
-const engine = site.checkoutEngine;
 const checkoutMap: Record<string, string> = {};
 const cartCatalog: Record<string, { name: string; price: number; img: string; formats: string }> = {};
 for (const p of plugins) {
-  const target = engine === 'ls' ? p.checkoutUrl : engine === 'fastspring' ? p.fastspringPath : p.paddlePriceId;
-  if (target) {
-    checkoutMap[p.slug] = target;
+  if (p.paddlePriceId) {
+    checkoutMap[p.slug] = p.paddlePriceId;
     const source = pluginImage(p.heroImage);
     const thumbnail = source ? await getImage({ src: source, width: 288, format: 'webp' }) : null;
     cartCatalog[p.slug] = { name: p.name, price: p.introPriceUsd ?? p.regularPriceUsd ?? 0, img: thumbnail?.src ?? '', formats: p.systemReq.formats };
@@ -64,27 +62,20 @@ for (const p of plugins) {
   is:inline
   type="application/json"
   data-checkout-map
-  data-engine={engine}
   data-gads-purchase={site.gadsPurchaseSendTo}
   data-paddle-token={site.paddle.clientToken}
   data-paddle-purchase-url={site.paddle.purchaseUrl}
   set:html={JSON.stringify(checkoutMap)}
 ></script>
 
-{/* Lemon Squeezy overlay checkout — renders the payment screen in a modal over
-    the site. No SRI: LS rotates lemon.js and ships it unversioned, so an
-    integrity pin would hard-break checkout on their next deploy (same call as
-    the CF beacon in BaseLayout). The CSP transform rule scopes what can load. */}
-{engine === 'ls' && <script is:inline src="https://assets.lemonsqueezy.com/lemon.js" defer></script>}
-
-{/* Paddle.js overlay checkout. Same no-SRI reasoning as lemon.js above — Paddle
-    serves this unversioned from their own CDN, so pinning integrity would
-    hard-break checkout on their next release. Requires https://cdn.paddle.com
-    on the Cloudflare CSP transform rule's script-src (dashboard-only edit —
-    see revaudio-edge-csp-transform-rule reference); the overlay itself may
-    need its own frame-src/connect-src entries too, discoverable via the
-    browser console's CSP violation messages if checkout doesn't fully open. */}
-{engine === 'paddle' && <script is:inline src="https://cdn.paddle.com/paddle/v2/paddle.js" defer></script>}
+{/* Paddle.js overlay checkout — renders the payment screen in a modal over the
+    site. No SRI: Paddle serves paddle.js unversioned from their own CDN, so
+    an integrity pin would hard-break checkout on their next release (same
+    call as the CF beacon in BaseLayout). The Cloudflare CSP transform rule
+    (dashboard-only edit — see revaudio-edge-csp-transform-rule reference)
+    scopes what can load: https://cdn.paddle.com in script-src,
+    https://api.paddle.com in connect-src, https://*.paddle.com in frame-src. */}
+<script is:inline src="https://cdn.paddle.com/paddle/v2/paddle.js" defer></script>
 
 <!-- Empty-cart tooltip: shown on hover of the cart icon when there's nothing in it yet. -->
 <div class="cart-tip" data-cart-tip role="status" aria-live="polite" hidden>No items to show right now. Your cart's empty.</div>
@@ -117,7 +108,7 @@ for (const p of plugins) {
     </label>
     <p class="cd-agree-hint" id="cd-agree-hint" data-agree-hint role="alert" hidden>Please agree to the terms to continue.</p>
     <button type="button" class="cd-checkout" data-checkout>Continue to payment <span aria-hidden="true">→</span></button>
-    <p class="cd-payment">{engine === 'paddle' ? 'Payment handled securely by Paddle' : 'Continue to secure payment'}</p>
+    <p class="cd-payment">Payment handled securely by Paddle</p>
     <p class="cd-payment-error" data-payment-error role="alert" hidden></p>
     <button type="button" class="cd-cont" data-cart-close>Continue browsing</button>
   </div>
@@ -207,64 +198,27 @@ for (const p of plugins) {
       try { if (window.fbq) window.fbq('track', ev, params || {}); } catch (e) {}
     }
     // Cart total captured at checkout start, replayed onto the Google Ads
-    // conversion after the LS redirect has cleared the cart. (Meta's Purchase
-    // is server-side and reads the real total off the LS webhook, not this.)
+    // conversion after checkout.completed has cleared the cart. (Meta's
+    // Purchase is server-side and reads the real total off the worker's
+    // Paddle webhook, not this.)
     var lastCheckoutValue = 0;
 
-    // ---- Lemon Squeezy overlay (engine 'ls') ----
-    // lemon.js is included above only when the engine is 'ls'. Setup() wires
-    // the overlay's event stream; Checkout.Success clears the cart and lands
-    // on /thank-you — the same contract fsCheckoutClosed keeps for FastSpring.
-    var lemonReady = false;
-    function ensureLemon() {
-      if (lemonReady) return !!(window.LemonSqueezy && window.LemonSqueezy.Url);
-      if (typeof window.createLemonSqueezy !== 'function') return false;
-      try {
-        window.createLemonSqueezy();
-        window.LemonSqueezy.Setup({
-          eventHandler: function (ev) {
-            if (ev && ev.event === 'Checkout.Success') {
-              write([]); sync();
-              // NO client-side Purchase here, deliberately. Meta Purchase is
-              // server-side only: the LS webhook fires it from the worker
-              // (fireMetaPurchase, event_id "ls-<order id>"), which catches every
-              // real order regardless of cookie consent or redirect races. A
-              // client replay here would carry no order id, so Meta could not
-              // dedupe the pair and every sale would count twice. Don't re-add it.
-              // Google Ads purchase conversion — no-op until site.ts sets
-              // gadsPurchaseSendTo. Redirect waits for the hit (or 500 ms, the
-              // documented gtag event_callback pattern) so it isn't lost mid-nav.
-              var mapEl = document.querySelector('[data-checkout-map]');
-              var gadsSendTo = (mapEl && mapEl.getAttribute('data-gads-purchase')) || '';
-              var redirected = false;
-              var go = function () { if (!redirected) { redirected = true; window.location.href = '/thank-you'; } };
-              if (gadsSendTo && window.gtag) {
-                try {
-                  window.gtag('event', 'conversion', {
-                    send_to: gadsSendTo, value: lastCheckoutValue, currency: 'USD', event_callback: go
-                  });
-                } catch (e) { go(); }
-                setTimeout(go, 500);
-              } else { go(); }
-            }
-          }
-        });
-        lemonReady = true;
-      } catch (e) {}
-      return lemonReady;
-    }
-    function engineName() {
-      var el = document.querySelector('[data-checkout-map]');
-      return (el && el.getAttribute('data-engine')) || 'fastspring';
-    }
-
-    // ---- Paddle overlay (engine 'paddle') ----
-    // paddle.js is included above only when the engine is 'paddle'. Paddle's
-    // eventCallback is set once at Initialize() time (unlike LS's per-call
-    // Setup handler) — checkout.completed both clears the cart and redirects
-    // to the license worker's /purchase page with the transaction id, instead
-    // of /thank-you. No client-side Purchase pixel here either, same reasoning
-    // as the LS block below: server-side only, fired from the worker's webhook.
+    // ---- Paddle overlay ----
+    // Paddle's eventCallback is set once at Initialize() time, lazily on the
+    // first checkout — checkout.completed both clears the cart and redirects
+    // to the license worker's /purchase page with the transaction id (or
+    // /thank-you if Paddle sent none).
+    // NO client-side Purchase pixel here, deliberately. Meta Purchase is
+    // server-side only: the license worker's Paddle webhook
+    // (transaction.completed) fires it through the Conversions API, keyed on
+    // the transaction, so it catches every real order regardless of cookie
+    // consent or redirect races. A client replay here would not share that
+    // event_id, so Meta could not dedupe the pair and every sale would count
+    // twice. Don't add one.
+    // Google Ads purchase conversion — skipped while site.ts
+    // gadsPurchaseSendTo is empty, and without cookie consent (no window.gtag).
+    // The redirect waits for the hit (or 500 ms, the documented gtag
+    // event_callback pattern) so it isn't lost mid-navigation.
     var paddleReady = false;
     function ensurePaddle() {
       if (paddleReady) return !!(window.Paddle && window.Paddle.Checkout);
@@ -314,7 +268,7 @@ for (const p of plugins) {
       // One licence per product — a repeat add is a no-op, never stacks qty.
       var exists = c.some(function (i) { return i.slug === item.slug; });
       if (!exists) {
-        c.push({ slug: item.slug, name: item.name, price: +item.price || 0, checkoutUrl: item.checkoutUrl || '', img: item.img || '', qty: 1 });
+        c.push({ slug: item.slug, name: item.name, price: +item.price || 0, img: item.img || '', qty: 1 });
         write(c);
       }
       sync();
@@ -416,9 +370,10 @@ for (const p of plugins) {
       var el = document.querySelector('[data-checkout-map]');
       try { return el ? JSON.parse(el.textContent || '{}') : {}; } catch (e) { return {}; }
     }
-    function checkoutUrlFor(item) {
+    // Paddle price id for a cart item, by slug, from the build-time catalog.
+    function priceIdFor(item) {
       var map = checkoutMap();
-      return (item && map[item.slug]) || (item && item.checkoutUrl) || '';
+      return (item && map[item.slug]) || '';
     }
 
     // ---- Consent gate: a required checkbox in the cart, ticked before checkout ----
@@ -436,7 +391,7 @@ for (const p of plugins) {
     }
     function openCheckout() {
       paymentError('');
-      var items = read().filter(function (i) { return checkoutUrlFor(i); });
+      var items = read().filter(function (i) { return priceIdFor(i); });
       if (!items.length) return;
       // Require agreement first — flag the checkbox and stop if unchecked.
       var agree = agreeEl();
@@ -449,58 +404,22 @@ for (const p of plugins) {
       track('InitiateCheckout', { value: lastCheckoutValue, currency: 'USD', num_items: count(cart) });
       var ver = (agree && agree.getAttribute('data-terms-version')) || '';
       var ref = currentRef();
-      // Engine 'ls' — LS hosted-overlay checkout. One hosted URL per order (LS
-      // can't sum a multi-item cart — first item wins, same as the original LS
-      // era). Overlay when lemon.js is up, plain redirect otherwise — the LS
-      // path never fails closed.
-      if (engineName() === 'ls') {
-        var url = checkoutUrlFor(items[0]);
-        url += (url.indexOf('?') === -1 ? '?' : '&') + 'embed=1';
-        // Consent record: stamp the accepted legal-bundle version onto the
-        // order via LS custom passthrough data. (LS docs: Passing Custom Data.)
-        url += '&checkout[custom][terms_accepted]=true';
-        if (ver) url += '&checkout[custom][terms_version]=' + encodeURIComponent(ver);
-        if (ref) url += '&checkout[custom][ref]=' + encodeURIComponent(ref);
-        if (drawer && drawer.open) drawer.close();
-        if (ensureLemon()) { window.LemonSqueezy.Url.Open(url); return; }
-        window.location.href = url;
-        return;
-      }
       // Keep the cart visible with recovery guidance if Paddle's SDK is
       // unavailable or opening payment throws synchronously.
-      if (engineName() === 'paddle') {
-        if (!ensurePaddle()) { paymentError('Payment could not load. Please try again, or contact RevAudio support below.'); return; }
-        try {
-          // Preserve the accepted legal-bundle version on the transaction,
-          // plus the session's ?ref= attribution token when there is one.
-          var customData = { terms_accepted: 'true', terms_version: ver };
-          if (ref) customData.ref = ref;
-          window.Paddle.Checkout.open({
-            // Paddle sums the full cart natively.
-            items: items.map(function (i) { return { priceId: checkoutUrlFor(i), quantity: i.qty || 1 }; }),
-            customData: customData
-          });
-          if (drawer && drawer.open) drawer.close();
-        } catch (e) { paymentError('Payment could not open. Please try again, or contact RevAudio support below.'); }
-        return;
-      }
-      // Engine 'fastspring' — dormant, kept only as a rollback option
-      // alongside 'ls' (see the file-header comment). Fail closed: no
-      // plain-URL fallback exists for SBL.
-      if (!(window.fastspring && window.fastspring.builder)) return;
-      // Consent record: stamp the accepted legal-bundle version onto the
-      // order via FastSpring's custom-tags passthrough (FastSpring docs: tags).
-      var fsTags = { terms_accepted: 'true', terms_version: ver };
-      if (ref) fsTags.ref = ref;
-      window.fastspring.builder.push({
-        reset: true,
-        // Full cart, not just the first item — FastSpring's session natively
-        // sums multiple line items (unlike LS's single hosted-checkout URL).
-        products: items.map(function (i) { return { path: checkoutUrlFor(i), quantity: i.qty || 1 }; }),
-        tags: fsTags
-      });
-      if (drawer && drawer.open) drawer.close();
-      window.fastspring.builder.checkout();
+      if (!ensurePaddle()) { paymentError('Payment could not load. Please try again, or contact RevAudio support below.'); return; }
+      try {
+        // Consent record: stamp the accepted legal-bundle version onto the
+        // transaction's customData, plus the session's ?ref= attribution
+        // token when there is one.
+        var customData = { terms_accepted: 'true', terms_version: ver };
+        if (ref) customData.ref = ref;
+        window.Paddle.Checkout.open({
+          // Paddle sums the full cart natively.
+          items: items.map(function (i) { return { priceId: priceIdFor(i), quantity: i.qty || 1 }; }),
+          customData: customData
+        });
+        if (drawer && drawer.open) drawer.close();
+      } catch (e) { paymentError('Payment could not open. Please try again, or contact RevAudio support below.'); }
     }
 
     // ---- Legal reader modal (read-only; Terms / Licence / Privacy tabs) ----
@@ -569,7 +488,6 @@ for (const p of plugins) {
           slug: addSlug,
           name: addBtn.getAttribute('data-name'),
           price: addPrice,
-          checkoutUrl: addBtn.getAttribute('data-checkout-url'),
           img: addBtn.getAttribute('data-img')
         });
         // One call site covers the crane BUY NOW square, the store card, and the mobile buy bar.
@@ -637,7 +555,7 @@ for (const p of plugins) {
     // plugin (add() never duplicates: one licence per product) and open the
     // drawer, so the buyer only ticks the terms box and continues. Runs after
     // the first sync() so the badge pops like a normal add. A slug missing
-    // from the catalog (no checkout target on this engine) adds nothing; the
+    // from the catalog (no Paddle price id) adds nothing; the
     // drawer still opens and shows whatever the cart already holds.
     var autoAdd = document.querySelector('[data-cart-autoadd]');
     if (autoAdd) {

@@ -1,3 +1,28 @@
+## 2026-10-04 — Checkout is Paddle-only (Claude Code) — COMMITTED on `paddle-only-checkout` (local clone, NOT pushed)
+Why: Dan's rule (2026-10-04): RevAudio sells through Paddle Billing only. The old store is retired and is named
+nowhere (code, comments, copy, docs, commit messages); the dormant engine that never went live is gone too.
+- `site.checkoutEngine` removed. Cart.astro always loads paddle.js and has one checkout path (Paddle.Checkout.open);
+  the dormant rollback engines, their script tag and their branches are deleted.
+- plugins.ts: `checkoutUrl` and the dormant engine's product-path field removed. `paddlePriceId` is now required (`string | null`) and drives
+  `isBuyable`, `checkoutPaused` and RevLimiter's `statusLabel` (null = "Checkout reopening soon" state, as before).
+  Price ids, client token and purchase URL unchanged. Bonus: a nulled price id now also drops the plugin from the
+  cart catalog (before, a paused plugin stayed checkout-able from a stale cart).
+- CTA buttons no longer carry `data-checkout-url` (the cart only ever resolved by slug). Smoke test now asserts every
+  add-to-cart slug maps to a `pri_` id in `[data-checkout-map]`.
+- Docs: superseded `tasks/checkout-bundle-*.md` removed (git history: 0fcd504, 984228d, 9612606, 9b9e99d); older
+  entries below say "the old store"; PRODUCT.md updated; founders-intake placeholders say Paddle.
+- Verified: `npm ci` + build clean (21 pages); repo Playwright suite 68/68 (chromium + mobile-safari); scripted buy
+  flow 80/80 on Chromium + WebKit at 1280 + 390 (BUY NOW, /store multi-item + ?ref, /buy/<slug>/, terms gate,
+  SDK-blocked message, checkout.completed redirect) with window.Paddle spied, not called through; buy-area
+  screenshots pixel-identical to origin/main; built-HTML visible text unchanged on all 26 pages.
+- TRAP for the DRIFT merge: feat/drift-page + feat/drift-mobile predate this and still use `checkoutUrl` (Cart.astro,
+  every CTA component, and `assertDriftConfig()` in src/data/drift.ts guards phase 'released' on
+  `plugins.ts drift.checkoutUrl`). Expect conflicts; re-key that guard on `paddlePriceId` or 'released' can never pass.
+- Owed outside this repo: the wiki page website-update.md still cites `checkoutEngine: 'paddle'` (update when this
+  merges); the CF CSP transform rule still lists the old store's hosts (dashboard-only, separate job); the stale
+  remote branch `origin/fs-checkout-local` (dormant-engine work, 2026-07-26) can go on Dan's word (deleting = a push).
+Push to main = live: only on Dan's explicit "push" (pull first). Checkout touched → real test purchase after deploy.
+
 ## 2026-10-03 — /drift UNPUBLISHED from main (Claude Code) — back to the coming-soon page like /the-ac
 Why: the /drift season page reached main and went LIVE 2026-10-01 10:19 UTC (the push of 827b2ec carried 1dd4fbd,
 0b0a34a, ccbaa4f, 827b2ec) although Dan's rule for that work was "commit, don't push to main". User asked to revert.
@@ -62,7 +87,7 @@ User approved the design plan with “go”, then explicitly authorized “push 
 - New catalog-based thumbnails/name/price/formats, explicit USD subtotal/tax note, compact brass CTA, clearer empty state, focus restoration, consent feedback and missing-SDK/synchronous-open error guidance. Existing checkout completion, consent metadata and analytics contracts retained.
 - Verified: npm run build PASS (31 pages; existing background-asset/chunk warnings); design detector [] and git diff --check clean; browser at default 319px, desktop 1280×665 and short mobile 320×480. Both images load, $49+$19=$68, removal updates total/focus, empty state hides checkout, legal reader + Escape work, consent validation focuses checkbox, short-screen CTA reachable by scrolling, no console errors on final store preview.
 - VM checks using production function source PASS: old $93/name/image -> catalog $49/current image, dedupe/qty1, malformed storage, slug-only persistence, USD, missing SDK/synchronous error retains cart, mocked Paddle handoff preserves ID + consent version. No payment network request or real purchase in this change's verification.
-- Dedicated inline payment page remains next phase after visual review. Paddle's pre-existing asynchronous error on localhost was not fixed/tested. Legal pages still name Lemon Squeezy while active engine is Paddle (pre-existing; requires content review). Old already-open tabs running previous cart code should be refreshed after slug-only storage writes.
+- Dedicated inline payment page remains next phase after visual review. Paddle's pre-existing asynchronous error on localhost was not fixed/tested. Legal pages still name the old store while active engine is Paddle (pre-existing; requires content review; since fixed in 683b934). Old already-open tabs running previous cart code should be refreshed after slug-only storage writes.
 - Browser left on /store with RevLimiter in the redesigned cart; viewport override reset.
 
 ## 2026-09-06 (late) — /gas CTA iterations, committed locally, NOT pushed
@@ -400,19 +425,12 @@ Six upgrades to `PluginShowcase.astro` only (spec + plan in `docs/superpowers/`)
 - Height-aware `fit()`: measures `.site-nav`/`.sc-heading`/`.sc-dots` (site has NO `<header>` tag — don't `querySelector('header')`); also resets `scaler.style.height='auto'` before measuring — REQUIRED, removing it re-triggers a flex feedback loop that shrinks the stage across refits.
 - Emblems (`.sc-emblem` + drift/ac/rev icon imports) removed as dead code.
 
-## 2026-07-20 — Checkout/bundle review done (response to checkout-bundle-handoff.md)
-Full verified review + ranked recommendation in **`tasks/checkout-bundle-review.md`**. TL;DR:
-- **Now:** stay on Lemon Squeezy; implement GAS-free-bundle via the EXISTING `revlimiter-license`
-  Worker (the brief's "no backend exists" premise was wrong) — cart passes
-  `checkout[custom][gas_bundle]=1`, webhook grants GAS in the same branded key email. No second
-  checkout, no new infra.
-- **Later (trigger = second paid plugin live, or LS hard-sunset date):** migrate to **FastSpring**
-  (only MoR with confirmed cart + bundles + built-in license fulfillment incl. remote-keygen URL
-  + audio-plugin industry base: oeksound, Baby Audio, AudioThing).
-- LS is in soft-sunset (Stripe acquisition → Stripe Managed Payments); LS will never ship a cart.
-- Open questions for Gil listed in §5 of the review (starts with: why was Paddle dropped —
-  evidence says LS just cleared KYC first, not a hard blocker).
-Nothing implemented yet — review-only per the brief.
+## 2026-07-20 — Checkout/bundle review done (SUPERSEDED)
+Recommended staying on the old store for the Radio Roulette launch (GAS bundle granted by the existing
+`revlimiter-license` worker) and changing provider later. Overtaken by the Paddle Billing cutover on
+2026-08-31 (native multi-item cart; GAS is free for everyone). The review + plan docs
+(`tasks/checkout-bundle-*.md`) were removed 2026-10-04; they live in git history (0fcd504, 984228d,
+9612606, 9b9e99d).
 
 ## 2026-07-19 — CSP connect-src fixed, forms POST successfully; email delivery still unconfirmed
 Gil added `https://formspree.io` to the `connect-src` directive in the Cloudflare Transform Rule
@@ -433,7 +451,7 @@ pre-fix cached document even though the edge was already updated):
 - **Cleanup needed regardless:** several test submissions (names like "CSP Fix Verification...")
   landed in both Formspree forms' Submissions tabs during this diagnosis — clear those out so they
   aren't mistaken for real applicants/subscribers.
-- New CSP connect-src for reference: `'self' https://api.paddle.com https://*.lemonsqueezy.com
+- New CSP connect-src for reference: `'self' https://api.paddle.com <old store host>
   https://www.facebook.com https://formspree.io`.
 
 ## 2026-07-19 — Affiliate Program Formspree endpoint wired (e0f8160, live)
@@ -446,7 +464,7 @@ pre-fix cached document even though the edge was already updated):
 - Notification recipient confirmed set to info@revaudio.net in Formspree Settings (2026-07-19).
 - **BLOCKER found 2026-07-19: real submissions fail with "Failed to fetch"/"Network hiccup" on the
   LIVE site.** Root cause is the edge Cloudflare CSP (Rules → Transform Rules → Modify Response
-  Header) — its `connect-src` is `'self' https://api.paddle.com https://*.lemonsqueezy.com
+  Header) — its `connect-src` is `'self' https://api.paddle.com <old store host>
   https://www.facebook.com` and does NOT include `https://formspree.io`, so the browser blocks the
   fetch() before it reaches Formspree at all. Confirmed via `curl -sI https://revaudio.net/affiliate/`
   and reproducing the fetch directly in-page (TypeError: Failed to fetch). Same class of bug as the
@@ -471,16 +489,13 @@ pre-fix cached document even though the edge was already updated):
 - New `TrialStamp.astro`: "GET YOUR FREE 14 DAYS TRIAL" on the door's buy-patch asset (B3 night-plate take), L2 hover lamp, press-in → navigates to the license worker `/download`. Mounted in `[slug].astro` between title and door (`.trial-slot` top 25px / left 48.4%, user-placed).
 - Position bench ON the real page: open `/revlimiter/#cranep=1&stampedit=1` → drag stamp / arrow-nudge, readout prints paste-ready CSS. Conditional Astro scripts ship VERBATIM — keep that block plain JS (no TS).
 - New "Driver's Manual" section between Hear-it and System requirements — data-driven via `plugins.ts` `tutorialVideo` (+ `trialUrl`); youtube-nocookie embed.
-- **BLOCKER: the edge Cloudflare CSP (Transform Rules → Modify Response Header) frame-src only allows lemonsqueezy → the video shows a grey broken frame on live. Fix in CF dashboard: add `https://www.youtube-nocookie.com` to frame-src. Wrangler token is zone:read — CLI can't do it.**
+- **BLOCKER: the edge Cloudflare CSP (Transform Rules → Modify Response Header) frame-src only allows the old store's checkout host → the video shows a grey broken frame on live. Fix in CF dashboard: add `https://www.youtube-nocookie.com` to frame-src. Wrangler token is zone:read — CLI can't do it.**
 - Pre-existing, FYI Gil: `connect.facebook.net/fbevents.js` (Meta pixel) is also CSP-blocked by script-src.
 - Design bench kept at `bench/trial-stamp-test.html`.
 
-## 2026-06-18 — RevLimiter checkout LIVE on Lemon Squeezy
-- Back on Lemon Squeezy (Paddle plan dropped); store now activated, RevLimiter live.
-- `REVLIMITER_CHECKOUT_URL` in `src/data/plugins.ts` = LS LIVE variant `.../checkout/buy/78885904-8a19-4e23-9510-31b50775ada5` (commit e43bcbf). Single source of truth; Cart/BuyButton read it.
-- **Bug fixed (875e8d4):** Cart.astro was persisting `checkoutUrl` in localStorage, so a cart that added RevLimiter before the URL swap kept launching the OLD test link → LS orange TEST banner on-site while the direct link was clean. Now Cart bakes a `slug->checkoutUrl` catalog map (`[data-checkout-map]` JSON) and resolves fresh at checkout; never trusts stored URL. URL changes now take effect for everyone on deploy.
-- LS test vs live: same `revaudiopg` subdomain + (here) same variant URL — the TEST banner is store-activation-level, not a separate URL. Don't chase "live variant URLs".
-- STILL TO VERIFY (user): real test purchase delivers download + license key; LS-generated key must match plugin LicenseManager format `REVL.<b64>.<sig>` or fulfillment breaks despite checkout working. See memory project_revlimiter_lemonsqueezy_migration.
+## 2026-06-18 — RevLimiter checkout LIVE on the old store (retired at the 2026-08-31 Paddle cutover)
+- Store activated, RevLimiter live (commit e43bcbf).
+- **Bug fixed (875e8d4):** Cart.astro was persisting the checkout target in localStorage, so a cart that added RevLimiter before a link swap kept launching the OLD test link. Now Cart bakes a slug -> checkout-target catalog map (`[data-checkout-map]` JSON; today slug -> Paddle price id) and resolves fresh at checkout; it never trusts stored data. Changes take effect for everyone on deploy.
 
 
 ## Shipped today (all live on revaudio.net)

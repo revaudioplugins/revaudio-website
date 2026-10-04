@@ -3,20 +3,19 @@
  *
  * Lifecycle:
  *   status: 'in-development' → no Buy CTA, only waitlist
- *   status: 'beta'           → Buy CTA shows but no checkoutUrl until product live
- *   status: 'live'           → Buy CTA active, set checkoutUrl to the Lemon Squeezy buy link
+ *   status: 'beta'           → Buy CTA shows but no paddlePriceId until product live
+ *   status: 'live'           → Buy CTA active, set paddlePriceId to the plugin's Paddle price (pri_...)
  *
  * ARRAY ORDER IS THE STORE ORDER: /store renders this list as-is, so shipping
  * plugins lead and in-development ones trail. Nothing else depends on order
  * (Header/Cart/TrialGateModal look plugins up by slug).
  *
  * Prices are intent — flip when commerce launches.
- * Checkout: engine-switched in src/data/site.ts (checkoutEngine). 2026-08-03:
- * 'ls' — Lemon Squeezy re-activated as the interim engine (checkoutUrl) while
- * FastSpring onboarding finishes (fastspringPath, ready to flip to). The
- * site-wide trial gate is LIFTED for the paid plugins; GAS keeps
- * `trialGateActive` on purpose — its email-gate IS the free download's
- * delivery mechanism, not a checkout pause.
+ * Checkout: Paddle Billing overlay (Cart.astro + site.paddle in
+ * src/data/site.ts), keyed on each plugin's `paddlePriceId`. The site-wide
+ * trial gate is LIFTED for the paid plugins; GAS keeps `trialGateActive` on
+ * purpose — its email-gate IS the free download's delivery mechanism, not a
+ * checkout pause.
  */
 
 export type PluginStatus = 'in-development' | 'beta' | 'live';
@@ -108,18 +107,12 @@ export interface Plugin {
   bundleNote?: string;
   introPriceUsd: number | null;
   regularPriceUsd: number | null;
-  /** Lemon Squeezy hosted checkout URL. Null until wired → product shows the "checkout reopening" state. */
-  checkoutUrl: string | null;
-  /** FastSpring product path (Store Builder Library) — the catalog SKU/path
-   *  configured in the FastSpring storefront admin, NOT a URL. Kept alongside
-   *  checkoutUrl (LS) so the checkout engine can roll back by just switching
-   *  which one Cart.astro reads. */
-  fastspringPath?: string | null;
-  /** Paddle Billing price id (pri_...) for this plugin's checkout item.
-   *  Read by Cart.astro when site.checkoutEngine is 'paddle'. Null/absent for
-   *  free plugins (no checkout at all). */
-  paddlePriceId?: string | null;
-  /** True while a live product has no working checkout yet (checkoutUrl not set). */
+  /** Paddle Billing price id (pri_...), the item Cart.astro sends to
+   *  Paddle.Checkout.open. Null until wired → a live paid product shows the
+   *  "checkout reopening" state (checkoutPaused). Null for free and
+   *  in-development plugins (no checkout at all). */
+  paddlePriceId: string | null;
+  /** True while a live product has no working checkout yet (paddlePriceId not set). */
   checkoutPaused: boolean;
   /** Discount code the buyer must enter at checkout to get the intro price. */
   promoCode?: string;
@@ -128,7 +121,7 @@ export interface Plugin {
   isFree?: boolean;
   /** Hosted installer URL for free plugins. Null until the build is packaged
    *  and uploaded — product page shows a "download coming soon" waitlist
-   *  state instead (mirrors checkoutUrl's null-state convention above). */
+   *  state instead (mirrors paddlePriceId's null-state convention above). */
   downloadUrl?: string | null;
   demoUrl: string | null;
   releaseTarget: string;
@@ -173,18 +166,17 @@ const baseSystemReq: SystemReq = {
   daws: 'Cubase 12+, Studio One 6+, Reaper 7+, Ableton Live 11+, FL Studio 21+, Pro Tools 2023+, Logic Pro 11+',
 };
 
-// RevLimiter — Lemon Squeezy hosted checkout URL. List price $49 (partner call
-// 2026-08-04). The "no sales" posture was dropped 2026-09-24 (Dan); no discount
-// code rides this URL today, but one may.
-// VERIFY on the next test purchase: LS list price must show $49 (the LS-side
-// variant price change is Yoni/Gil's lane).
-const REVLIMITER_CHECKOUT_URL: string | null = 'https://revaudiopg.lemonsqueezy.com/checkout/buy/78885904-8a19-4e23-9510-31b50775ada5';
+// RevLimiter — Paddle Billing price id (live since the 2026-08-31 cutover).
+// List price $49 (partner call 2026-08-04). The "no sales" posture was dropped
+// 2026-09-24 (Dan); no discount code rides this checkout today, but one may.
+// The amount Paddle charges is set on this price in the Paddle dashboard, so
+// keep it in step with introPriceUsd below. Null pauses checkout: the product
+// flips to the "checkout reopening" state everywhere.
+const REVLIMITER_PADDLE_PRICE_ID: string | null = 'pri_01m18vcv5f42cdbv5bzxhm94n1';
 
-// Radio Roulette — Lemon Squeezy hosted checkout URL. Interim: we're
-// migrating the whole payment system to FastSpring, but this LS variant
-// covers checkout in the meantime until that account is approved.
-// Reopened 2026-07-23 — fixes are in, checkout is back on.
-const RADIOROULETTE_CHECKOUT_URL: string | null = 'https://revaudiopg.lemonsqueezy.com/checkout/buy/884e8eb9-903e-497d-a9ec-41153a6b1738';
+// Radio Roulette — Paddle Billing price id (live since the 2026-08-31
+// cutover). Same dashboard-amount and null-state rules as RevLimiter's.
+const RADIOROULETTE_PADDLE_PRICE_ID: string | null = 'pri_01m18vmkdae9kqqcrxc02ka753';
 
 // GAS — always free, no checkout. Ships via the same download portal as
 // RevLimiter's trial (also linked from the header "Downloads" nav).
@@ -204,21 +196,18 @@ export const plugins: Plugin[] = [
     longPitch:
       'Multi-band compression, analog-modelled saturation, and an adaptive limiter, chained the way a top-tier mastering engineer would chain them, under a true-peak ceiling at oversampled rate.',
     status: 'live',
-    statusLabel: REVLIMITER_CHECKOUT_URL ? 'Available now' : 'Checkout reopening soon',
+    statusLabel: REVLIMITER_PADDLE_PRICE_ID ? 'Available now' : 'Checkout reopening soon',
     // $49 list price (partner call 2026-08-04). No was-price anchor or promo
     // code today, so discountPct() returns null and no "launch sale" tag renders.
     // The "no sales" posture was dropped 2026-09-24 (Dan): a real regularPriceUsd
     // anchor is allowed again once RevLimiter has actually sold at it.
     introPriceUsd: 49,
     regularPriceUsd: null,
-    checkoutUrl: REVLIMITER_CHECKOUT_URL,
-    fastspringPath: 'revlimiter',
-    paddlePriceId: 'pri_01m18vcv5f42cdbv5bzxhm94n1',
-    checkoutPaused: !REVLIMITER_CHECKOUT_URL,
-    // Gate lifted 2026-08-03: checkout re-opened on the LS interim engine
-    // (site.checkoutEngine) — BUY is a real add-to-cart again and the door's
-    // painted trial line carries the trial offer. Re-set to true only if
-    // checkout pauses again.
+    paddlePriceId: REVLIMITER_PADDLE_PRICE_ID,
+    checkoutPaused: !REVLIMITER_PADDLE_PRICE_ID,
+    // Gate lifted 2026-08-03: checkout re-opened — BUY is a real add-to-cart
+    // again and the door's painted trial line carries the trial offer. Re-set
+    // to true only if checkout pauses again.
     trialGateActive: false,
     demoUrl: null,
     releaseTarget: 'Q3 2026',
@@ -302,10 +291,8 @@ export const plugins: Plugin[] = [
     cardThumbBare: true,
     introPriceUsd: 19,
     regularPriceUsd: null,
-    checkoutUrl: RADIOROULETTE_CHECKOUT_URL,
-    fastspringPath: 'radio-roulette',
-    paddlePriceId: 'pri_01m18vmkdae9kqqcrxc02ka753',
-    checkoutPaused: !RADIOROULETTE_CHECKOUT_URL,
+    paddlePriceId: RADIOROULETTE_PADDLE_PRICE_ID,
+    checkoutPaused: !RADIOROULETTE_PADDLE_PRICE_ID,
     // Gate lifted 2026-08-03 with RevLimiter's — see that entry. Re-set to
     // true only if checkout pauses again.
     trialGateActive: false,
@@ -378,13 +365,14 @@ export const plugins: Plugin[] = [
     cardThumbMaxWidthPct: 40,
     introPriceUsd: null,
     regularPriceUsd: null,
-    checkoutUrl: null,
+    paddlePriceId: null,
     checkoutPaused: false,
     isFree: true,
     downloadUrl: GAS_DOWNLOAD_URL,
-    // Checkout paused site-wide during the payment-provider migration
-    // (2026-07-26) — every download CTA opens TrialGateModal instead. Drop
-    // this once checkout's back.
+    // Set 2026-07-26 with the site-wide checkout pause, and kept on purpose
+    // after the paid plugins' gate lifted (see the file header): every GAS
+    // download CTA opens TrialGateModal, whose email gate IS the free
+    // download's delivery. Dropping it swaps those CTAs for direct links.
     trialGateActive: true,
     demoUrl: null,
     releaseTarget: 'Available now',
@@ -429,7 +417,7 @@ export const plugins: Plugin[] = [
     statusLabel: 'In development',
     introPriceUsd: null,
     regularPriceUsd: null,
-    checkoutUrl: null,
+    paddlePriceId: null,
     checkoutPaused: false,
     demoUrl: null,
     releaseTarget: '2026',
@@ -461,7 +449,7 @@ export const plugins: Plugin[] = [
     statusLabel: 'In development',
     introPriceUsd: null,
     regularPriceUsd: null,
-    checkoutUrl: null,
+    paddlePriceId: null,
     checkoutPaused: false,
     demoUrl: null,
     releaseTarget: '2026',
@@ -487,7 +475,7 @@ export const bySlug = (slug: string) => plugins.find((p) => p.slug === slug);
  *  'radioroulette'); the flatten covers all current and conventional names. */
 export const dlGateId = (p: Plugin) => p.slug.replace(/-/g, '');
 
-export const isBuyable = (p: Plugin) => p.status === 'live' && !!p.checkoutUrl;
+export const isBuyable = (p: Plugin) => p.status === 'live' && !!p.paddlePriceId;
 
 export const fmtPrice = (usd: number | null) => (usd == null ? '—' : `$${usd}`);
 

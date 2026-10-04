@@ -75,11 +75,18 @@ test('plugin detail page renders its buy CTA', async ({ page }) => {
   await expect(page.locator('.buy-block, .crane-buy').first()).toBeVisible();
 });
 
-test('buyable plugin exposes a checkout URL, not a dead button', async ({ page }) => {
+// The cart resolves every item's Paddle price id from its build-time catalog
+// map ([data-checkout-map], keyed by slug), never from the button, so a button
+// whose slug isn't in that map adds nothing a checkout could charge for.
+test('buyable plugin resolves to a Paddle price id, not a dead button', async ({ page }) => {
   await page.goto('/store');
-  const addToCart = page.locator('[data-add-to-cart]').first();
-  if (await addToCart.count()) {
-    const checkoutUrl = await addToCart.getAttribute('data-checkout-url');
-    expect(checkoutUrl, 'add-to-cart button is missing a checkout URL').toBeTruthy();
+  const slugs = await page
+    .locator('[data-add-to-cart]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('data-slug') ?? ''));
+  const map: Record<string, string> = JSON.parse(
+    (await page.locator('[data-checkout-map]').textContent()) || '{}'
+  );
+  for (const slug of slugs) {
+    expect(map[slug], `add-to-cart for "${slug}" has no Paddle price id`).toMatch(/^pri_/);
   }
 });

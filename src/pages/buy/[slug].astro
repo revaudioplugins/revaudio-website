@@ -6,8 +6,8 @@
    payment. A ?ref=<token> on the link is remembered for the session and
    rides the checkout as customData.ref (also Cart.astro).
 
-   One route per PAID plugin with a Paddle price id that is actually on sale
-   (isBuyable) — free plugins have no checkout, and a link to a plugin that
+   One route per PAID plugin that is actually on sale (isBuyable: live with a
+   Paddle price id) — free plugins have no checkout, and a link to a plugin that
    isn't buyable would open a cart that can't transact. noindex: it's a
    checkout shortcut, not a landing page (also filtered out of the sitemap in
    astro.config.mjs). Static like every other route: GitHub Pages serves
@@ -20,7 +20,7 @@ import { pluginImage } from '../../lib/images';
 
 export function getStaticPaths() {
   return plugins
-    .filter((p) => isBuyable(p) && !p.isFree && !!p.paddlePriceId)
+    .filter((p) => isBuyable(p) && !p.isFree)
     .map((p) => ({ params: { slug: p.slug }, props: { plugin: p } }));
 }
 

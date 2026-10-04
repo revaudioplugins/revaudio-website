@@ -135,7 +135,6 @@ const thumbStyle = [
     data-slug={plugin.slug}
     data-name={plugin.name}
     data-price={plugin.regularPriceUsd ?? plugin.introPriceUsd}
-    data-checkout-url={plugin.checkoutUrl}
   >Add to cart</button>
 )}
 {showCart && !gated && plugin.isFree && plugin.downloadUrl && (
