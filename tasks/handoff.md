@@ -1,3 +1,33 @@
+## 2026-10-08 — GAS Mixer LIVE on /gas + new transport on both players (Claude Code `revaudio-7f`, Yoni's laptop) — DONE, pushed (Yoni: "push" / "deploy and push")
+
+Claim closed 2026-10-08. Nothing in flight. Plan and every decision: `tasks/gas-mixer-plan.md`.
+
+- **LIVE on /gas:** "Hear it" under the one-screen hero. It is a `<gas-mixer>` web component generated from
+  `bench/gas-mixer-bench.html` by `tools/gas-mixer/export_component.py` into `public/gas-mixer/`.
+  - Desktop: a DAW-style console with 3 tracks (drums, bass, instruments). Each track has a brass tag, volume, S, M,
+    the GAS knob (5 detents 0 2 4 6 8 on Yoni's real GAS 0.3.1 renders, MIX 50 %, loudness-matched to DRY) and a
+    waveform lane.
+  - Master row: chrome piano-key deck, GAS jewel (dry / gas), LCD, fuel gauge, RevLimiter preview, START (opens
+    the page's download gate).
+  - Phones (< 760 px): one GAS knob for the whole beat.
+  - Memory: only DRY + the current step is decoded.
+- **Both players (GAS + Radio Roulette):** new PLAY / STOP = XL chrome piano keys + a rolling tape counter (Yoni
+  picked "A" on `bench/transport-bench.html`). The GAS frame is worn brass patina.
+- **Rebuild:**
+  - stems: `tools/gas-mixer/process_stems.py` (source WAVs in `C:\shirimmmmmm\`)
+  - art: `gen_assets.py` (needs OPENAI_API_KEY) + `process_gen.py`
+  - export: `tools/gas-mixer/export_component.py` and `tools/station-mixer/export_component.py`
+  - Bench assets are gitignored (`bench/assets/`).
+- **Deploy route:** the worktree `../revaudio-website-gmx` (branch `gas-mixer-deploy` = origin/main + cherry-picks),
+  because the main clone's local `main` has drifted from origin (the same commits live there under other SHAs).
+  Push with `git push origin gas-mixer-deploy:main`.
+- **Verified:** on the live site, desktop 1440 + phone 390, both pages: plays, 0 errors, no horizontal scroll. Not
+  checked: a real iPhone, Safari or Firefox.
+- **Open:**
+  - the RevLimiter preview on GAS still carries the Station Mixer calibration
+  - the main clone's local `main` needs a reset to origin/main by whoever owns its uncommitted files (`tasks/handoff.md`,
+    `tasks/pagespeed-plan-2026-10.md`, root `HANDOFF.md`)
+
 ## 2026-10-08 — /drift RE-PUBLISHED to main + /drift/feedback (Claude Code, Gil's session) — Gil: "push and commit to main all we have done here including Dan's commits"
 - `git revert ebdd081` on main (the 10-03 unpublish, as its TRAP note says), then merged `feat/drift-feedback` =
   Dan's `feat/drift-page` @ `13d79cb` + the beta feedback form (`/drift/feedback`, one response per email through the
