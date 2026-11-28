@@ -1,10 +1,10 @@
 import { test, expect, devices, type Page } from '@playwright/test';
-import { widebeam, buyable, askFor, projector } from '../src/data/widebeam';
+import { widebeam, buyable, askFor, buyFor, projector, FOLDS } from '../src/data/widebeam';
 import { salePhases } from '../src/data/sale';
 
 // The durable assertions for /widebeam (lane T of the WIDE BEAM build). Run by the house config (chromium + mobile-safari) against the built preview.
 // Honesty: the page says only what the plugin can back (src/data/widebeam.ts owns the phase and the formats). Behaviour: no errors, the ask's name,
-// the manual anchor, the letter keys scoped to the dash, the music never starting on Tab or on the cookie banner.
+// the manual anchor, the letter keys doing nothing, the voice never starting on Tab or on the cookie banner.
 // Everything is scoped to [data-wb-page] (the footer, the cart catalogue and the legal modal are site furniture and name AAX for other plugins).
 
 const WORKER = /workers\.dev|cloudflareinsights/;
@@ -117,24 +117,26 @@ test.describe('/widebeam behaviour', () => {
     expect(r!.top, '#manual should land with its heading under the nav').toBeLessThan(200);
   });
 
-  // the dash is gone from the projector page; section 3 (the plugin's face) decides what the letter keys do
-  test.fixme('the letter keys act only inside the dash', async ({ page, isMobile }) => {
+  // the dash is gone: nothing on the projector page listens to letter keys. With the film running (section 2) and with the
+  // face turned (section 3), a run of letters neither starts the voice nor moves the face (the LCD keeps its value).
+  test('the letter keys never start the voice and never move the face', async ({ page, isMobile, browserName }) => {
     test.skip(!!isMobile, 'a keyboard check: phones have no letter keys');
-    await open(page);
-    await page.keyboard.press('Escape');
-    await page.evaluate(() => { window.scrollTo(0, 0); (document.activeElement as HTMLElement | null)?.blur(); });
-    await page.waitForTimeout(400);
-    const mono = () => page.evaluate(() => (document.querySelector('[aria-label="Mono"]') || document.querySelector('[aria-label^="Mono"]'))?.getAttribute('aria-pressed'));
-    const before = await mono();
-    await page.keyboard.press('m'); await page.waitForTimeout(250);
-    expect(await mono(), '"m" at the hero (dash off screen) must do nothing').toBe(before);
-    // inside the dash it works
-    await page.evaluate(() => { const f = document.querySelector('[data-wb-face]') as HTMLElement; window.scrollTo(0, f.getBoundingClientRect().top + scrollY - 120); });
-    await page.waitForTimeout(500);
-    await page.locator('[role=slider][aria-label="Width"]').focus();
-    const b2 = await mono();
-    await page.keyboard.press('m'); await page.waitForTimeout(300);
-    expect(await mono(), '"m" with a dash control focused toggles MONO').not.toBe(b2);
+    test.skip(browserName === 'firefox', 'headless Firefox has no audio device');
+    test.setTimeout(90_000);
+    await noPaddle(page);
+    await open(page, '/widebeam', 1500);
+    await page.evaluate(() => document.getElementById('cookie-banner')?.remove());
+    const letters = async () => { for (const k of ['m', 'w', 'h', 'l', 'f', 'x', 'r', 'p']) await page.keyboard.press(k); await page.waitForTimeout(700); };
+    await toFilm(page);
+    await letters();
+    expect(await filmRunning(page), 'the film runs').toBe(true);
+    expect(await soundOn(page), 'sound after letter keys, section 2 in view').toBe(false);
+    await page.evaluate(() => document.querySelector('[data-wbp-face]')!.scrollIntoView({ block: 'center' }));
+    const lcd = page.locator('[data-wbp-lcd]');
+    await expect(lcd).toHaveText('WIDTH 170%', { timeout: 10_000 });
+    await letters();
+    await expect(lcd).toHaveText('WIDTH 170%');
+    expect(await soundOn(page), 'sound after letter keys, section 3 in view').toBe(false);
   });
 
   // the voice is heard only after a qualifying act on the page itself (film.ts): never a key, never the cookie banner, a gate
@@ -620,6 +622,129 @@ test.describe('/widebeam section 2: the film and its title card', () => {
       await expect.poll(() => calls.length).toBe(4);
       await expect(c).toHaveAttribute('data-wb-done', '');
       await expect(c.locator('.wbp-done em')).toContainText('first@');
+    });
+  });
+});
+
+// Section 3 (src/components/widebeam/projector/WbpFace.astro + src/lib/widebeam/projector/face.ts): the plugin's face at WIDTH 136, its one
+// turn to 170, the legend, the third gate and the facts fold. The licence worker and Paddle are faked.
+test.describe('/widebeam section 3: the face, its gate and the facts', () => {
+  const ART = /face-projector|knob-width-turn|\/_astro\/(plate|field|badge|strap-[a-z]+|screw-[a-z]+)\.[^/]*\.webp/;
+  const lcd = (page: Page) => page.locator('[data-wbp-lcd]');
+  const toFace = (page: Page) => page.evaluate(() => document.querySelector('[data-wbp-face]')!.scrollIntoView({ block: 'center' }));
+
+  test('no section 3 picture (face, knob sprite, plate) is fetched before a scroll', async ({ page }) => {
+    const seen: string[] = [];
+    page.on('request', (r) => { if (ART.test(r.url())) seen.push(r.url()); });
+    await page.route(WORKER, stub); await noPaddle(page);
+    await page.goto('/widebeam/', { waitUntil: 'load' });
+    await page.waitForTimeout(5000);
+    expect(seen, 'section 3 art in the first view').toEqual([]);
+    // and once it is near, the face is fetched once: the road overlay reuses the same file
+    await toFace(page);
+    await expect.poll(() => seen.filter((u) => /face-projector/.test(u)).length, { message: 'the face once near' }).toBeGreaterThan(0);
+    await page.waitForTimeout(1500);
+    expect(new Set(seen.filter((u) => /face-projector/.test(u))).size, 'one face file for the face and the road').toBe(1);
+    // the art held back in the CSS (s3.css --wbp-art) switches on once near: the knob's sprite and the plate's leather
+    await expect.poll(() => seen.filter((u) => /knob-width-turn|\/_astro\/plate\./.test(u)).length, { message: 'the knob sprite and the plate once near' }).toBe(2);
+  });
+
+  test('the face is one labelled picture at WIDTH 136, turns to 170 in view, and the legend names its four controls', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.route(WORKER, stub); await noPaddle(page);
+    await page.goto('/widebeam/', { waitUntil: 'domcontentloaded' });
+    const face = page.getByRole('img', { name: projector.face.label, exact: true });
+    await expect(face).toHaveCount(1);
+    await expect(lcd(page)).toHaveText('WIDTH 136%');
+    const items = page.locator('[data-wbp-s3] ol.wbp-legend > li');
+    await expect(items).toHaveCount(4);
+    for (const [i, [name]] of projector.face.legend.entries()) await expect(items.nth(i)).toContainText(name);
+    await toFace(page);
+    await expect(lcd(page)).toHaveText('WIDTH 170%', { timeout: 10_000 });
+  });
+
+  test('under reduced motion the face stays at WIDTH 136', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route(WORKER, stub); await noPaddle(page);
+    await page.goto('/widebeam/', { waitUntil: 'domcontentloaded' });
+    await toFace(page);
+    await page.waitForTimeout(3500);
+    await expect(lcd(page)).toHaveText('WIDTH 136%');
+  });
+
+  test('the facts fold opens with Enter on its summary and holds the three facts', async ({ page, isMobile }) => {
+    test.skip(!!isMobile, 'a keyboard check');
+    await page.route(WORKER, stub); await noPaddle(page);
+    await page.goto('/widebeam/', { waitUntil: 'domcontentloaded' });
+    const fold = page.locator('[data-wbp-s3] details.wbp-facts');
+    await expect(fold).not.toHaveAttribute('open', '');
+    const summary = fold.locator('summary');
+    await expect(summary).toHaveText(projector.face.facts);
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(fold).toHaveAttribute('open', '');
+    for (const id of ['runs-on', 'after-30', 'licence']) {
+      const f = FOLDS.find((x) => x.id === id)!;
+      await expect(fold.getByRole('heading', { name: f.title, exact: true })).toBeVisible();
+      for (const p of f.body) await expect(fold).toContainText(p);
+    }
+  });
+
+  test('the face\'s gate sends the same two requests as the others, and the done state spreads across all three gates both ways', async ({ page }) => {
+    const calls: { path: string; body: Record<string, unknown> }[] = [];
+    await page.route(WORKER, (r) => {
+      const req = r.request(), url = req.url();
+      if (/cloudflareinsights/.test(url)) return r.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST' };
+      if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      if (req.method() === 'POST') calls.push({ path: new URL(url).pathname, body: JSON.parse(req.postData() || '{}') });
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"ok":true,"sent":true}' });
+    });
+    await noPaddle(page);
+    await page.goto('/widebeam/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('form[data-wbp-gate][data-wb-needs-script]')).toHaveCount(0);
+    await page.evaluate(() => document.getElementById('cookie-banner')?.remove());
+    const asks = page.locator('[data-wb-page] [data-wb-ask]');
+    await expect(asks).toHaveCount(3);
+    const s3 = page.locator('[data-wbp-s3] [data-wbp-ask]'), s1 = page.locator('[data-wbp-s1] [data-wbp-ask]');
+    if (buyable()) await expect(s3.locator('[data-add-to-cart][data-cart-open]')).toHaveText(buyFor().key);
+    await s3.getByRole('textbox', { name: 'Your email', exact: true }).fill('face@example.com');
+    await s3.locator('form[data-wbp-gate] button[type=submit]').click();
+    await expect.poll(() => calls.length).toBe(2);
+    expect(calls.map((x) => x.path)).toEqual(['/download/register', '/form-once']);
+    expect(calls[0].body).toEqual({ email: 'face@example.com', plugin: widebeam.gateId, marketing: true });
+    expect(calls[1].body).toEqual({ form: 'newsletter', page: '/widebeam/', email: 'face@example.com', source: askFor().source, _gotcha: '' });
+    await expect(s3.locator('.wbp-done')).toBeVisible();
+    for (const a of await asks.all()) { await expect(a).toHaveAttribute('data-wb-done', ''); await expect(a.locator('.wbp-done em')).toContainText('face@'); }
+    // the other way: Change on section 1, a new address there, the face's gate shows it done
+    await s1.locator('[data-wbp-change]').click();
+    await expect(s3).not.toHaveAttribute('data-wb-done', '');
+    await s1.getByRole('textbox', { name: 'Your email', exact: true }).fill('first@example.com');
+    await s1.locator('form[data-wbp-gate] button[type=submit]').click();
+    await expect.poll(() => calls.length).toBe(4);
+    for (const a of await asks.all()) { await expect(a).toHaveAttribute('data-wb-done', ''); await expect(a.locator('.wbp-done em')).toContainText('first@'); }
+    // the same address from the face's gate never registers again
+    await s3.locator('[data-wbp-change]').click();
+    await s3.getByRole('textbox', { name: 'Your email', exact: true }).fill('FIRST@example.com');
+    await s3.locator('form[data-wbp-gate] button[type=submit]').click();
+    await expect(s3.locator('.wbp-done')).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(calls.length, 'no second register from another gate').toBe(4);
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('the face stands at WIDTH 136 with its pictures in <noscript>, and the face\'s gate carries the no-JS line', async ({ page }) => {
+      await page.goto('/widebeam/', { waitUntil: 'domcontentloaded' });
+      await expect(lcd(page)).toHaveText('WIDTH 136%');
+      await expect(page.locator('[data-wbp-s3] form[data-wbp-gate]')).toHaveCount(1);
+      // read from the served HTML: a script-disabled test browser still parses <noscript> as text
+      const html = await (await page.request.get('/widebeam/')).text();
+      const s3 = html.slice(html.indexOf('data-wbp-s3'));
+      expect(s3, 'the art switch for JS off').toMatch(/<noscript><style>\.wbp-s3 \{ --wbp-art: ; \}<\/style><\/noscript>/);
+      expect(s3.match(/<noscript><img [^>]*face-projector/g)?.length, 'the face and the road in <noscript>').toBe(2);
+      const ask = askFor();
+      if (ask.registerUrl && ask.nojs) expect(s3).toContain(`<noscript><p class="wbp-status err">${ask.nojs}</p></noscript>`);
     });
   });
 });

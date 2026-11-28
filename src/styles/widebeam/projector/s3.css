@@ -1,0 +1,142 @@
+/* Section 3 (WbpFace.astro): the mock-up's s3, "understand it". The plugin's own face, lit (face-projector.webp, the
+   mock-up's face.webp), with the WIDTH knob, the LCD, the two lamps and the road in the lamps' glass laid over it, the
+   brass number coins on it and the numbered list under it; then the third gate on the leather plate (the parts kit,
+   cut from the plugin's photo) and the facts fold. face.ts: .is-alive (in view, the tab visible: the lamps breathe).
+
+   Nothing here loads in the first view. Every picture this file names (the knob's sprite, the plate's leather, brass
+   and strap) waits on --wbp-art, a switch: `initial` (no value) makes each url() declaration that starts with it void,
+   so the browser fetches nothing; the page's near-script marks the section [data-wb-near] ahead of the visitor and
+   that sets it to an empty value, and the url()s apply as written. With JS off WbpFace's <noscript> style sets it.
+   The plate's parts are url()s WbpFace sets on the section (--wbp-p-*): written here, the ones under 4 KB would be
+   inlined into this bundle as data: URLs, i.e. into the first view. */
+.wbp-s3 {
+  --lcd-ink: #b9e8ff; --lcd-glow: #2894fa;
+  /* the plugin's LCDs are Courier New; no webfont here (one would load at first paint where Courier New is missing) */
+  --mono: 'Courier New', ui-monospace, monospace;
+  --wbp-art: initial;
+  position: relative; padding-block: clamp(56px, 10vh, 110px) 40px;
+  background: radial-gradient(70% 50% at 50% 30%, #1a1712, var(--bg) 70%);
+  /* /widebeam/#face lands with the head under the nav (the house scroll-padding clears the nav, the strip is ours) */
+  scroll-margin-top: var(--sale-h);
+}
+.wbp-s3[data-wb-near] { --wbp-art: ; }
+.wbp-gut { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+
+.wbp-s3-head { max-width: 1100px; margin: 0 auto; text-align: center; display: grid; gap: 10px; }
+.wbp-s3-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 3.6vw, 3.2rem); line-height: 1; letter-spacing: .02em; color: var(--ivory); text-wrap: balance; }
+/* both lines (the eyebrow too, over .wbp-eng's ink), as the mock's .s3-head p */
+.wbp-s3-head p { margin: 0 auto; max-width: 52ch; color: var(--ivory-2); line-height: 1.6; }
+
+/* the face: 3:2, at most 1060 px; its box is set before its picture arrives, so nothing moves when it does */
+.wbp-faceset { position: relative; max-width: 1060px; margin: 34px auto 0; aspect-ratio: 3 / 2; width: 100%; container: wbp-face / inline-size; }
+.wbp-face-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .7)); }
+.wbp-fp { position: absolute; }
+/* the knob: frames 68-85 of the plugin's sprite (WIDTH 136-170, tools/widebeam-gates/knob-turn.mjs), a 6 x 3 grid;
+   face.ts moves background-position, the server renders the first frame */
+.wbp-knob {
+  left: 41.276%; top: 51.074%; width: 17.1875%; aspect-ratio: 1;
+  background: 0 0 / 600% 300% no-repeat;
+  background-image: var(--wbp-art) url(../../../assets/widebeam/knob-width-turn.webp);
+  filter: drop-shadow(2px 3px 2px rgba(8, 11, 12, .5));
+}
+.wbp-lamp { border-radius: 9%; background: radial-gradient(closest-side at 48% 52%, rgba(255, 232, 180, .9), rgba(255, 214, 140, .35) 45%, transparent); mix-blend-mode: screen; opacity: .12; }
+.wbp-lamp--l { left: 5.34%; top: 17.58%; width: 17.19%; height: 22.36%; }
+.wbp-lamp--r { left: 78%; top: 17.58%; width: 16.08%; height: 22.36%; }
+@media (prefers-reduced-motion: no-preference) { .wbp-s3.is-alive .wbp-lamp { animation: wbp-breathe 6.5s ease-in-out infinite; } }
+@keyframes wbp-breathe { 50% { opacity: .3; } }
+/* the road in the lamps' glass: the face itself (the same file), widened as WIDTH opens; opacity and spread inline */
+.wbp-road { left: 25.98%; top: 21.58%; width: 47.92%; height: 21.39%; overflow: hidden; border-radius: 1.2% / 3%; mix-blend-mode: lighten; opacity: 0; }
+.wbp-road img { position: absolute; width: 208.7%; height: 467.6%; left: -54.21%; top: -100.9%; max-width: none; transform-origin: 49.9% 27.3%; }
+.wbp-lcd { left: 42.25%; top: 16.7%; width: 15.43%; height: 4.39%; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; color: var(--lcd-ink);
+  font-size: clamp(9px, 1.45vw, 15px); letter-spacing: .12em; white-space: nowrap; text-shadow: 0 0 4px #bce8ff, 0 0 10px var(--lcd-glow); }
+
+/* the numbers: flat brass coins, an exact circle (a set height, so no grid row can stretch one), a dark rim and a fine
+   light ring inside. On the face each one sits just before its control's printed name ("1 WIDTH"), clear of every
+   knob, switch and label: --x is where that name starts (measured on face.webp: LOW FOCUS 16.93 %, MIX 32.29 %, WIDTH
+   46.78 %, HIGH BEAM 60.97 %; the names' centre line is 78.05 % down). Sizes follow the face (cqw). */
+.wbp-pin { --d: clamp(18px, 2.2cqw, 26px); position: absolute; box-sizing: border-box; width: var(--d); height: var(--d); border-radius: 50%;
+  display: grid; place-items: center; padding-top: .06em; translate: -50% -50%;
+  font-family: var(--label); font-weight: 400; font-size: calc(var(--d) * .6); line-height: 1; color: var(--key-ink);
+  background: radial-gradient(circle, #f3dc9a 0 52%, #d8b467 100%); border: 1.5px solid #5e4526;
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 220, .5), 0 1px 3px rgba(0, 0, 0, .55); }
+.wbp-faceset .wbp-pin { --d: clamp(14px, 2.2cqw, 26px); left: calc(var(--x) - .6cqw - var(--d)); top: 78.05%; translate: 0 -50%; }
+/* under 640 px of face (a phone) the coins shrink with the face, so each still fits in the gap before its name (at
+   402 px: a 14 px coin, 1.6 px clear of TILT), and the LCD's words keep the plugin's own size on one line */
+@container wbp-face (max-width: 639px) { .wbp-faceset .wbp-pin { --d: clamp(10px, 3.5cqw, 14px); } .wbp-lcd { font-size: 1.42cqw; letter-spacing: .1em; white-space: nowrap; } }
+
+.wbp-legend { list-style: none; margin: 26px auto 0; padding: 0; max-width: 1060px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; }
+.wbp-legend li { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; margin: 0; }
+.wbp-legend .wbp-pin { position: static; translate: none; grid-row: span 2; }
+.wbp-legend b { font-family: var(--serif); font-weight: 400; font-variant: small-caps; letter-spacing: .14em; color: var(--brass-hi); font-size: 1.02rem; }
+.wbp-legend span:not(.wbp-pin) { color: var(--ivory-2); line-height: 1.45; font-size: .98rem; }
+
+/* the plate: the parts kit's leather field in a brass frame (border-image), four screws, the strap and the RevAudio badge
+   hanging under it. Its gate is the 'face' variant of WbpGate. Taller than the mock-up's: the consent line. */
+.wbp-plate--face {
+  --ps: .45; --pb: 199;
+  max-width: 760px; margin: clamp(40px, 7vh, 72px) auto 0;
+  border: solid transparent;
+  border-width: calc(var(--ps) * 68px) calc(var(--ps) * 62px) calc(var(--ps) * var(--pb) * 1px) calc(var(--ps) * 62px);
+  border-image-source: var(--wbp-art) var(--wbp-p-plate);
+  border-image-slice: 68 62 68 62;
+  border-image-width: calc(var(--ps) * 68px) calc(var(--ps) * 62px) 0 calc(var(--ps) * 62px);
+  border-image-repeat: round;
+  background-image: var(--wbp-art)
+    radial-gradient(130% 120% at 24% 0%, rgba(255, 236, 200, .075), transparent 60%),
+    linear-gradient(180deg, transparent 55%, rgba(8, 6, 4, .22)),
+    var(--wbp-p-field);
+  background-position: 0 0; background-size: auto, auto, calc(var(--ps) * 180px) calc(var(--ps) * 128px); background-repeat: no-repeat, no-repeat, repeat;
+  background-origin: border-box; background-clip: border-box;
+}
+.wbp-plate--face::before {
+  inset: calc(var(--ps) * -68px) calc(var(--ps) * -62px) calc(var(--ps) * var(--pb) * -1px) calc(var(--ps) * -62px);
+  --sc: calc(var(--ps) * 36px);
+  background-image: var(--wbp-art)
+    var(--wbp-p-screw-tl), var(--wbp-p-screw-tr),
+    var(--wbp-p-screw-bl), var(--wbp-p-screw-br);
+  background-position: left calc(var(--ps) * 48px) top calc(var(--ps) * 56px), right calc(var(--ps) * 48px) top calc(var(--ps) * 56px),
+    left calc(var(--ps) * 48px) bottom calc(var(--ps) * 188px), right calc(var(--ps) * 48px) bottom calc(var(--ps) * 188px);
+  background-size: var(--sc); background-repeat: no-repeat;
+}
+.wbp-plate--face::after {
+  box-sizing: border-box; left: calc(var(--ps) * -62px); right: calc(var(--ps) * -62px);
+  bottom: calc(var(--ps) * -199px); height: calc(var(--ps) * 199px); padding: 0 calc(var(--ps) * 100px);
+  background-image: var(--wbp-art)
+    var(--wbp-p-badge), var(--wbp-p-strap-l),
+    var(--wbp-p-strap-r), var(--wbp-p-strap-run);
+  background-position: 50% calc(var(--ps) * 43px), left top, right top, left top;
+  background-size: calc(var(--ps) * 250px) auto, calc(var(--ps) * 100px) 100%, calc(var(--ps) * 100px) 100%, calc(var(--ps) * 400px) 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat-x;
+  background-origin: border-box, border-box, border-box, content-box;
+  background-clip: border-box, border-box, border-box, content-box;
+}
+.wbp-plate--face .wbp-plate-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: center; text-align: center; padding: 18px clamp(14px, 3vw, 34px) 14px; }
+.wbp-plate-name { font-size: 1rem; }
+
+/* the gate on the plate: BUY in its well, under it "or try it free" between two brass rules, then the rail */
+.wbp-ask--face { width: 100%; }
+.wbp-ask--face .wbp-buyrow { flex-direction: column; gap: var(--wbp-gap); width: 100%; }
+.wbp-ask--face .wbp-or { display: flex; align-items: center; gap: 12px; width: min(100%, 420px); max-width: none; font-size: .95rem; white-space: nowrap; }
+.wbp-ask--face .wbp-or::before, .wbp-ask--face .wbp-or::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 163, 92, .6), transparent); }
+
+/* the facts: one quiet fold under the plate, as wide as it, closed */
+.wbp-facts { max-width: 760px; margin: 30px auto 0; }
+.wbp-facts summary { display: flex; align-items: center; justify-content: center; gap: .6em; width: fit-content; margin: 0 auto; padding: 8px 4px; cursor: pointer; list-style: none; font-size: 1rem; color: var(--brass-hi); }
+.wbp-facts summary::-webkit-details-marker { display: none; }
+.wbp-facts summary::after { content: ''; width: .42em; height: .42em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; translate: 0 -.18em; transition: rotate .2s, translate .2s; }
+.wbp-facts[open] summary::after { rotate: 225deg; translate: 0 .12em; }
+.wbp-facts-body { display: grid; gap: 16px; max-width: 620px; margin: 10px auto 0; padding: 16px clamp(14px, 3vw, 34px) 0; border-top: 1px solid rgba(201, 163, 92, .3); text-align: left; }
+.wbp-fact h3 { margin: 0 0 4px; font-family: var(--serif); font-weight: 400; font-size: 1rem; font-variant: small-caps; letter-spacing: .14em; text-transform: none; color: var(--brass-hi); }
+.wbp-fact p { color: var(--ivory-2); font-size: .92rem; line-height: 1.5; }
+.wbp-fact p + p { margin-top: 2px; }
+
+@media (max-width: 560px) {
+  /* the plugin's face runs edge to edge, so its numbers can sit on it */
+  .wbp-faceset { width: auto; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+  .wbp-legend { grid-template-columns: minmax(0, 1fr); }
+  .wbp-plate--face { --ps: .34; }
+  .wbp-plate--face .wbp-plate-body, .wbp-ask--face { gap: 8px; --wbp-gap: 8px; }
+  .wbp-plate--face .wbp-fine { line-height: 1.38; }
+  .wbp-plate-name .wbp-dot { display: none; } .wbp-plate-name .wbp-sub { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .wbp-facts summary::after { transition: none; } }

@@ -1,0 +1,90 @@
+---
+/**
+ * Section 3 of the projector page (bench/widebeam-projector s3): the plugin's own face, lit, with the WIDTH knob, the
+ * LCD, the two lamps and the road in the lamps' glass; four brass coins on it point at the controls, and the numbered
+ * list under it says what each one does. Then the third gate on the leather plate (BUY + the trial) and a closed fold
+ * with the licence and system facts (FOLDS, src/data/widebeam.ts). face.ts runs the one turn.
+ *
+ * The face opens at WIDTH 136, as the plugin does: server-rendered (the knob's sprite at its first frame, the LCD, the
+ * road at 136's opacity and spread), so no script still shows it whole. Once, on first view, the knob turns to 170.
+ *
+ * Nothing here loads in the first view: the face is a [data-wb-defer] <img> the page's near-script fills itself (its
+ * data-srcset / data-src), and the road overlay is the same picture with the same srcset and sizes, so the browser
+ * fetches one file for both. The knob's sprite and the plate's leather and brass are CSS backgrounds, held back until
+ * the section is marked [data-wb-near] (s3.css, --wbp-art); the plate's parts come from here (--wbp-p-*). With JS off the near-script never runs: the <noscript>
+ * <img>s and the <noscript> style carry the same pictures. Not loading="lazy": Chrome would start the face ~1250-2500 px
+ * below the fold, and it sits closer than that on a laptop.
+ */
+import { getImage } from 'astro:assets';
+import faceImg from '../../../assets/widebeam/face-projector.webp';
+import plate from '../../../assets/widebeam/parts/plate.webp';
+import field from '../../../assets/widebeam/parts/field.webp';
+import screwTl from '../../../assets/widebeam/parts/screw-tl.webp';
+import screwTr from '../../../assets/widebeam/parts/screw-tr.webp';
+import screwBl from '../../../assets/widebeam/parts/screw-bl.webp';
+import screwBr from '../../../assets/widebeam/parts/screw-br.webp';
+import badge from '../../../assets/widebeam/parts/badge.webp';
+import strapL from '../../../assets/widebeam/parts/strap-l.webp';
+import strapR from '../../../assets/widebeam/parts/strap-r.webp';
+import strapRun from '../../../assets/widebeam/parts/strap-run.webp';
+import { FOLDS, projector } from '../../../data/widebeam';
+import WbpGate from './WbpGate.astro';
+
+const f = projector.face;
+// the face is at most 1060 CSS px wide on a laptop (2120 at DPR 2) and edge to edge on a phone (1170 at 390 x DPR 3)
+const WIDTHS = [800, 1200, 1600, 2120];
+const face = await Promise.all(WIDTHS.map((width) => getImage({ src: faceImg, format: 'webp', width, quality: 72 })));
+const srcset = face.map((im, i) => `${im.src} ${WIDTHS[i]}w`).join(', ');
+const src = face[face.length - 1].src;
+const sizes = '(max-width: 560px) 100vw, min(1060px, calc(100vw - 32px))';
+// the opening state, the mock-up's setWidth maths (face.ts does the same as the knob turns)
+const FROM = 136, TO = 170;
+const k = (FROM - 100) / 70;
+const road = { opacity: (0.55 * k).toFixed(3), spread: `scaleX(${(1 + 0.32 * k).toFixed(4)})` };
+// the coins' places: where each control's printed name starts on the face (measured on face.webp), in the legend's order
+const COINS = ['46.78%', '16.93%', '60.97%', '32.29%'];
+// the plate's parts kit, handed to s3.css as custom properties (a declared url() fetches nothing until a rule uses it):
+// in the bundled CSS the parts under 4 KB would be inlined as data: URLs, so they would ride in the first view
+const parts = { plate, field, 'screw-tl': screwTl, 'screw-tr': screwTr, 'screw-bl': screwBl, 'screw-br': screwBr, badge, 'strap-l': strapL, 'strap-r': strapR, 'strap-run': strapRun };
+const partVars = Object.entries(parts).map(([n, im]) => `--wbp-p-${n}:url(${im.src})`).join(';');
+const facts = ['runs-on', 'after-30', 'licence'].map((id) => FOLDS.find((x) => x.id === id)!).filter(Boolean);
+---
+{/* ============ 3. the plugin's own face, the third gate ============ */}
+<section class="wbp-s3" id="face" aria-labelledby="wbp-s3-h" data-wbp-s3 data-wb-defer style={partVars}>
+  {/* JS off: the near-script never marks the section, so the plate's and the knob's art switch on here */}
+  <noscript><style is:inline>.wbp-s3 { --wbp-art: ; }</style></noscript>
+  <div class="wbp-s3-head wbp-gut">
+    <p class="wbp-eng">{f.eyebrow}</p>
+    <h2 id="wbp-s3-h">{f.heading}</h2>
+    <p class="wbp-s3-line">{f.line}</p>
+  </div>
+  <div class="wbp-gut">
+    <div class="wbp-faceset" role="img" aria-label={f.label} data-wbp-face data-from={FROM} data-to={TO} data-lcd={f.lcd}>
+      <img class="wbp-face-img" data-wb-defer data-src={src} data-srcset={srcset} sizes={sizes} alt="" width="3072" height="2048" decoding="async" />
+      <noscript><img class="wbp-face-img" src={src} srcset={srcset} sizes={sizes} alt="" width="3072" height="2048" decoding="async" /></noscript>
+      <div class="wbp-fp wbp-road" style={`opacity:${road.opacity}`}>
+        <img data-wb-defer data-src={src} data-srcset={srcset} sizes={sizes} alt="" width="3072" height="2048" decoding="async" style={`transform:${road.spread}`} />
+        <noscript><img src={src} srcset={srcset} sizes={sizes} alt="" width="3072" height="2048" decoding="async" style={`transform:${road.spread}`} /></noscript>
+      </div>
+      <div class="wbp-fp wbp-lamp wbp-lamp--l"></div><div class="wbp-fp wbp-lamp wbp-lamp--r"></div>
+      <div class="wbp-fp wbp-knob" data-wbp-knob></div>
+      <div class="wbp-fp wbp-lcd" data-wbp-lcd>{f.lcd.replace('{n}', String(FROM))}</div>
+      {COINS.map((x, i) => <span class="wbp-pin" style={`--x:${x}`} aria-hidden="true">{i + 1}</span>)}
+    </div>
+    <ol class="wbp-legend">
+      {f.legend.map(([name, text], i) => <li><span class="wbp-pin">{i + 1}</span><b>{name}</b><span>{text}</span></li>)}
+    </ol>
+    <div class="wbp-plate wbp-plate--face">
+      <div class="wbp-plate-body">
+        <p class="wbp-eng wbp-plate-name">{f.plate[0]}<span class="wbp-dot"> · </span><span class="wbp-sub">{f.plate[1]}</span></p>
+        <WbpGate id="wbp-face" variant="face" />
+      </div>
+    </div>
+    <details class="wbp-facts">
+      <summary class="wbp-eng">{f.facts}</summary>
+      <div class="wbp-facts-body">
+        {facts.map((x) => <div class="wbp-fact" data-fold={x.id}><h3>{x.title}</h3>{x.body.map((p) => <p>{p}</p>)}</div>)}
+      </div>
+    </details>
+  </div>
+</section>

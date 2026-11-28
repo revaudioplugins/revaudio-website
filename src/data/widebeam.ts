@@ -130,6 +130,27 @@ export const projector = {
       [7.8, 11.6, ['The copy-and-delay trick fakes it,', 'and falls apart in mono.']],
     ] as [number, number, string[]][],
   },
+  /** Section 3: the plugin's own face, its four controls, the third gate and the licence and system facts */
+  face: {
+    eyebrow: 'Understand it',
+    heading: 'One big knob. The bass stays in the middle.',
+    line: "WIDE BEAM's own face.",
+    /** the face is one picture (role=img): its label names what the coins on it point at */
+    label: 'The WIDE BEAM plugin face: WIDTH knob in the centre, LOW FOCUS and MIX on the left, HIGH BEAM on the right.',
+    /** the face's LCD, as the plugin prints it ({n} = the WIDTH value) */
+    lcd: 'WIDTH {n}%',
+    /** the numbered list under the face, in the coins' order */
+    legend: [
+      ['Width', 'Turn it up: the sides spread, the centre holds.'],
+      ['Low focus', 'Below this frequency, the bass stays in mono.'],
+      ['High beam', 'Flip it up to widen even a mono track.'],
+      ['Mix', 'Blend the wide sound back with the original.'],
+    ] as [string, string][],
+    /** the plate's engraved name: the name, then what it is (one line on a laptop, two on a phone) */
+    plate: ['WIDE BEAM', 'stereo width control'] as [string, string],
+    /** the fold under the plate: FOLDS runs-on, after-30 and licence */
+    facts: 'Licence and system',
+  },
 };
 
 /* ---------- formats: every string reads the flags ---------- */
