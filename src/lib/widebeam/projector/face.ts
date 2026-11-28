@@ -1,5 +1,5 @@
 /**
- * Section 3 (WbpFace.astro), the mock-up's s3: when half the face is on screen the WIDTH knob makes one turn, from where
+ * Section 3 (WbpFace.astro), the mock-up's s3: when the knob is on screen (60 % of it) the WIDTH knob makes one turn, from where
  * the plugin opens (136, server-rendered) to 170: a 0.5 s wait, then 1.7 s on a cubic ease in and out, the LCD counting
  * with it and the road in the lamps' glass widening (the mock-up's setWidth). Once per page load; under reduced motion
  * it stays at 136 (a jump is motion too). The lamps breathe (s3.css .is-alive) only while the face is on screen and the
@@ -38,11 +38,15 @@ export function initFace(s3: HTMLElement) {
     requestAnimationFrame(step);
   }
   new IntersectionObserver((es) => {
-    for (const e of es) {
-      inView = e.isIntersecting;
-      if (!turned && e.intersectionRatio >= 0.5) turn();
-    }
+    for (const e of es) inView = e.isIntersecting;
     alive();
-  }, { threshold: [0, 0.5] }).observe(face);
+  }).observe(face);
+  // the turn waits for the knob itself: at half the face (the mock-up's trigger) a laptop still has the knob below the fold
+  const knobSeen = new IntersectionObserver((es) => {
+    if (turned || !es.some((e) => e.intersectionRatio >= 0.6)) return;
+    knobSeen.disconnect();
+    turn();
+  }, { threshold: 0.6 });
+  knobSeen.observe(knob);
   document.addEventListener('visibilitychange', alive);
 }

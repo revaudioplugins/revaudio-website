@@ -13,7 +13,9 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   plugin's face at WIDTH 136 with one turn to 170 on first view, the legend, the third gate on the leather plate, a closed
   "Licence and system" fold) + the film.ts fix commit after it. Spec: `.claude/widebeam-projector-build/SPEC-s3.md`
   (git-ignored). My calls, named to Dan: rest at 136 (the plugin's own default), reduced motion stays at 136, the line
-  "WIDE BEAM's own face.", the fold. Open for Dan: the face (1060x707) never fits whole under the nav at 1312x734 /
+  "WIDE BEAM's own face.", the fold, and the turn waits for 60 % of the knob on screen (the mock's half-the-face
+  trigger started it with the knob still below the fold at 1440 / 1312; now it starts with the knob in view at every
+  laptop size, and a `#face` landing at 1312 / 1141 turns on the first scroll). Open for Dan: the face (1060x707) never fits whole under the nav at 1312x734 /
   1141x636; the plate's leather vs glass; the fold's look.
   - **Freeze exception:** section 2's `film.ts` keepPlace() changed (its own commit). On a phone, dismissing the cookie
     banner while reading section 3 moved the face up 76-143 px (it held section 2's frame even when that frame was far
