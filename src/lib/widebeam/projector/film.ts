@@ -521,10 +521,12 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   // on section 1's bottom-anchored film, even made it 200 px). The frame stays where it was on the screen; a smooth
   // scroll on its way (the cue, a #manual link: Lenis) is sent again to where its target is now.
   const html = document.documentElement;
-  let liftV = html.style.getPropertyValue('--wbp-lift'), frameDoc = 0, lastY = scrollY;
+  let liftV = html.style.getPropertyValue('--wbp-lift'), frameDoc = 0, frameH = 0, endDoc = 0, lastY = scrollY;
   let aimed: HTMLElement | null = null, aimedAt = -1e9;
   let vw = innerWidth, vh = innerHeight;
-  function mark() { lastY = scrollY; frameDoc = frame.getBoundingClientRect().top + lastY; vw = innerWidth; vh = innerHeight; }
+  function mark() {
+    lastY = scrollY; const fr = frame.getBoundingClientRect(); frameDoc = fr.top + lastY; frameH = fr.height; endDoc = s2.getBoundingClientRect().bottom + lastY; vw = innerWidth; vh = innerHeight;
+  }
   addEventListener('scroll', () => { lastY = scrollY; }, { passive: true });
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
@@ -535,10 +537,12 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     if (v === liftV) return;
     liftV = v;
     const was = frameDoc - lastY, doc0 = frameDoc; // the frame's top on the screen, and on the page, before the change
+    const end = endDoc - lastY, end0 = endDoc; // this section's foot (= section 3's top), the same way
+    const fh = frameH;
     const turned = innerWidth !== vw || innerHeight !== vh; // a resize or a turn moved it too: not the banner's doing
     mark();
     if (turned) return;
-    if (Math.abs(frameDoc - doc0) < 1) return; // a laptop: the lift moves nothing above the film
+    if (Math.abs(frameDoc - doc0) < 1 && Math.abs(endDoc - end0) < 1) return; // a laptop: the lift moves nothing above the film
     if (lenis?.isSmooth) {
       // from the real scroll: the browser's anchoring may just have moved it under Lenis (which would aim from its own)
       if (aimed && performance.now() - aimedAt < 2000) {
@@ -546,8 +550,11 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
         const to = aimed.getBoundingClientRect().top + scrollY - px(getComputedStyle(aimed).scrollMarginTop) - px(getComputedStyle(html).scrollPaddingTop);
         lenis.scrollTo(Math.round(to), typeof lenis.options.anchors === 'object' ? lenis.options.anchors : undefined);
       }
-    } else if (was < innerHeight) {
-      window.scrollTo(0, frameDoc - was);
+    } else if (was < innerHeight && was + fh > 0) {
+      window.scrollTo(0, frameDoc - was); // the frame is on the screen: it stays where it was
+      mark();
+    } else if (was + fh <= 0) {
+      window.scrollTo(0, endDoc - end); // read below the frame (section 3 on): what is under this section stays put
       mark();
     }
   }

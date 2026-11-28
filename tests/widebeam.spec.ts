@@ -672,6 +672,25 @@ test.describe('/widebeam section 3: the face, its gate and the facts', () => {
     await expect(lcd(page)).toHaveText('WIDTH 136%');
   });
 
+  // the banner's lift goes when it is dismissed: sections 1 and 2 shrink above the reader, and film.ts keepPlace() holds
+  // what is under section 2 (a reader below the film's frame). Scroll anchoring off, as Safari may not anchor.
+  test('on a phone, dismissing the cookie banner while reading the face leaves the face where it was', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the lift is a phone thing');
+    await page.route(WORKER, stub); await noPaddle(page);
+    await page.goto('/widebeam/', { waitUntil: 'load' });
+    const decline = page.locator('#cookie-decline');
+    await decline.waitFor({ state: 'visible', timeout: 8000 }); // the banner comes up a moment after load
+    await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+    await page.evaluate(() => scrollBy(0, 200));
+    await toFace(page);
+    await page.waitForTimeout(3000);
+    const top = () => page.evaluate(() => document.querySelector('[data-wbp-face]')!.getBoundingClientRect().top);
+    const before = await top();
+    await decline.tap();
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await top()) - before), 'the face moved on the screen').toBeLessThan(2);
+  });
+
   test('the facts fold opens with Enter on its summary and holds the three facts', async ({ page, isMobile }) => {
     test.skip(!!isMobile, 'a keyboard check');
     await page.route(WORKER, stub); await noPaddle(page);

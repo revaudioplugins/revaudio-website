@@ -9,7 +9,26 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   ourselves" = we make the manual film, not Gil (Gil to be told by Dan).
 - The trial gate's worker calls and the cart / Paddle path keep their code; tests fake both (no real email, no real buy).
 - Not started: the go-live date (proposed: not during the sale, Fri Nov 27 to Mon Nov 30 PT).
-- **Step 1 built (2026-11-25), waiting for Dan's look:** /widebeam = BaseLayout + section 1 only (the car film behind the
+- **Step 3 (section 3, `#face`) built 2026-11-29, waiting for Dan's look:** `fc8f6b9` (WbpFace, face.ts, s3.css: the
+  plugin's face at WIDTH 136 with one turn to 170 on first view, the legend, the third gate on the leather plate, a closed
+  "Licence and system" fold) + the film.ts fix commit after it. Spec: `.claude/widebeam-projector-build/SPEC-s3.md`
+  (git-ignored). My calls, named to Dan: rest at 136 (the plugin's own default), reduced motion stays at 136, the line
+  "WIDE BEAM's own face.", the fold. Open for Dan: the face (1060x707) never fits whole under the nav at 1312x734 /
+  1141x636; the plate's leather vs glass; the fold's look.
+  - **Freeze exception:** section 2's `film.ts` keepPlace() changed (its own commit). On a phone, dismissing the cookie
+    banner while reading section 3 moved the face up 76-143 px (it held section 2's frame even when that frame was far
+    above the screen). Now it holds the frame only while the frame is on screen, and below it holds section 2's foot.
+    Proof: face holds within 0.3 px (Chromium + WebKit, P390 + iPhone 14 Pro, scroll anchoring on and off); section 2's
+    frame holds as before; 1312x734 no scroll; sections 1-2 geometry identical and shots pixel-equal to the pre-build
+    baseline. Not fixed: with the frame's foot AND section 3's head both on screen the frame still wins (76-143 px).
+    Owed: one real-iPhone check (fresh tab, scroll to the face, tap Decline: the face must not move).
+  - Checks: 4 checker lenses (contract, face, look, weight) pass; G11 first view 1.69 / 1.69 / 0.85 MB, full visit
+    with the voice 2.86 MiB L1440 / 1.57 MiB P390 (targets 3.1 / 1.7). Spec: 71 passed in the builder's run; on a
+    machine at load 67 the film tests flake, and the mobile-safari sound-key test fails 2/3 on the original film.ts too.
+- **Step 2 (section 2, `#manual`): `49610d2` + `c6937cb`.** Dan 2026-11-28 "keep both": at 1312x734 the frame stays
+  ~1.70:1, and the cookie banner may cover the card's bottom / the phone caption on a first visit. Sections 1-2 are
+  frozen from here (SPEC-s3 decision 12; the one exception above).
+- **Step 1 built (2026-11-25); Dan moved on to step 2:** /widebeam = BaseLayout + section 1 only (the car film behind the
   glass card, the Buy key, the trial gate). New code, all scoped (`wbp-`, `.wbp-page`): `src/components/widebeam/projector/`
   (WbpCar, WbpGate), `src/lib/widebeam/projector/` (init, car, signup, lift), `src/styles/widebeam/projector/`, the
   `projector` words block in `src/data/widebeam.ts`, `src/assets/widebeam/title.webp`, real Gelasio
