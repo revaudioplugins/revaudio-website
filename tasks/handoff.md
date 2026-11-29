@@ -22,10 +22,12 @@ Claim: closed 2026-11-28 at the push (pushed to main on Dan's pick "Sale mode", 
   $15.00 in the cart, the chip copies REDLINE, "or try free" opens the trial form, one screen, no errors. Smoke test red
   (run 46187474518): "Timed out waiting 60000ms from config.webServer" (its test server never started; main's smoke
   was already red before, on tests/widebeam.spec.ts:63).
-- **Branches (rv close audit 2026-11-29):** `feat/obdtune-sale` = main (merged). Unmerged and superseded, left for Dan
-  to delete: `feat/obdtune-column` (pushed; round-2 options + the garage merge), `feat/obdtune-bf-close` (local only;
-  retired by this entry), `feat/obdtune-onepager` (the garage session's, claim closed). Worktree
-  `.claude/worktrees/obd-column` is clean on `feat/obdtune-sale`.
+- **Branches (2026-11-29, on Dan's word "delete the three old obdtune branches" / "delete the merged obdtune branches
+  too"):** all OBDTUNE branches deleted, local + GitHub: `feat/obdtune-column` b248581, `feat/obdtune-onepager` 5d21a98,
+  `feat/obdtune-bf-close` 6562845 (never pushed), `feat/obdtune-sale` dbad77c, `feat/obdtune-ship` bc37a98,
+  `look/obdtune-onepager` 90f2741 (the last three were in main). Worktrees obd-bf, obd-onepager, obd-column removed.
+  `obd-bf` held an unsaved handoff note (Dan on the 11-26 sale design: "i dont like the desing"; its picks page): kept
+  as `.claude/archive/obdtune-bf-close-2026-11-26-parked-handoff-note.patch` on Dan's Mac (git-ignored).
 
 ## 2026-11-27 — The TV's words fit short laptop windows (Claude Code `revaudio-97 [1cfdf1]`, Yoni's laptop 2) — branch `fix/tv-fit` (worktree `../revaudio-website-noline`, on main `93618a6`), PUSHED TO MAIN 2026-11-27 on Yoni's word "push deploy"
 
