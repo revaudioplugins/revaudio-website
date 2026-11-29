@@ -9,7 +9,8 @@
  * on the page. The script hides it (visibility + inert, so it keeps its size and the frame never changes height) while
  * the film runs. The frame is 16:9, or as tall as the card needs (the film letterboxes in it), from the CSS alone.
  *
- * Nothing here loads in the first view: the <source>s sit behind preload="none" and the video gets its poster from
+ * Nothing here loads in the first view: the <source>s wait in an inert <template> until film.ts's first play() moves
+ * them into the video (preload="none" alone was not enough: CI's Linux WebKit fetched the 480 on load), and the video gets its poster from
  * data-poster once the page's near-script marks the video [data-wb-near] (the video, not the section: at 1440x900 the
  * section's top edge touches the fold, and an edge touch already counts as in view); the end still is a [data-wb-defer] <img>
  * the near-script fills itself; the voice gets its src from data-src on near (or on the first act that arms it). Every
@@ -47,9 +48,11 @@ const transcript = f.cues.map((c) => c[2].join(' ')).join(' ');
     <div class="wbp-front">
       <div class="wbp-film" data-wbp-frame>
         <video class="wbp-film-v" data-wbp-manual data-wb-defer muted playsinline preload="none" tabindex="-1" data-poster={poster.src} data-poster-sm={posterSm.src} data-small={SMALL}>
-          <source src="/widebeam/manual-film-480.mp4" type="video/mp4" media={SMALL} />
-          <source src="/widebeam/manual-film-720.mp4" type="video/mp4" data-wbp-tier="hi" />
-          <source src="/widebeam/manual-film-480.mp4" type="video/mp4" />
+          <template data-wbp-sources>
+            <source src="/widebeam/manual-film-480.mp4" type="video/mp4" media={SMALL} />
+            <source src="/widebeam/manual-film-720.mp4" type="video/mp4" data-wbp-tier="hi" />
+            <source src="/widebeam/manual-film-480.mp4" type="video/mp4" />
+          </template>
         </video>
         <img class="wbp-still" data-wb-defer data-src={end.src} data-srcset={`${endSm.src} 854w, ${end.src} 1280w`} sizes="(max-width: 900px) 100vw, 1120px" alt="" width="1280" height="720" decoding="async" />
         <div class="wbp-card" role="group" aria-label={f.card} data-wbp-card>

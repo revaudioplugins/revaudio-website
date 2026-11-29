@@ -92,13 +92,15 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   // is called off (it would cut the card away under their typing). Not a pointerdown: a finger may only be scrolling.
   for (const ev of ['focusin', 'input', 'click']) card.querySelector('[data-wbp-ask]')?.addEventListener(ev, () => { if (pending) cardFirst(); });
 
-  // a slow line drops the hi tier before anything is fetched (preload none); the element re-picks on its first load().
-  // So does a phone (the 480's screens): when its 480 fails, the source walk must end on the card, not on the 720.
+  // the <source>s wait in the video's inert <template> (WbpFilm): nothing can be fetched until the first play() moves
+  // them in. A slow line drops the hi tier there first; so does a phone (the 480's screens): when its 480 fails, the
+  // source walk must end on the card, not on the 720.
+  const pool = film.querySelector<HTMLTemplateElement>('template[data-wbp-sources]')?.content;
   const downlink = typeof conn?.downlink === 'number' ? conn.downlink : 0;
   const small = !!film.dataset.small && matchMedia(film.dataset.small).matches;
-  const drop = [...film.querySelectorAll<HTMLSourceElement>('source')].filter((s) => s.dataset.wbpTier === 'hi' && (small || (downlink > 0 && downlink < 3)));
+  const drop = [...(pool?.querySelectorAll<HTMLSourceElement>('source') ?? [])].filter((s) => s.dataset.wbpTier === 'hi' && (small || (downlink > 0 && downlink < 3)));
   drop.forEach((s) => s.remove());
-  const kept = [...film.querySelectorAll<HTMLSourceElement>('source')];
+  const kept = [...(pool?.querySelectorAll<HTMLSourceElement>('source') ?? [])];
   // every source failed (or the file broke): the card, and the next press loads the sources again (an element with no
   // source left never retries on play() alone; it would sit blank until the stall watchdog)
   let failed = false;
@@ -150,9 +152,10 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   function play() {
     if (!prepared) {
       prepared = true;
-      // a load() only after a drop: one while the parser's pick was already loading fetched the file twice (car.ts)
-      if (drop.length) film.load();
+      // preload first, then the sources go in: inserting a <source> into an empty video starts its one source walk, so
+      // no load() here (a second one while that walk is loading fetched the file twice, car.ts)
       film.preload = 'auto';
+      film.append(...kept);
     } else if (failed) film.load();
     failed = false;
     started = true;
