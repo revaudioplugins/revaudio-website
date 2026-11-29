@@ -162,7 +162,8 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
     object, and it is a generated picture, never CSS gradients. The frame is a Higgsfield gpt_image_2_6 picture of an
     old TV's on-screen frame (a glowing outline, corner brackets, a dashed inner line, scanlines in the bloom), made on
     black and turned to alpha (alpha = the brightest channel), laid round the box as a `border-image` (slice 26 of
-    1100 px, 2.4 % of the box's width on screen: the corners never stretch). Warm white on Black Friday; Cyber Monday's
+    1100 px: the corners never stretch), kept quiet on its own layer: 1.7 % of the box's width, 40 % opacity (Yoni:
+    "make it much more subtle"; the plugins carry the screen, the frame only holds them). Warm white on Black Friday; Cyber Monday's
     green is the same picture with its hue turned (same geometry, same slice). The plugins stand bare inside (still no
     box, no phosphor ring round any),
     the upper row shorter (its plugins are the low, wide ones) so the frame hugs them, the names in ONE ink under them

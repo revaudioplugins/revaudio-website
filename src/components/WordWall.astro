@@ -2738,14 +2738,25 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     .ww-sc-tap { display: inline; }
   }
   .ww-sc {
-    --sc-bw: clamp(0.5rem, 2.4cqw, 1.3rem); /* the light's band on screen: 26 of the picture's 1100 px, so by width */
+    --sc-bw: clamp(0.4rem, 1.7cqw, 0.95rem); /* the light's band on screen: 26 of the picture's 1100 px, so by width */
+    --sc-a: 0.4; /* the frame is a hint, not a feature (Yoni 2026-11-29: "make it much more subtle") */
+    position: relative;
     flex: 1 1 0;
     min-height: 0;
     display: flex;
-    /* the light, the dashed line and its glow end 21-24 px in from each edge of the 1100 px picture; nothing past */
+    border: var(--sc-bw) solid transparent;
+    padding: clamp(0.3rem, 2.4cqh, 0.8rem) clamp(0.4rem, 2cqw, 1rem) clamp(0.2rem, 1.6cqh, 0.5rem);
+  }
+  /* the frame on its own layer over the border, so it dims alone. The light, the dashed line and its glow end 21-24 px
+     in from each edge of the 1100 px picture; nothing past */
+  .ww-sc::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--sc-bw));
+    pointer-events: none;
     border: var(--sc-bw) solid transparent;
     border-image: var(--ww-sc-bf) 26 / var(--sc-bw) stretch;
-    padding: clamp(0.3rem, 2.4cqh, 0.8rem) clamp(0.4rem, 2cqw, 1rem) clamp(0.2rem, 1.6cqh, 0.5rem);
+    opacity: var(--sc-a);
   }
   .ww-sc-load {
     list-style: none;
@@ -2777,8 +2788,9 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     color: var(--ww-ink-text);
     opacity: 0.72;
   }
-  :global(html[data-sale='cm']) .ww-sc { border-image-source: var(--ww-sc-cm); }
-  :global(html.hc) .ww-sc { border: 2px solid var(--fg); border-image: none; }
+  :global(html[data-sale='cm']) .ww-sc::before { border-image-source: var(--ww-sc-cm); }
+  :global(html.hc) .ww-sc { border: 2px solid var(--fg); }
+  :global(html.hc) .ww-sc::before { content: none; }
   :global(html.hc) :is(.ww-sc-hint, .ww-sc-name) { color: var(--fg); text-shadow: none; opacity: 1; }
   /* a click on the box: the place its line names answers once. On a laptop the strip's channels lift in turn, lit,
      left to right; on a phone "All plugins" does; the ▲ blinks. Feedback for a click, so once per click. */
