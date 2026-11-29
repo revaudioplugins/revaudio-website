@@ -154,17 +154,23 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   - The sale bundle on the TV (Dan 2026-11-25, pick A "Channel 00" of three; `src/data/sale.ts`): while a sale is on
     (html[data-sale]) a BUNDLES tab comes first, outlined, blinking five times when the tube comes on, then lit; the TV
     opens on it with the bundle's channel lit (first in the strip, "All 8"); BUNDLES = the bundle, then the plugins in
-    it; ALL = the plugins. Its picture = a car hauler carrying every plugin (Yoni 2026-11-29, pick A of three, B a
-    parts-manual plate, C a TV commercial): the old picture, eight plugins in two rows each named in its own channel's
-    colour, read as eight buttons that did nothing, and the eye never went up to the channels. Now the plugins stand
-    bare on two worn steel decks (still no box round any), the names painted on the decks in ONE cream (a showcase's
-    caption, never a link's colour), end posts tie the decks into one frame, two axles under the lower deck and a dark
-    enamel plate between them ("RevAudio Freight · 8 units · one load"). Nothing on it answers the hand (arrow cursor,
-    no hover, no select). A line over it says where to press ("▲ To try one, pick its channel above", on a phone "open
-    All plugins"), and a click on the hauler makes that place answer once: the strip's channels lift 6 px in turn, lit,
-    45 ms apart (a phone: "All plugins"), the ▲ blinks; reduced motion: the line only turns hot. The steel stays
-    neutral on both days; the line takes the channel's ink. Black Friday plays it in warm white, Cyber Monday in the
-    scan tool's green. Its key = the cart's add ("Add all 8 to cart", $69 in the price
+    it; ALL = the plugins. Its picture = every plugin inside ONE on-screen frame (Yoni 2026-11-29): the old picture,
+    eight plugins in two rows each named in its own channel's colour, read as eight buttons that did nothing, and the
+    eye never went up to the channels. Two rounds went first: a CSS-drawn car hauler ("doesn't look good, ditch it
+    ... a box frame ... tight ... with higgsfield not css") and a photographed steel box frame ("make it more digital
+    - its inside a lcd screen remember"). So: what sits INSIDE the TV is light the screen draws, never a physical
+    object, and it is a generated picture, never CSS gradients. The frame is a Higgsfield gpt_image_2_6 picture of an
+    old TV's on-screen frame (a glowing outline, corner brackets, a dashed inner line, scanlines in the bloom), made on
+    black and turned to alpha (alpha = the brightest channel), laid round the box as a `border-image` (slice 26 of
+    1100 px, 2.4 % of the box's width on screen: the corners never stretch). Warm white on Black Friday; Cyber Monday's
+    green is the same picture with its hue turned (same geometry, same slice). The plugins stand bare inside (still no
+    box, no phosphor ring round any),
+    the upper row shorter (its plugins are the low, wide ones) so the frame hugs them, the names in ONE ink under them
+    (a caption, never a link's colour). Nothing in it answers the hand (arrow cursor, no hover, no select). A line over
+    it says where to press ("▲ To try one, pick its channel above", on a phone "open All plugins"), and a click on the
+    box makes that place answer once: the strip's channels lift 6 px in turn, lit, 45 ms apart (a phone: "All
+    plugins"), the ▲ blinks; reduced motion: the line only turns hot. Black Friday plays it in warm white, Cyber
+    Monday in the scan tool's green. Its key = the cart's add ("Add all 8 to cart", $69 in the price
     spot). A phone with nothing asked for opens on the bundle's page (no history entry). Off the sale the script takes
     it all out: the TV is exactly as before. The sale's pop-up (SaleIntro) is off: the TV carries the offer. GAS
     stands at 72% in that picture (tall and wide at once, it towered over its row and reached the strip; Dan's note).

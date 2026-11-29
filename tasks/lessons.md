@@ -594,9 +594,17 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - Yoni: the TV's bundle page (8 plugin pictures, each name in its own channel colour, a 4x2 grid) read as "pick one";
   visitors clicked them, nothing happened, and they never looked up at the channel strip.
 - Rule: a picture of several things that is NOT a control needs three cues at once: (1) one object holding them all
-  (here a car hauler: two decks, end posts, axles, a plate), (2) one ink for every caption (per-item colours read as
-  links), (3) a line naming where to press instead, plus a click on the picture that makes that place answer once (a
-  dead click teaches nothing).
+  (here one box frame), (2) one ink for every caption (per-item colours read as links), (3) a line naming where to
+  press instead, plus a click on the picture that makes that place answer once (a dead click teaches nothing).
+- Yoni sent two objects back. A car hauler drawn in CSS gradients: "doesn't look good ... with higgsfield not css".
+  Then a photographed steel box frame: "make it more digital - its inside a lcd screen remember". Rules: (a) anything
+  drawn ON the TV's glass is light the screen makes (OSD lines, brackets, glow), never a physical object sitting in
+  the picture; (b) such a part is a generated picture, never CSS gradients.
+- Recipe that worked first time for a glowing frame: gpt_image_2_6, `background: opaque`, "pure black background",
+  "fills the entire image edge to edge, square-on"; then alpha = the brightest channel, colour = colour / alpha (the
+  inverse of a screen blend), crop to the light's box, measure the band per side with the MAX across the whole edge
+  (a dashed line has gaps: sampling a few columns put the slice through it), `border-image` with that slice. A second
+  colour (Cyber Monday green) = the same file with its hue turned in PIL: same geometry, same slice.
 - WebKit traps, found only by measuring in WebKit (Chromium looked right): an `<img>` flex item with `max-width: 100%`
   overflowed its slot (86 px in 73) until it got `min-width: 0`; and layout B's `.ww-ui` rule `place-items: center`
   shrink-wrapped a flex column to 469 of 651 px until the bundle's figure got `align-items: stretch`.

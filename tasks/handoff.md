@@ -1,7 +1,8 @@
-## 2026-11-29 — The bundle screen becomes a car hauler: a showcase, not 8 buttons (Claude Code `revaudio-99 [d92024]`, Yoni's laptop 2) — branch `feat/bundle-hauler` (worktree `../revaudio-website-hauler`, from origin/main `03ead7d`), NOT on main: waits for Yoni's "push"
+## 2026-11-29 — The bundle screen becomes a showcase, not 8 buttons: one on-screen frame of light (rounds 1-2, a CSS car hauler and a steel frame, ditched) (Claude Code `revaudio-99 [d92024]`, Yoni's laptop 2) — branch `feat/bundle-hauler` (worktree `../revaudio-website-hauler`, from origin/main `03ead7d`), NOT on main: waits for Yoni's "push"
 
 Claim: OPEN 2026-11-29 `revaudio-99`. Files: `src/components/WordWall.astro` (the bundle's page only: its picture's markup,
-the `.ww-mv*` / hauler CSS, one click handler), `DESIGN.md` §4 (one bullet), `tasks/lessons.md` (one entry), this entry.
+its CSS, `mediaOf` / `picsOf` / one click handler), `src/assets/sale/bundle-frame-bf.webp` + `-cm.webp` (new), `DESIGN.md` §4 (one
+bullet), `tasks/lessons.md` (one entry), this entry.
 - Yoni: on home the TV opens on the bundle; its 8 plugin pictures (each name in its own colour) read as "pick one", so a
   visitor clicks them, nothing happens, and they never see the channels / categories above. "make it distinct that this
   is not a place to press just a showcase of the bundle ... be creative". Picked **A, the car hauler** of three (B a
@@ -24,6 +25,26 @@ the `.ww-mv*` / hauler CSS, one click handler), `DESIGN.md` §4 (one bullet), `t
   the known laptop-2 WebKit load stall (memory `feedback_webkit_windows_fonts_ready_hangs`), not this change.
   Not checked: a real iPhone, Safari on a Mac.
 - Lives only until the sale ends (Dec 1 10:00 IST); off the sale the script removes the bundle page as before.
+- **Round 2 (same day), Yoni: "the cart doesn't look good. ditch it. use just maybe a box frame or something. but make
+  it tight with higgsfield not css".** The hauler (decks, posts, wheels, plate: all CSS) is gone. Now one photographed
+  box frame round the 8: Higgsfield `gpt_image_2_6`, 16:9, high, 2k, `background: transparent`, 2 variants (4
+  credits; job `39b5b5ae-9f6f-43e3-a28c-ed196157a895` picked over `4d96b12e-...`: its light follows the house lamp).
+  Cut to its edge, 1100 px WebP q82 (70 KB), `src/assets/sale/bundle-frame.webp`, laid on as a `border-image` (slice
+  59 54 60 54). Names in one ink (the channel's text ink, 72 %), the upper row 0.78 of the lower, the line over it and
+  the click nudge kept (selectors `.ww-sc*`, `[data-ww-showcase]`). Checks: `astro build` green, built pages point
+  at `/_astro/bundle-frame.*.webp`; Chromium 1440 BF, 1312x734 CM, 1141x636 BF, phone 390 BUNDLES pane; nudge fires
+  (`is-nudge`, the strip's `ww-nudge`); WebKit measured at 1312x740 + 390: the box full width, every picture inside
+  its slot, no page errors.
+- **Round 3 (same day), Yoni: "make it more digital - its inside a lcd screen remember".** The steel frame is gone
+  (never committed). Now the frame is light on the screen: Higgsfield `gpt_image_2_6`, 16:9, high, 2k, opaque, on pure
+  black, 2 variants (4 credits; job `620f4ae4-a9b0-4e16-8d71-8bf4de7f4911` picked over `6d8221fe-...`: warm white
+  matches Black Friday's channel): a glowing outline, corner brackets, a dashed inner line, scanlines in the bloom.
+  Black turned to alpha, cut, 1100 px: `src/assets/sale/bundle-frame-bf.webp` (77 KB) + `-cm.webp` (59 KB, the same
+  picture's hue turned to the scan tool's green), `border-image` slice 26, 2.4 % of the box's width. The box's dark
+  floor + inset shadow (object cues) gone; the TV's phosphor ring round each picture now off on phones too. Checks:
+  `astro build` green, built pages carry both frame URLs; Chromium 1440 BF, 1312x734 CM, 1141x636 BF, phone 390 CM;
+  nudge (laptop strip, phone "All plugins"); WebKit measured 1312x740 + 390: full width, every picture in its slot, no
+  page errors. Higgsfield spend this session: 8 credits (43.5 -> 35.5).
 
 ## 2026-11-25 — WIDE BEAM: the projector look becomes the live /widebeam page (Claude Code `Wide Beam projector page build [2a7fb9]`, Dan's Mac) — branch `feat/widebeam-projector-live` (worktree `.claude/worktrees/widebeam-projector-live`, from origin/main `7598f36`) — NOT on main: main waits for Dan's "push"
 
