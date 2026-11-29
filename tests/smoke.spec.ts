@@ -1,26 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Pages that should always return 200 and render without throwing JS errors.
-// This is a smoke suite, not visual regression: it exists to catch build/render
-// breakage (bad imports, broken client scripts, dead links) before it ships.
-const STATIC_PAGES = [
-  '/',
-  '/about',
-  '/contact',
-  '/support',
-  '/affiliate',
-  '/beta',
-  '/eula',
-  '/privacy',
-  '/terms',
-  '/accessibility',
-  '/gas',
-  '/thank-you',
-  '/widebeam', // the WIDE BEAM page (unlisted until launch): 200 and no console errors; tests/widebeam.spec.ts holds its own assertions
-  '/obdtune', // the OBDTUNE page: 200 and no console errors
-];
-
-const PLUGIN_SLUGS = ['revlimiter', 'radio-roulette', 'gas', 'drift', 'the-ac'];
+// The page list lives in tests/pages.ts: the smoke suite (built preview) and site-watch (the live site) share it.
+import { STATIC_PAGES, PLUGIN_SLUGS } from './pages';
 
 // Cloudflare Web Analytics beacon gets CORS-blocked on any non-production
 // origin (localhost, preview deploys, etc). Fulfill it locally with a
@@ -40,7 +21,8 @@ async function collectPageErrors(page: Page) {
   const devNoise = (url: string) => process.env.WB_DEV_NOISE === '1' && /dev-toolbar|\/@astro\//.test(url);
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => {
-    if (msg.type() === 'error' && !devNoise(msg.location().url)) errors.push(msg.text());
+    // WebKit on macOS logs its own video-control icons ("pip-placard") as errors: engine noise, not the site (Linux CI never shows it)
+    if (msg.type() === 'error' && !devNoise(msg.location().url) && !/^Button failed to load, iconName = [a-z-]*placard/.test(msg.text())) errors.push(msg.text());
   });
   return errors;
 }
