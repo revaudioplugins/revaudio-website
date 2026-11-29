@@ -72,9 +72,13 @@ Claim: CLOSED 2026-11-29 `Wide Beam projector page build [2a7fb9]` (session end;
     before a scroll" and `:632` "with reduced motion … no film is fetched until Play the film". Both saw
     `manual-film-480.mp4?v=…` requested on load. The film's `<source>`s are server-rendered behind `preload="none"`:
     CI's Linux WebKit fetches anyway, while Mac WebKit and Chromium don't (130 passed locally). Not known yet: what a
-    real iPhone does (iOS Safari normally keeps `preload="none"`). Fix for the next session, my pick: the `<source>`s get
-    `data-src` and their src on near, the way the voice and the end still already do, so no engine can fetch early.
-    The lighter fallback is to skip those two checks on Linux WebKit only. Either one is a push to main, which needs Dan's word.
+    real iPhone does (iOS Safari normally keeps `preload="none"`). **Fixed 2026-11-29 on Dan's "fix the smoke test":
+    `ab3380e`.** The `<source>`s wait in an inert `<template>` inside the video, and the first play() moves them in.
+    No `data-src` on the `<source>`s: a `<source>` without src fires its own error, and film.ts reads the last one's error
+    as "every source failed". Proof: guarded local run 130 passed / 6 skipped / 0 failed. Probe: nothing is fetched before the scroll;
+    then Chromium L1312 makes one 720 request, and WebKit iPhone 14 Pro the 480 (a 0-1 probe + one full range), both
+    playing. Draft PR #34's Smoke on Linux: run 46304450385, 164 passed / 0 failed. Goes to main on Dan's "push" (the PR
+    closes itself when main gets the branch).
   - Still owed: one real $9 test purchase on the live page (Dan or Yoni; item 3 of the Yoni QA list in shared
     `collaboration/STATUS.md`); the real-iPhone check (fresh tab, scroll to the face, tap Decline: the face must not
     move); Dan to tell Gil he's off the manual film; the manual film itself (picks: A, 60 s, 6 chapters, Ilay records,

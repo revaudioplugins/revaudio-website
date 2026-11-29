@@ -621,5 +621,6 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   on pull requests, so the feature branch's pushes never ran it, and the first Linux run was the live one.
 - Rule: before a go-live push of a page with its own spec, open a draft PR from the branch and wait for Smoke. A local
   WebKit pass does not cover Linux WebKit, above all for "nothing is fetched before X" checks.
-- Rule: deferred media gets no real `src` in the HTML, `<source>` included. Put it in `data-src` and set it on near, the
-  way the page's voice and end still already work. `preload="none"` is a hint each engine reads its own way.
+- Rule: deferred media gets no real `src` in the HTML, `<source>` included. `preload="none"` is a hint each engine reads
+  its own way. A `<video>`'s `<source>`s wait in an inert `<template>` inside it and are moved in on the first play
+  (`ab3380e`). Don't use src-less `<source data-src>`: a `<source>` without src fires its own error event.
