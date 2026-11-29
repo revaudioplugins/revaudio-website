@@ -1,3 +1,34 @@
+## 2026-11-29 — Site watch: the live site checked by a robot, mail with pictures + fix prompts, a fixer session (Claude Code "שומר האתר RevAudio", Dan's Mac) — branch `feat/site-watch` (worktree `.claude/worktrees/site-watch`, from main `3d30832`)
+
+Claim: OPEN (Claude Code "שומר האתר RevAudio", Dan's Mac). Files: `site-watch/**`, `.github/workflows/live-check.yml`, `.github/workflows/test.yml`
+(a TEMP branch trigger), `playwright.config.ts` (webServer timeout), `tests/pages.ts` (new: the one page list), `tests/smoke.spec.ts` (imports it;
+Mac WebKit noise filter), `tests/widebeam.spec.ts` (the robots test), `.gitignore` (`site-watch/out/`), this entry.
+- Dan asked for an automation; he picked "site watch" (the content machine is another session's). Then: the mail must carry short fix prompts,
+  and new problems should open Claude sessions by themselves. Picked: mail with pictures via Resend (Dan holds the Resend account); the cookie
+  banner is declined before each picture.
+- **The smoke test was red on main since 2026-11-23 and nobody saw it:** (a) `tests/widebeam.spec.ts:63` waited 30 s for a `meta robots` tag
+  that BaseLayout writes only for hidden pages (WIDE BEAM went listed 11-23); now it counts the tag. (b) From 11-24 most runs died on
+  `Timed out waiting 60000ms from config.webServer` (the build passed ~60 s on GitHub's runner); `webServer.timeout` is 240 s now.
+  Local run on the Mac: 101 passed; `welcome-discount-popup.spec.ts:120` failed once under load and passed 3 of 3 alone (CI retries once);
+  `/drift` on mobile-safari failed only on Mac WebKit's own "…-placard" console noise, now filtered (Linux CI never had it).
+- **Site watch** (`site-watch/README.md`): `site-watch/live.spec.ts` against https://revaudio.net, Chrome 1312x734 + WebKit iPhone 14 Pro:
+  every page of `tests/pages.ts` (200, no JS/console errors, no CSP blocks, no missing files, a first-screen picture), internal links,
+  cart price = Paddle's own price per price id (`Paddle.PricePreview`, list price, US), the worker's `/health/builds`, the smoke result of
+  the same commit. It never counts as a visitor: consent pre-declined, the CF analytics POST answered in the test, every write and worker
+  call answered in the test (seen in the first run: the RUM POST, worker `/manuals`, a Google Maps RPC, Cloudflare's bot-check POST).
+- `site-watch/report.mjs`: problems grouped per page and owner (code / Yoni-Gil / a price decision), a copy-paste fix prompt each, the
+  fixer routine fired for NEW code problems (once per problem, max 3 a day, only with repo variable `SITEWATCH_AUTOFIX=on`), the mail via
+  Resend (`RESEND_SITEWATCH_KEY`). Workflow `live-check.yml`: after every successful deploy of main (mail only on a new problem), Monday
+  05:00 UTC (always), by hand (`email`, `control`).
+- **Checked on Dan's Mac against the live site:** baseline = 40 of 40 page checks clean, 44 internal links OK, 7 of 7 prices = Paddle,
+  download board OK. Known-bad controls (`SITEWATCH_CONTROL=1`): the 404 page, the JS error, the CSP-blocked script and the $1-off price
+  each turned red; the mail preview (dry run) groups them into 5 items with prompts; Dan saw the red preview in Chrome.
+- Fixer routine created on Dan's claude.ai account: "RevAudio site-watch fixer", `trig_01RmtzdWDK4nGZsGwAKgLVUX`, Sonnet 5.5, no cron, no
+  connectors, repo revaudio-website; its prompt = `site-watch/fixer-prompt.md` (keep them equal). Fire URL (repo variable
+  `SITEWATCH_FIRE_URL`): `https://api.anthropic.com/v1/claude_code/routines/trig_01RmtzdWDK4nGZsGwAKgLVUX/fire`.
+- **Not done yet:** the branch is not pushed; no run on GitHub; Resend key + routine token not set; no real mail sent; the fixer never
+  fired. **Before the merge:** remove the two TEMP triggers (`live-check.yml` push + its checkout ref, `test.yml` branch). Merge = Dan's word.
+
 ## 2026-11-28 — OBDTUNE sale keys: Dan's Nov 25 sale picks on the new column (Claude Code "OBD Tune page redesign", Dan's Mac) — branch `feat/obdtune-sale` (worktree `.claude/worktrees/obd-column`, from main `939883a`)
 
 Claim: closed 2026-11-28 at the push (pushed to main on Dan's pick "Sale mode", which named the push). Files: `src/pages/obdtune.astro` (the keys block), `src/styles/obdtune.css`

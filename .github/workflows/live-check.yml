@@ -1,0 +1,141 @@
+name: Site watch (live)
+
+# Checks the LIVE revaudio.net (pages, console, CSP, links, Paddle prices, download links) with a real
+# browser at Dan's laptop size and on an iPhone engine, then mails info@revaudio.net with pictures.
+# After a deploy it mails only when something NEW is broken; every Monday it mails the full report.
+# Details and the off switch: site-watch/README.md.
+
+on:
+  push: # TEMP (branch proof run, a red control mail): remove before the merge to main
+    branches: [feat/site-watch]
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "0 5 * * 1" # Monday 05:00 UTC = 07:00 Israel in winter, 08:00 in summer
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Send the email: always, or only when something new is broken"
+        type: choice
+        options: [always, on-fail]
+        default: always
+      control:
+        description: "Add the four known-bad controls (a 404, a JS error, a CSP block, a wrong price) to prove the red path"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: site-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    # after a deploy: only a successful deploy of a push to this repo's main (never a PR, never a fork)
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SW_MODE: ${{ github.event_name == 'workflow_run' && 'deploy' || (github.event_name == 'schedule' && 'weekly' || 'manual') }}
+      SW_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.email || (github.event_name == 'push' && 'always' || 'on-fail') }}
+      SW_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      SW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SITEWATCH_CONTROL: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.control)) && '1' || '0' }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && 'feat/site-watch' || 'main' }} # TEMP: just `main` after the merge
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Let Cloudflare serve the new pages
+        if: github.event_name == 'workflow_run'
+        run: sleep 60
+
+      - name: Smoke test result for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # wait up to 15 minutes for the "Smoke test" run of the same commit, then record how it ended
+          for i in $(seq 1 30); do
+            line=$(gh api "repos/${{ github.repository }}/actions/workflows/test.yml/runs?head_sha=$SW_SHA&event=push&per_page=1" \
+              --jq '.workflow_runs[0] | "\(.status) \(.conclusion) \(.html_url)"' 2>/dev/null || true)
+            status=$(echo "$line" | cut -d' ' -f1)
+            if [ -z "$line" ] || [ "$status" = "null" ]; then echo "SW_SMOKE=unknown" >> "$GITHUB_ENV"; break; fi
+            if [ "$status" = "completed" ]; then
+              echo "SW_SMOKE=$(echo "$line" | cut -d' ' -f2)" >> "$GITHUB_ENV"
+              echo "SW_SMOKE_URL=$(echo "$line" | cut -d' ' -f3)" >> "$GITHUB_ENV"
+              break
+            fi
+            sleep 30
+          done
+
+      - name: Check the live site
+        id: check
+        continue-on-error: true
+        run: npx playwright test -c site-watch/playwright.config.ts
+
+      - name: Restore what was already sent to a fixer session
+        uses: actions/cache/restore@v4
+        with:
+          path: site-watch/out/state
+          key: site-watch-state-${{ github.run_id }}
+          restore-keys: site-watch-state-
+
+      - name: Build the report
+        run: node site-watch/report.mjs analyze
+
+      - name: Start a Claude fixer session for new code problems
+        env:
+          SW_AUTOFIX: ${{ vars.SITEWATCH_AUTOFIX }}
+          SW_FIRE_URL: ${{ vars.SITEWATCH_FIRE_URL }}
+          SW_FIRE_TOKEN: ${{ secrets.SITEWATCH_ROUTINE_TOKEN }}
+          SW_STATE_DIR: site-watch/out/state
+        run: node site-watch/report.mjs fire
+
+      - name: Save what was sent to a fixer session
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: site-watch/out/state
+          key: site-watch-state-${{ github.run_id }}
+
+      - name: Email info@revaudio.net
+        env:
+          RESEND_KEY: ${{ secrets.RESEND_SITEWATCH_KEY }}
+        run: node site-watch/report.mjs email
+
+      - name: Keep the pictures and the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-watch-${{ github.run_id }}
+          path: site-watch/out/
+          retention-days: 14
+
+      - name: Fail the run when the site check failed
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::The live site check found problems - see the run summary"
+          exit 1

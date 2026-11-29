@@ -63,8 +63,11 @@ test.describe('/widebeam honesty', () => {
   test('search engines skip the page until it is listed, and index it after', async ({ page }) => {
     await open(page, '/widebeam', 300);
     const robots = page.locator('meta[name="robots"]');
-    if (widebeam.listed) expect(await robots.getAttribute('content').catch(() => null) ?? '').not.toMatch(/noindex/);
-    else await expect(robots).toHaveAttribute('content', /noindex/);
+    // BaseLayout writes the tag only when a page is hidden (index={false}), so a listed page has none: count it, never wait on it
+    if (widebeam.listed) {
+      const content = (await robots.count()) ? (await robots.first().getAttribute('content')) ?? '' : '';
+      expect(content).not.toMatch(/noindex/);
+    } else await expect(robots).toHaveAttribute('content', /noindex/);
   });
 });
 
