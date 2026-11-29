@@ -4638,3 +4638,102 @@ showcase→coverflow on phones, DAW strip brass logo marks + CSS 3D floor, crane
 - Touched partner motion files (mobile-scoped, Dan-directed): lib/reveal.ts (force-reveal
   2.5s failsafe), lib/walkthrough.ts (carousel arrow wiring). Desktop paths unchanged.
 - Merge to main = live deploy → waits for Dan's explicit OK after a real-iPhone pass.
+
+## Rescued close notes from finished deploy worktrees (laptop 2, October 2026; added 2026-11-29 by `revaudio-f6`)
+
+These close notes sat uncommitted in three finished deploy worktrees on laptop 2 (their branches are fully merged
+into main). Verbatim, so their open items and cleanup warnings are not lost. Warning from the toy worktree: those
+worktrees hold junctions (`bench\assets`, `node_modules`) into the main clone; remove the junctions with `rmdir`
+first, never a recursive delete.
+
+### From worktree `revaudio-website-dpl` (branch `drift-player`, finished and merged)
+
+## 2026-10-19 — Claude Code `revaudio-d2` (Yoni's laptop) — DRIFT #hear player LIVE + two follow-up fixes + gentler FX crane — ALL PUSHED TO MAIN = LIVE (Yoni: "push", "commit deploy")
+
+Claim: CLOSED 2026-10-19. Worktree `../revaudio-website-dpl`, branch `drift-player` (= origin/main `d0168a6`, 0/0, clean).
+
+### State at session end
+
+- `c4587e5` (with 24 commits before it): the saved 10-15 DRIFT #hear player ("LET'S DRIFT.") rebased clean onto origin/main and pushed. Pre-rebase tag `drift-player-prerebase-2026-10-19` (local only).
+- `ea323e0` #hear fixes (Yoni's screenshot): step 1's key on the title's line (`.d-hear-title1` flex nowrap); the WHERE IT
+  SITS pan bar, the closing line ("Turn it up...") and the wave's L/R letters removed; the panel gets 24 px bottom
+  padding (14 px phone) since the note no longer fills it (the 10-15 `padding-bottom: 0` rule deleted). The PAN readout
+  in the LCD stays (not asked).
+- `d0168a6` FX crane (`src/lib/drift/crane.ts`), Yoni: "a bit intrusive and aggressive - make it more gentle and
+  elegant": the full-height winch drop + pendulum sway replaced by a ~100 px (16 % of H, 56-132 px) sine-eased glide,
+  scale .985 -> 1, staggered dissolve (#drive panel out over 0-45 % of the glide, FX in over 20-65 %). Pin, DWELL/HOLD,
+  inert/visibility swap, `drift:covered` (rack power-on at landing) and `land()` unchanged. Old crane = git history
+  before `d0168a6` (Dan's 10-04 pick A).
+- Every push: build green, Pages deploy + Smoke test green, CF cache purged; live checked (#hear markup / new crane code
+  in the live bundle, 0 console errors on /drift).
+- Main checkout `../revaudio-website` is untouched by this session: its 18 unpushed commits (GAS mixer / Station Mixer /
+  toy redesign) are another thread and were NOT pushed.
+
+### Unverified
+
+- The new crane was checked only by headless screenshots at 10/20/35/80 % of the pin, never with a real trackpad scroll. Yoni has not seen it live yet.
+- #hear still never tested on a real iPhone / Safari / Firefox (as in the 10-15 entry below).
+- Dan has not been told the crane changed (it was his 10-04 pick).
+
+### Things the next session needs to decide
+
+1. **Crane feel** — if Yoni or Dan want it different: knobs are the constants at the top of `crane.ts` (TRAVEL, SCALE0, OUT0/OUT1/IN0/IN1, DWELL/DROP). Revert = `git revert d0168a6`.
+
+(Follow-ups same day: `ea323e0` + `d0168a6`, see the 2026-10-19 `revaudio-d2` entry at the top.)
+
+### From worktree `revaudio-website-dto` (branch `drift-trial-open`, finished and merged)
+
+## 2026-10-10 — Claude Code `revaudio-fe` (Yoni's laptop) — DRIFT trial LIVE on the site + store row — PUSHED `d32bc99` (Yoni: "push deploy")
+
+Claim closed 2026-10-11. Nothing in flight.
+
+### State at session end
+
+- Yoni: "all the links to the get it trial of drift ... i dont get an email". Cause: `/drift` was still `phase: 'preopen'`, so the 5
+  sign-up forms only posted to `/form-once` (newsletter list, Formspree) and nothing was mailed. The worker side was ready
+  (RevLimiter `148cded` / `394de21`: `DL_PLUGINS.drift`, drift-win + drift-mac).
+- Pushed to origin/main (GitHub Pages deploy run 38086067268 = success, live checked with curl):
+  - `0976d49` DRIFT trial live: `drift.ts` phase `'open'`, `gateWired` + `feedbackFormLive` true; open CTA stays the inline form
+    (no TrialGateModal swap: init.ts jump focuses `#try .d-capture-form`); new `registerUrlFor()`; `capture.ts` posts
+    `{email, plugin:'drift', marketing:true}` to `/download/register` (the form says "You join our list"), then `/form-once` in
+    the background. "Oct 10" removed: lap START reads "Now", meta description has no date (Yoni: "ditch the october 10 thing").
+  - `d32bc99` Store: new `Plugin.trialOpen` (DRIFT) puts DRIFT in the main store row, card "30 DAYS FREE" / "Try it free". Home
+    carousel + support page still read `status` (DRIFT stays `in-development` there) on purpose: only the store was asked.
+- `f6b5414` (2026-10-11, pushed + live): store-only `STORE_ORDER` puts DRIFT in GAS's first-row slot (RevLimiter, Radio Roulette,
+  DRIFT, then GAS); catalog order in plugins.ts untouched.
+- Worked in worktree `../revaudio-website-dto`, branch `drift-trial-open` (= origin/main `d32bc99`). This main clone was NOT
+  pulled: another session's uncommitted `tasks/handoff.md` + `tasks/pagespeed-plan-2026-10.md` were here (17 ahead / 99 behind).
+- Verified: local build, real sign-up with info@revaudio.net -> register 200 `{ok,sent}`; Yoni: "doqwnload works".
+
+### Things the next session needs to decide
+
+1. **Old pre-open sign-ups** — Yoni: "leave the old submissions. it was only team testing." Nothing to send.
+2. **Home carousel / support page** — DRIFT still hidden there (status `in-development`). Flip only if Yoni/Dan ask.
+
+### Cleanup TODOs
+
+- Worktree `../revaudio-website-dto` can go (`git worktree remove ../revaudio-website-dto`; it holds a `node_modules` junction
+  into this clone: remove the junction first, never its target). This handoff entry is uncommitted there.
+- `src/data/drift.ts` still types/handles `action: 'gate'` (DriftGetIn branch) though nothing returns it now; harmless.
+
+### From worktree `revaudio-website-toy` (branch `players-toy-deploy`, finished and merged)
+
+### State at session end
+
+- Pushed `b9ae40d` (Yoni: "push"). Pages deploy + Cloudflare purge green. Live check after the purge (headless Edge,
+  https://revaudio.net, 1440 + 390): /radio-roulette/ and /gas/ both play and step to STATION 1 / GAS 6 after
+  2 bars, no page errors, no 4xx. The edge served the old JS for ~1 min after the workflow went green.
+- Worktree `../revaudio-website-toy` is clean and level with origin/main. No background processes left.
+
+### Things the next session needs to decide
+
+1. **Pedal A or B** on the live GAS toy: Yoni never picked; A shipped as the default. B = put back
+   `accel-pedal-b.png` in the bench, add it to `IMGS`, re-export, push.
+
+### Cleanup TODOs
+
+- Remove the worktree `../revaudio-website-toy`: FIRST `cmd /c rmdir benchssets` and `cmd /c rmdir node_modules`
+  inside it (junctions into the main clone; a recursive delete through them wipes the real gitignored art), then
+  `git worktree remove ../revaudio-website-toy` + delete branch `players-toy-deploy`.
+- The main clone's `tasks/handoff.md` (uncommitted, not mine) still shows `revaudio-c7`'s claim as OPEN; this entry
+  closes it.
