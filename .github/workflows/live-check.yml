@@ -40,11 +40,15 @@ jobs:
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # the two secrets live in this environment, which only main (and, while it exists, feat/site-watch) may use:
+    # a workflow pushed on any other branch (a fixer's claude/* branch included) cannot read them
+    environment: site-watch
     env:
+      SW_STATE_DIR: site-watch/out/state
       SW_MODE: ${{ github.event_name == 'workflow_run' && 'deploy' || (github.event_name == 'schedule' && 'weekly' || 'manual') }}
       SW_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.email || (github.event_name == 'push' && 'always' || 'on-fail') }}
       SW_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -104,14 +108,16 @@ jobs:
           restore-keys: site-watch-state-
 
       - name: Build the report
+        if: ${{ !cancelled() }}
         run: node site-watch/report.mjs analyze
 
       - name: Start a Claude fixer session for new code problems
+        if: ${{ !cancelled() }}
+        continue-on-error: true
         env:
           SW_AUTOFIX: ${{ vars.SITEWATCH_AUTOFIX }}
           SW_FIRE_URL: ${{ vars.SITEWATCH_FIRE_URL }}
           SW_FIRE_TOKEN: ${{ secrets.SITEWATCH_ROUTINE_TOKEN }}
-          SW_STATE_DIR: site-watch/out/state
         run: node site-watch/report.mjs fire
 
       - name: Save what was sent to a fixer session
@@ -122,6 +128,7 @@ jobs:
           key: site-watch-state-${{ github.run_id }}
 
       - name: Email info@revaudio.net
+        if: ${{ !cancelled() }}
         env:
           RESEND_KEY: ${{ secrets.RESEND_SITEWATCH_KEY }}
         run: node site-watch/report.mjs email

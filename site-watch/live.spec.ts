@@ -24,6 +24,10 @@ const CONTROL_404 = '/site-watch-control-404';
 
 const PAGES = [...new Set([...STATIC_PAGES, ...PLUGIN_SLUGS.map((s) => `/${s}`), ...(CONTROL ? [CONTROL_404] : [])])];
 
+// how many page records a complete run writes: report.mjs flags a run that wrote fewer (a broken watch is never "all clear")
+mkdirSync(OUT, { recursive: true });
+writeFileSync(join(OUT, 'expected.json'), JSON.stringify({ pages: PAGES.length, projects: 2 }));
+
 type Rec = Record<string, unknown>;
 function save(kind: string, name: string, rec: Rec) {
   const dir = join(OUT, 'results');
@@ -139,13 +143,15 @@ test('internal links answer', async ({ request }, info) => {
     const html = await res.text();
     for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
       const href = m[1];
-      if (/^\/\//.test(href) || /^\/cdn-cgi\//.test(href) || /\.(xml|txt|ico|webmanifest)$/.test(href)) continue;
+      if (/^\/\//.test(href) || /^\/cdn-cgi\//.test(href) || /\.(xml|txt|ico|webmanifest|zip|exe|pkg|dmg|wav|mp3|mp4)$/i.test(href)) continue;
       if (!found.has(href)) found.set(href, path);
     }
   }
   const broken: string[] = [];
   for (const [href, from] of [...found].slice(0, 400)) {
-    const r = await request.get(href, { maxRedirects: 5 }).catch(() => null);
+    // HEAD first (no body), GET only when HEAD is refused
+    let r = await request.head(href, { maxRedirects: 5 }).catch(() => null);
+    if (r && r.status() === 405) r = await request.get(href, { maxRedirects: 5 }).catch(() => null);
     const st = r ? r.status() : 0;
     if (st >= 400 || st === 0) broken.push(`${href} answers ${st || 'nothing'} (linked from ${from})`);
   }

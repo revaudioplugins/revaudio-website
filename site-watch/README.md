@@ -19,7 +19,8 @@ Chrome at Dan's laptop size (1312x734) and WebKit as an iPhone 14 Pro.
   3 hours when a link breaks; this only puts the state in the same report).
 - The "Smoke test" run of the same commit (did it pass?).
 
-It never counts as a visitor: it has pressed Decline on the cookie banner (so no Meta / Google tags, and the pictures show the page), the
+It sends no analytics beacon, no form and no checkout (its page loads still show in Cloudflare's raw
+request counts): it has pressed Decline on the cookie banner (so no Meta / Google tags, and the pictures show the page), the
 Cloudflare analytics call is answered inside the test, every write (POST, worker call, form, map) is
 answered inside the test and logged, and it never opens a checkout.
 
@@ -43,9 +44,14 @@ When there is a new problem in the **site code**, the workflow starts the claude
 site-watch fixer" (prompt: `site-watch/fixer-prompt.md`) and the mail links the session. The session
 fixes on a `claude/site-watch-...` branch and opens a **draft PR**; it never merges and never pushes
 to main (a merge is a live deploy and waits for Dan's word). Limits: a problem is sent once, at most
-3 sessions a day; each session uses Dan's claude.ai plan like any session.
+3 sessions a day; each session uses Dan's claude.ai plan like any session. Hosting blocks (403 / 429 / 5xx),
+outside services, the CSP rule, prices and a broken watch never start a fixer: they get a prompt for their
+owner. After a deploy a problem mails once; it mails again only if it went away and came back (the Monday
+mail always lists everything still open).
 
-Settings (GitHub → revaudio-website → Settings → Secrets and variables → Actions):
+Settings live in the GitHub **environment `site-watch`** (revaudio-website → Settings → Environments → site-watch),
+which only the `main` branch may use: a workflow pushed on any other branch, a fixer's `claude/*` branch
+included, cannot read its secrets.
 
 | Name | Kind | What |
 |---|---|---|

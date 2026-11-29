@@ -47,11 +47,14 @@ const norm = (s) => s
 
 function classify(line) {
   if (/^CSP: /.test(line)) return { owner: 'yoni-gil', what: 'The browser blocked something (Content Security Policy)' };
-  if (/^HTTP (5\d\d|no answer) for the page itself|^did not load/.test(line)) return { owner: 'yoni-gil', what: 'The page did not load (hosting / Cloudflare)' };
+  // 403 / 429 / 5xx / no answer for the page itself = Cloudflare or the host (a bot block on GitHub's runner, a rate limit), not site code
+  if (/^HTTP (403|429|5\d\d|no answer) for the page itself|^did not load/.test(line)) return { owner: 'yoni-gil', what: 'The page did not load (hosting / Cloudflare)' };
   if (/^HTTP \d+ for the page itself/.test(line)) return { owner: 'code', what: 'The page itself is missing or broken' };
   if (/^JS error/.test(line)) return { owner: 'code', what: 'A JavaScript error on the page' };
   if (/^console error/.test(line)) return { owner: 'code', what: 'An error in the browser console' };
-  if (/^HTTP \d+: /.test(line)) return { owner: 'code', what: 'A file the page loads is missing' };
+  if (/^HTTP (403|429): https:\/\/revaudio\.net\//.test(line)) return { owner: 'yoni-gil', what: 'Cloudflare refused a file (bot block / rate limit)' };
+  if (/^HTTP \d+: https:\/\/revaudio\.net\//.test(line)) return { owner: 'code', what: 'A file the page loads is missing' };
+  if (/^HTTP \d+: /.test(line)) return { owner: 'outside', what: 'An outside service the page uses failed' };
   return { owner: 'code', what: 'A problem on the page' };
 }
 
@@ -82,7 +85,7 @@ function analyze() {
   const problems = [...groups.values()].map((g) => {
     const what = SEVERITY.find((w) => g.whats.has(w)) || 'A problem on the page';
     const more = g.whats.size > 1 ? ` (+${g.whats.size - 1} more kind${g.whats.size > 2 ? 's' : ''})` : '';
-    return { id: `page|${g.path}|${g.owner}|${[...g.norms].sort().join('~')}`.slice(0, 400), owner: g.owner,
+    return { id: `page|${g.path}|${g.owner}|${what}`, owner: g.owner,
       title: `${what} on ${g.path === '(site)' ? 'many pages' : g.path}${more}`, path: g.path, url: g.url, projects: g.projects, pages: [...g.pages],
       evidence: g.evidence, test: g.path === '(site)' ? 'page ' : `page ${g.path}`, hint: fileHint(g.path) };
   });
@@ -102,9 +105,17 @@ function analyze() {
     problems.push({ id: `downloads|${norm(line)}`, owner: 'yoni-gil', title: 'A download link is broken (licence worker board)', path: '/downloads',
       url: downloads.url, projects: ['laptop'], evidence: [line], test: 'download links (worker board)', hint: 'the licence worker BUILD_MAP (Revlimiter repo, tools/RevLicenseKeygen/gumroad-worker), wiki distribute-release' });
   }
-  if (env.SW_SMOKE && !['success', 'skipped', 'unknown', ''].includes(env.SW_SMOKE)) {
+  if (env.SW_SMOKE === 'failure') {
     problems.push({ id: `smoke|${env.SW_SMOKE}`, owner: 'code', title: `The smoke test is red on main (${env.SW_SMOKE})`, path: '(repo)', url: env.SW_SMOKE_URL || '',
       projects: ['CI'], evidence: [`GitHub Actions "Smoke test" for ${short(env.SW_SHA)} ended: ${env.SW_SMOKE}`], test: '', hint: 'tests/*.spec.ts or playwright.config.ts (npm test)' });
+  }
+
+  const expected = readJson(join(OUT, 'expected.json'), null);
+  const want = expected ? expected.pages * expected.projects : 0;
+  if (!expected || pages.length < want || !links || !prices || !downloads) {
+    problems.push({ id: 'watcher|broke', owner: 'watcher', title: 'The site watch itself broke: some checks wrote no result', path: '(watch)', url: env.SW_RUN_URL || '',
+      projects: ['CI'], evidence: [`${pages.length} of ${want || '?'} page checks wrote a result; links ${links ? 'ok' : 'missing'}, prices ${prices ? 'ok' : 'missing'}, downloads ${downloads ? 'ok' : 'missing'}`],
+      test: '', hint: 'the GitHub run log of "Check the live site" (browser install, a timeout, a crash)' });
   }
 
   const known = readJson(join(HERE, 'known-issues.json'), []);
@@ -123,6 +134,16 @@ function analyze() {
     downloads: downloads ? (downloads.problems.length ? 'BROKEN' : 'all download links OK') : 'not checked',
     smoke: env.SW_SMOKE || 'unknown', smokeUrl: env.SW_SMOKE_URL || '',
   };
+  const stateDir = env.SW_STATE_DIR || join(OUT, 'state');
+  mkdirSync(stateDir, { recursive: true });
+  const statePath = join(stateDir, 'fired.json');
+  const state = readJson(statePath, { days: {}, sent: {}, mailed: {} });
+  state.mailed ||= {};
+  const now = new Set(problems.map((p) => p.id));
+  for (const id of Object.keys(state.sent)) if (!now.has(id)) delete state.sent[id];
+  for (const id of Object.keys(state.mailed)) if (!now.has(id)) delete state.mailed[id];
+  writeFileSync(statePath, JSON.stringify(state, null, 2));
+  for (const p of problems) p.mailedBefore = !!state.mailed[p.id];
   const fresh = problems.filter((p) => !p.known);
   const out = { status, problems, fresh: fresh.map((p) => p.id), shots: pages.map((r) => ({ path: r.path, project: r.project, shot: r.shot, bad: (r.problems || []).length > 0 })) };
   mkdirSync(OUT, { recursive: true });
@@ -142,6 +163,10 @@ function promptFor(p) {
     return [`RevAudio site watch ${TODAY}: not a site-code fix, for Yoni/Gil.`, `Problem: ${p.title} (${where}; ${p.projects.join(' + ')})`, `Evidence:\n${ev}`,
       `Where to look: ${p.hint}. CSP lives in the Cloudflare Transform Rule (dashboard), not in the repo.`,
       `Check it again after the fix: GitHub → revaudioplugins/revaudio-website → Actions → "Site watch (live)" → Run workflow.`].join('\n');
+  }
+  if (p.owner === 'outside' || p.owner === 'watcher') {
+    return [`RevAudio site watch ${TODAY}: ${p.owner === 'watcher' ? 'the watch itself failed' : 'an outside service failed'}, not a site-code fix.`, `Problem: ${p.title} (${where})`, `Evidence:\n${ev}`,
+      `Where to look: ${p.hint}. If it keeps happening, check whether the page should still use that service.`].join('\n');
   }
   if (p.owner === 'decision') {
     return [`RevAudio site watch ${TODAY}: a price decision, for Gil/Dan.`, `Problem: ${p.title}`, `Evidence:\n${ev}`,
@@ -176,7 +201,7 @@ async function fire() {
   const stateDir = env.SW_STATE_DIR || join(OUT, 'state');
   mkdirSync(stateDir, { recursive: true });
   const statePath = join(stateDir, 'fired.json');
-  const state = readJson(statePath, { days: {}, sent: {} });
+  const state = readJson(statePath, { days: {}, sent: {}, mailed: {} });
   const notSent = code.filter((p) => !state.sent[p.id]);
   if (env.SW_AUTOFIX !== 'on') result.reason = 'auto-fix is off (repo variable SITEWATCH_AUTOFIX)';
   else if (!env.SW_FIRE_TOKEN || !env.SW_FIRE_URL) result.reason = 'no fixer token / URL set';
@@ -186,18 +211,22 @@ async function fire() {
   else {
     const text = [`site-watch ${TODAY}, mode ${MODE}, commit ${short(o.status.sha)}, run ${o.status.runUrl}`, '',
       ...notSent.map((p, i) => `### Problem ${i + 1}\n${p.prompt}`)].join('\n').slice(0, 60_000);
-    const res = await fetch(env.SW_FIRE_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${env.SW_FIRE_TOKEN}`, 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
-    });
-    const body = await res.json().catch(() => ({}));
-    if (res.ok) {
+    let res = null;
+    try {
+      res = await fetch(env.SW_FIRE_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.SW_FIRE_TOKEN}`, 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (e) { result.reason = `the routine API did not answer (${String(e).slice(0, 80)})`; }
+    const body = res ? await res.json().catch(() => ({})) : {};
+    if (res && res.ok) {
       result.fired = true; result.sessionUrl = body.claude_code_session_url || '';
       state.days = { [TODAY]: (state.days[TODAY] || 0) + 1 };
       for (const p of notSent) state.sent[p.id] = TODAY;
       writeFileSync(statePath, JSON.stringify(state, null, 2));
-    } else result.reason = `the routine did not start (HTTP ${res.status})`;
+    } else if (res) result.reason = `the routine did not start (HTTP ${res.status})`;
   }
   writeFileSync(join(OUT, 'fixer.json'), JSON.stringify(result, null, 2));
   console.log(`site-watch fixer: ${result.fired ? 'started ' + result.sessionUrl : result.reason}`);
@@ -207,7 +236,15 @@ async function fire() {
 
 function shouldMail(o) {
   if (env.SW_EMAIL === 'always' || MODE === 'weekly') return true;
-  return o.problems.some((p) => !p.known);
+  return o.problems.some((p) => !p.known && !p.mailedBefore);
+}
+
+function rememberMailed(o) {
+  const statePath = join(env.SW_STATE_DIR || join(OUT, 'state'), 'fired.json');
+  const state = readJson(statePath, { days: {}, sent: {}, mailed: {} });
+  state.mailed ||= {};
+  for (const p of o.problems) if (!p.known) state.mailed[p.id] ||= TODAY;
+  writeFileSync(statePath, JSON.stringify(state, null, 2));
 }
 
 function buildEmail(o, dry) {
@@ -225,14 +262,15 @@ function buildEmail(o, dry) {
     attachments.push({ filename: rel.replace(/\//g, '-'), content: b64, content_id: cid });
     return `<img src="cid:${cid}" width="${w}" style="display:block;border:1px solid #ddd">`;
   };
-  const badge = (owner) => ({ code: '#b3261e', 'yoni-gil': '#8a5a00', decision: '#3d4ea8' }[owner] || '#555');
-  const ownerName = (owner) => ({ code: 'site code', 'yoni-gil': 'for Yoni / Gil', decision: 'a decision' }[owner] || owner);
+  const badge = (owner) => ({ code: '#b3261e', 'yoni-gil': '#8a5a00', decision: '#3d4ea8', outside: '#555', watcher: '#555' }[owner] || '#555');
+  const ownerName = (owner) => ({ code: 'site code', 'yoni-gil': 'for Yoni / Gil', decision: 'a decision', outside: 'outside service', watcher: 'the watch itself' }[owner] || owner);
+  const word = MODE === 'deploy' ? 'new' : 'open';
   const subject = fresh.length
-    ? `[RevAudio site] 🔴 ${fresh.length} new problem${fresh.length > 1 ? 's' : ''}${MODE === 'deploy' ? ' after deploy ' + short(s.sha) : ''}`
+    ? `[RevAudio site] 🔴 ${fresh.length} ${word} problem${fresh.length > 1 ? 's' : ''}${MODE === 'deploy' ? ' after deploy ' + short(s.sha) : ''}`
     : `[RevAudio site] ✅ All clear — ${s.pagesChecked} page checks (${MODE === 'weekly' ? 'weekly' : MODE})`;
   const h = [];
   h.push(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:14px;color:#111;max-width:760px">`);
-  h.push(`<h2 style="margin:0 0 6px">${fresh.length ? `🔴 ${fresh.length} new problem${fresh.length > 1 ? 's' : ''} on revaudio.net` : '✅ revaudio.net looks right'}</h2>`);
+  h.push(`<h2 style="margin:0 0 6px">${fresh.length ? `🔴 ${fresh.length} ${word} problem${fresh.length > 1 ? 's' : ''} on revaudio.net` : '✅ revaudio.net looks right'}</h2>`);
   h.push(`<p style="margin:0 0 14px;color:#555">${esc(s.date)} · ${esc(MODE)}${s.sha ? ' · commit ' + esc(short(s.sha)) : ''}${s.runUrl ? ` · <a href="${esc(s.runUrl)}">the run on GitHub</a>` : ''}</p>`);
   if (fixer?.fired && fixer.sessionUrl) h.push(`<p style="background:#eef6ee;padding:10px;border-radius:6px">🤖 Claude is already working on the code problems: <a href="${esc(fixer.sessionUrl)}">open the session</a>. It opens a draft PR and never merges.</p>`);
   else if (fresh.some((p) => p.owner === 'code') && fixer?.reason) h.push(`<p style="color:#555">No fixer session: ${esc(fixer.reason)}. Paste a prompt below into a Claude session.</p>`);
@@ -269,7 +307,7 @@ function buildEmail(o, dry) {
     }
     h.push(`</table>`);
   }
-  h.push(`<p style="color:#777;font-size:12px;margin-top:16px">From .github/workflows/live-check.yml in revaudioplugins/revaudio-website: after every deploy (mails only on a new problem) and every Monday 07:00 Israel. It never counts as a visitor, never sends a form and never opens a checkout. Turn off: GitHub → Actions → "Site watch (live)" → ⋯ → Disable workflow. Details: site-watch/README.md.</p></div>`);
+  h.push(`<p style="color:#777;font-size:12px;margin-top:16px">From .github/workflows/live-check.yml in revaudioplugins/revaudio-website: after every deploy (mails only on a new problem) and every Monday 07:00 Israel. It sends no analytics beacon, no form and no checkout (its page loads still show in Cloudflare's raw request counts). Turn off: GitHub → Actions → "Site watch (live)" → ⋯ → Disable workflow. Details: site-watch/README.md.</p></div>`);
   return { subject, html: h.join('\n'), attachments };
 }
 
@@ -284,13 +322,18 @@ async function email(dry) {
     return;
   }
   if (!env.RESEND_KEY) { console.log('site-watch email: skipped (no RESEND_KEY secret). The report is in the run summary and the artifact.'); return; }
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.SW_FROM || 'RevAudio Site Watch <sitewatch@revaudio.net>', to: [env.SW_TO || 'info@revaudio.net'], subject, html, attachments }),
-  });
+  let res;
+  try {
+    res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.SW_FROM || 'RevAudio Site Watch <sitewatch@revaudio.net>', to: [env.SW_TO || 'info@revaudio.net'], subject, html, attachments }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (e) { console.error(`site-watch email: Resend did not answer (${String(e).slice(0, 120)})`); process.exitCode = 1; return; }
   const body = await res.text();
   if (!res.ok) { console.error(`site-watch email: Resend answered ${res.status}: ${body.slice(0, 300)}`); process.exitCode = 1; return; }
+  rememberMailed(o);
   console.log(`site-watch email: sent (${subject})`);
 }
 

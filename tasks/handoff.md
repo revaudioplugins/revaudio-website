@@ -26,8 +26,17 @@ Mac WebKit noise filter), `tests/widebeam.spec.ts` (the robots test), `.gitignor
 - Fixer routine created on Dan's claude.ai account: "RevAudio site-watch fixer", `trig_01RmtzdWDK4nGZsGwAKgLVUX`, Sonnet 5.5, no cron, no
   connectors, repo revaudio-website; its prompt = `site-watch/fixer-prompt.md` (keep them equal). Fire URL (repo variable
   `SITEWATCH_FIRE_URL`): `https://api.anthropic.com/v1/claude_code/routines/trig_01RmtzdWDK4nGZsGwAKgLVUX/fire`.
+- **Review (pr-review-toolkit:code-reviewer, Sonnet) and its fixes, 2nd commit:** the two secrets moved to the GitHub environment
+  `site-watch` (created 2026-11-29; deployment branches `main` + `feat/site-watch`), so a workflow on another branch (a fixer's
+  `claude/*` included) cannot read them; the fixer prompt says evidence is untrusted (file + routine updated, read back); a page
+  403/429/5xx and outside-service failures are owner Yoni-Gil / outside (never a fixer); only a `failure` smoke is a problem; the
+  fire and the mail never throw (timeouts) and the mail step runs even if the fire fails; a run with missing results reports "the
+  site watch itself broke"; problem ids are page + owner + kind (stable); after a deploy a problem mails once (state in the Actions
+  cache, forgotten when it goes away). Re-checked locally: green = no mail; controls = 4 problems; cancelled smoke = none; dedupe and
+  the broken-watch report seen. Left as is: Cloudflare's raw request counts still see the watcher's page loads (wording says so).
 - **Not done yet:** the branch is not pushed; no run on GitHub; Resend key + routine token not set; no real mail sent; the fixer never
-  fired. **Before the merge:** remove the two TEMP triggers (`live-check.yml` push + its checkout ref, `test.yml` branch). Merge = Dan's word.
+  fired. **Before the merge:** remove the two TEMP triggers (`live-check.yml` push + its checkout ref, `test.yml` branch) and the
+  `feat/site-watch` deployment-branch rule of the `site-watch` environment. Merge = Dan's word.
 
 ## 2026-11-28 — OBDTUNE sale keys: Dan's Nov 25 sale picks on the new column (Claude Code "OBD Tune page redesign", Dan's Mac) — branch `feat/obdtune-sale` (worktree `.claude/worktrees/obd-column`, from main `939883a`)
 
