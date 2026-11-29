@@ -9,6 +9,26 @@ Claim: CLOSED 2026-10-14. Took over `revaudio-c7`'s stale claim (session gone) o
 - The main clone `main` still holds the original `81a00e0` / `c4f08e6` (git drops them on its next rebase).
 - Open: real ears on the UI sounds, real iPhone, Firefox.
 
+### State at session end
+
+- Pushed `b9ae40d` (Yoni: "push"). Pages deploy + Cloudflare purge green. Live check after the purge (headless Edge,
+  https://revaudio.net, 1440 + 390): /radio-roulette/ and /gas/ both play and step to STATION 1 / GAS 6 after
+  2 bars, no page errors, no 4xx. The edge served the old JS for ~1 min after the workflow went green.
+- Worktree `../revaudio-website-toy` is clean and level with origin/main. No background processes left.
+
+### Things the next session needs to decide
+
+1. **Pedal A or B** on the live GAS toy: Yoni never picked; A shipped as the default. B = put back
+   `accel-pedal-b.png` in the bench, add it to `IMGS`, re-export, push.
+
+### Cleanup TODOs
+
+- Remove the worktree `../revaudio-website-toy`: FIRST `cmd /c rmdir benchssets` and `cmd /c rmdir node_modules`
+  inside it (junctions into the main clone; a recursive delete through them wipes the real gitignored art), then
+  `git worktree remove ../revaudio-website-toy` + delete branch `players-toy-deploy`.
+- The main clone's `tasks/handoff.md` (uncommitted, not mine) still shows `revaudio-c7`'s claim as OPEN; this entry
+  closes it.
+
 ## 2026-10-12 — /drift WATCH! bursts bigger + a laptop/phone placement bench, branch `feat/drift-watch-bubble` (Claude Code, Dan's Mac) — COMMITTED LOCAL, NOT PUSHED
 - Dan: "make the video bubble 'watch this' bigger and a bit better placement, a bench for phone and laptop, I'll place it
   and resize it". Branch off origin/main 6c33d31, worktree `.claude/worktrees/drift-watch-bubble` (dev `astro dev --port 4420`).
