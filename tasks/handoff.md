@@ -1,4 +1,4 @@
-## 2026-11-30 — The TV opens on ALL during the sale too (was BUNDLES) (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the push word)
+## 2026-11-30 — The TV opens on ALL during the sale too (was BUNDLES) (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, PUSHED + LIVE 2026-11-30 on Yoni's "deploy" (`1f7eb07`, deploy 46321391628 + smoke green)
 
 Claim: CLOSED 2026-11-30, `revaudio-14`. Files: `src/components/WordWall.astro` (script: `CAT0`, `fromUrl`'s `want`, the phone
 bundle-page block removed), `tests/sale-bundle-tv.spec.ts`, `DESIGN.md` §4 (two lines), this entry.
@@ -9,7 +9,7 @@ bundle-page block removed), `tests/sale-bundle-tv.spec.ts`, `DESIGN.md` §4 (two
   hidden; BUNDLES click works. `tests/sale-bundle-tv.spec.ts` chromium 4/4 passed (now: opens on ALL, then BUNDLES +
   the bundle's channel, then Add all). mobile-safari not run (the known laptop-2 WebKit load stall). Not checked: a phone.
 - Open: clicking BUNDLES keeps the lit plugin if it is in the bundle (old setCat rule), so the bundle's own page shows
-  only after its channel is picked. Next: push to main on the user's word.
+  only after its channel is picked. Live check: revaudio.net/plugins/ (sale on) opens on ALL, RevLimiter lit, BUNDLES tab there.
 
 ## 2026-11-29 — The bundle screen becomes a showcase, not 8 buttons: one on-screen frame of light (rounds 1-2, a CSS car hauler and a steel frame, ditched) (Claude Code `revaudio-99 [d92024]`, Yoni's laptop 2) — branch `feat/bundle-hauler` (worktree `../revaudio-website-hauler`, from origin/main `03ead7d`), PUSHED TO MAIN 2026-11-29 on Yoni's "perfect. build, deploy, push"
 
