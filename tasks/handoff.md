@@ -8,7 +8,29 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   stand-in film without its "STAND-IN · Gil's film goes here" label until the real one exists, and "let's do the manual
   ourselves" = we make the manual film, not Gil (Gil to be told by Dan).
 - The trial gate's worker calls and the cart / Paddle path keep their code; tests fake both (no real email, no real buy).
-- Not started: the go-live date (proposed: not during the sale, Fri Nov 27 to Mon Nov 30 PT).
+- **Go-live: Dec 1 (Dan, 2026-11-29 "4 Dec 1").** The sale ends 2026-12-01 00:00 PT = 10:00 IST: push to main only after
+  that, and only on Dan's "push". Then one real $9 test purchase on the live page.
+- **Break-it review 2026-11-29 (6 testers, reports in the session scratchpad `breakit/<area>/`):** one must-fix (a voice
+  file that fails to load + an armed sound = an endless voice.play() retry that freezes the tab) and ~12 should-fixes,
+  all in the fix round after it. Dan's answers the same day: "1 yes" = add a pause key for the 13 s film (WCAG 2.2.2),
+  same style as the sound key; "2 keep" = the page keeps saying Windows VST3 (the Windows installer also carries an AAX
+  nobody has seen load in Pro Tools yet); "3 later" = house-wide, not this branch: the Cloudflare beacon and paddle.js
+  load before the cookie choice (pick: keep the cookieless beacon and name it on /privacy, load paddle.js on the first
+  BUY). Other house items the review found, not this branch: BUY opens an empty cart when site storage is blocked
+  (Cart.astro read/write, every page); a cart left open across the sale end keeps the bundle and Checkout does nothing;
+  the cookie banner focuses Accept on load; the sale strip's CODE / ENDS IN labels are under AA; the footer's 4th column
+  is cut on a phone with JS off; the nav burger is off-screen at 150% text on 320 px; the iPhone nav is see-through.
+  Worker (RevLimiter repo, Gil): it stores the TrialGateModal checkbox words as the consent for every marketing:true
+  sign-up, and reads the page only from Referer (empty under the live no-referrer).
+- **Fix round built 2026-11-29: `e2b5fc7`** (all must/should fixes + Dan's pause key + Dan's shorter small print). Proof:
+  a 404 voice now makes 1 play() call and the page answers (was ~2000 a second, frozen), Chromium + WebKit iPhone;
+  guarded widebeam + smoke run 125 passed / 6 skipped / 1 failed (the known /drift mobile-safari console noise);
+  sections 1-3 geometry identical to the pre-fix baseline except the small print Dan cut (cards 16-17 px shorter, the
+  plate 37-54 px). Left on purpose (my call): a phone on its side keeps the film frame taller than the screen (the card
+  needs the height; fixing it means resizing the frame mid-cut). Share card: Dan picked C (the plugin face beside the
+  stacked lettering), `public/og/widebeam.png`, same name. Still owed: Dan's look at the fixed page, one real-iPhone
+  check (the banner Decline while reading the face), the merge of origin/main again before the push, then his "push"
+  after 2026-12-01 10:00 IST, then one real $9 purchase.
 - **Step 3 (section 3, `#face`) built 2026-11-29, waiting for Dan's look:** `fc8f6b9` (WbpFace, face.ts, s3.css: the
   plugin's face at WIDTH 136 with one turn to 170 on first view, the legend, the third gate on the leather plate, a closed
   "Licence and system" fold) + the film.ts fix commit after it. Spec: `.claude/widebeam-projector-build/SPEC-s3.md`
