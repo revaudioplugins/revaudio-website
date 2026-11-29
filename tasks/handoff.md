@@ -52,9 +52,9 @@ bullet), `tasks/lessons.md` (one entry), this entry.
   page carries `bundle-frame-bf.*.webp` (200, 76,572 bytes) and the "pick its channel above" line, no hauler left;
   Chromium 1440 screenshot of revaudio.net = the dev look, `::before` opacity .4. Claim CLOSED 2026-11-29 at the push.
 
-## 2026-11-25 — WIDE BEAM: the projector look becomes the live /widebeam page (Claude Code `Wide Beam projector page build [2a7fb9]`, Dan's Mac) — branch `feat/widebeam-projector-live` (worktree `.claude/worktrees/widebeam-projector-live`, from origin/main `7598f36`) — NOT on main: main waits for Dan's "push"
+## 2026-11-25 — WIDE BEAM: the projector look becomes the live /widebeam page (Claude Code `Wide Beam projector page build [2a7fb9]`, Dan's Mac) — branch `feat/widebeam-projector-live` (worktree `.claude/worktrees/widebeam-projector-live`, from origin/main `7598f36`) — ON MAIN + LIVE 2026-11-29 16:39 IST on Dan's "push" + "Live now" (`03ead7d`, fast-forward; deploy 46273989321 green)
 
-Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pages/widebeam.astro`, `src/components/widebeam/**`,
+Claim: CLOSED 2026-11-29 `Wide Beam projector page build [2a7fb9]` (session end; the owed items under LIVE are free for the next session). Files: `src/pages/widebeam.astro`, `src/components/widebeam/**`,
 `src/lib/widebeam/**`, `src/styles/widebeam.css` + `src/styles/widebeam/**`, `src/data/widebeam.ts`, `src/assets/widebeam/**`,
 `public/widebeam/**`, `tests/widebeam.spec.ts`, `tools/widebeam-gates/**`, this entry.
 - Dan: "push what we did to the wide beam page" = the projector look (`bench/widebeam-projector/`, his title-card pick
@@ -62,8 +62,23 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   stand-in film without its "STAND-IN · Gil's film goes here" label until the real one exists, and "let's do the manual
   ourselves" = we make the manual film, not Gil (Gil to be told by Dan).
 - The trial gate's worker calls and the cart / Paddle path keep their code; tests fake both (no real email, no real buy).
-- **Go-live: Dec 1 (Dan, 2026-11-29 "4 Dec 1").** The sale ends 2026-12-01 00:00 PT = 10:00 IST: push to main only after
-  that, and only on Dan's "push". Then one real $9 test purchase on the live page.
+- **LIVE since 2026-11-29 16:39 IST, during the sale (Dan: "push", then "Live now" when asked "now or Dec 1"; his
+  earlier "4 Dec 1" is replaced).** The agent's push to main was refused by auto mode, so Dan ran the `!` line himself:
+  main `d30b7fc..03ead7d` (fast-forward, this branch's 13 commits). Deploy run 46273989321 green. Live check 2026-11-29
+  21:05 IST, cache-busted: /widebeam/ serves `data-wbp-s3`, `data-wbp-pause`, "Download link by email" and "No iLok";
+  `/og/widebeam.png` is byte-equal to the committed file (sha256 `4acb69ae…`).
+  - 🔴 **The Smoke test on main has been red since this push.** Run 46273990264 failed, and so did run 46291338746 on Yoni's `6abc64f`. It was green on
+    `d30b7fc` just before. Result: 162 passed and 2 failed, both mobile-safari only: `tests/widebeam.spec.ts:486` "no section 2 media is fetched
+    before a scroll" and `:632` "with reduced motion … no film is fetched until Play the film". Both saw
+    `manual-film-480.mp4?v=…` requested on load. The film's `<source>`s are server-rendered behind `preload="none"`:
+    CI's Linux WebKit fetches anyway, while Mac WebKit and Chromium don't (130 passed locally). Not known yet: what a
+    real iPhone does (iOS Safari normally keeps `preload="none"`). Fix for the next session, my pick: the `<source>`s get
+    `data-src` and their src on near, the way the voice and the end still already do, so no engine can fetch early.
+    The lighter fallback is to skip those two checks on Linux WebKit only. Either one is a push to main, which needs Dan's word.
+  - Still owed: one real $9 test purchase on the live page (Dan or Yoni; item 3 of the Yoni QA list in shared
+    `collaboration/STATUS.md`); the real-iPhone check (fresh tab, scroll to the face, tap Decline: the face must not
+    move); Dan to tell Gil he's off the manual film; the manual film itself (picks: A, 60 s, 6 chapters, Ilay records,
+    no music); the house items below ("3 later").
 - **Break-it review 2026-11-29 (6 testers, reports in the session scratchpad `breakit/<area>/`):** one must-fix (a voice
   file that fails to load + an armed sound = an endless voice.play() retry that freezes the tab) and ~12 should-fixes,
   all in the fix round after it. Dan's answers the same day: "1 yes" = add a pause key for the 13 s film (WCAG 2.2.2),
@@ -82,9 +97,8 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   sections 1-3 geometry identical to the pre-fix baseline except the small print Dan cut (cards 16-17 px shorter, the
   plate 37-54 px). Left on purpose (my call): a phone on its side keeps the film frame taller than the screen (the card
   needs the height; fixing it means resizing the frame mid-cut). Share card: Dan picked C (the plugin face beside the
-  stacked lettering), `public/og/widebeam.png`, same name. **Dan 2026-11-29: "ok" on the fixed page.** Still owed: one real-iPhone
-  check (the banner Decline while reading the face), the merge of origin/main again before the push, then his "push"
-  after 2026-12-01 10:00 IST, then one real $9 purchase.
+  stacked lettering), `public/og/widebeam.png`, same name. **Dan 2026-11-29: "ok" on the fixed page.** Merged origin/main
+  again (`03ead7d`, guarded run 130 passed / 6 skipped / 0 failed), then live: see LIVE above.
 - **Step 3 (section 3, `#face`) built 2026-11-29, waiting for Dan's look:** `fc8f6b9` (WbpFace, face.ts, s3.css: the
   plugin's face at WIDTH 136 with one turn to 170 on first view, the legend, the third gate on the leather plate, a closed
   "Licence and system" fold) + the film.ts fix commit after it. Spec: `.claude/widebeam-projector-build/SPEC-s3.md`

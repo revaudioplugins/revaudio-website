@@ -612,3 +612,14 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   strips `max-width: none`.
 - The Playwright MCP window can sit with its animation clock frozen (every CSS animation `currentTime` 0): check a
   keyframe by pausing the Animation and setting `currentTime`, not by waiting.
+
+## 2026-11-29 — a big page's go-live: get the Smoke test on Linux before the push (`Wide Beam projector page build [2a7fb9]`)
+
+- The WIDE BEAM page went live with 130/130 green locally, and main's Smoke test turned red on its first run: two
+  mobile-safari checks saw `manual-film-480.mp4` requested on load. The `<source>`s sat behind `preload="none"`: Mac
+  WebKit (the local runs) keeps it, while the CI's Linux WebKit fetches anyway. `test.yml` runs only on pushes to main and
+  on pull requests, so the feature branch's pushes never ran it, and the first Linux run was the live one.
+- Rule: before a go-live push of a page with its own spec, open a draft PR from the branch and wait for Smoke. A local
+  WebKit pass does not cover Linux WebKit, above all for "nothing is fetched before X" checks.
+- Rule: deferred media gets no real `src` in the HTML, `<source>` included. Put it in `data-src` and set it on near, the
+  way the page's voice and end still already work. `preload="none"` is a hint each engine reads its own way.
