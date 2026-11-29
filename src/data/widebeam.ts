@@ -16,16 +16,16 @@
  *     refuses 'open' without the gate). Send the list one email the day the trial opens: the pre-open words promise
  *     it ("One email when the trial opens"), and nothing sends it by itself. Send it to the WHOLE newsletter list
  *     (launchMailToWholeList), or also mail the people who wrote in under "subject WIDE BEAM".
- *     - The open-phase consent line promises "a few short getting-started emails": true only while the worker's KV
- *       campaign:trial-seq is 'on' (its t0 / t2 / t5 emails). Off, the old drip sends one (day 1) and the 3-days-left
- *       one (day 27): then the line reads "a getting-started email". Check the KV value the day the trial opens.
+ *     - The open-phase consent line promises only the download link and the list (Dan 2026-11-29: "minimize it text
+ *       wise"); the getting-started emails (the worker's KV campaign:trial-seq t0 / t2 / t5, or the old drip's day 1
+ *       and day 27) are covered by "You join our list", so no line here depends on that KV value.
  *     - Before the trial opens, fix the worker's WIDE BEAM day-0 email (RevLimiter repo, gumroad-worker/src/worker.js
  *       ~4411-4416, "At 100 your track is exactly as it was"): false, the side below LOW FOCUS is removed at any WIDTH
  *       and the dry is allpass-rotated (plan "Read first", Copy). STEPS[0] here has the true words.
  *  2. Paddle (price id, priceUsd, the plugins.ts entry and OWN_ROUTE: DONE by Gil 2026-11-19, below): the price id +
  *     priceUsd here, a plugins.ts entry with the same id and price (the build refuses
  *     'released' without it: the cart sells only plugins.ts slugs) and systemReq.formats = formatsLine() (the cart
- *     drawer prints it; no AAX. Gil's entry still says 'VST3 + AU + AAX on Mac': fix it before 'released'), 'widebeam' in OWN_ROUTE (src/pages/[slug].astro; the build refuses the entry without
+ *     drawer prints it; since 2026-11-23 it reads 'VST3 + AU + AAX on Mac, VST3 on Windows', the same as formatsLine()), 'widebeam' in OWN_ROUTE (src/pages/[slug].astro; the build refuses the entry without
  *     it), then phase: 'released'.
  *     - Once downloads exist, 'released' has to come within 30 days of the first download: the worker's day-31
  *       "KEEP WIDE BEAM" email sends people to this page to pay (guidelines-d03).
@@ -41,7 +41,8 @@
  *       installer has never been run), the /purchase download, and the mandatory real test purchase (wiki
  *       store-paddle, website-update step 6).
  *  3. Confirm the formats: winInstallTested (README "State": the Windows install test is still owed; the build refuses
- *     'released' without it) and aaxReady (README "Build": the PACE wcguid for AAX is not created).
+ *     'released' without it) and aaxReady (true since 2026-11-23: Mac AAX ships, its PACE wcguid exists in the plugin
+ *     repo's packaging/config.sh; that repo's README still calls it empty).
  *  4. Ilay: MANUAL_URL to /widebeam/#manual before the release build (D14). The film goes from Unlisted to Public, and
  *     manual.youtubeId / length / poster / transcript get filled in here, and each manual.chapters[].at (seconds into
  *     the film; null keeps that chapter going to the dash): the chapters start the film only once their times are in.
@@ -117,6 +118,9 @@ export const projector = {
     /** the sound key: before the voice can be heard, and while it is */
     tapOff: 'Tap for sound',
     tapOn: 'Sound on',
+    /** the pause key beside it (WCAG 2.2.2): its words while the film runs, and while it is paused by the key */
+    pause: 'Pause',
+    resume: 'Play',
     /** the card's film key: the film has not run (blocked, Save-Data, reduced motion), or it has */
     play: 'Play the film',
     again: 'Watch again',
@@ -125,7 +129,7 @@ export const projector = {
     /** the captions, on the film's clock: [from s, to s, lines]; shown with the sound on or off */
     cues: [
       [0.15, 2.08, ['Why does your mix sound so narrow?']],
-      [2.15, 5.3, ['Same sound in both speakers?', 'It sits dead center.']],
+      [2.15, 5.3, ['Same sound in both speakers?', 'It sits dead centre.']],
       [5.44, 7.76, ['Width is the difference', 'between left and right.']],
       [7.8, 11.6, ['The copy-and-delay trick fakes it,', 'and falls apart in mono.']],
     ] as [number, number, string[]][],
@@ -155,7 +159,8 @@ export const projector = {
 
 /* ---------- formats: every string reads the flags ---------- */
 export const formatsMac = () => (widebeam.aaxReady ? 'VST3 · AU · AAX' : 'VST3 · AU');
-export const formatsWin = () => 'VST3'; // AAX is Mac only (the Windows build is VST3, plugins.ts systemReq)
+// the Windows installer carries an AAX too, but it is not yet verified in Pro Tools: the page says Windows VST3 only
+export const formatsWin = () => 'VST3';
 /** 'Mac VST3 · AU · AAX · Windows VST3' */
 export const formatsLine = () => (widebeam.winReady ? `Mac ${formatsMac()} · Windows ${formatsWin()}` : `Mac ${formatsMac()}`);
 /** README "Formats": macOS universal (arm64 + x86_64), minimum macOS 11; Windows x64 VST3 (WebView2) */
@@ -355,13 +360,13 @@ export function askFor(phase: WidebeamPhase = widebeam.phase): Ask {
       late: LATE,
     };
   }
-  // open and released: the trial downloads; the getting-started and trial-end line is true only once the worker's
-  // WIDE BEAM drip runs (it does once DL_PLUGINS.widebeam is live)
+  // open and released: the trial downloads (the worker emails the link once DL_PLUGINS.widebeam is live); the consent
+  // line names the link and the list only (Dan 2026-11-29), so it holds whichever trial emails the worker sends
   return {
     label: `Get your free ${widebeam.trialDays}-day trial`,
     key: 'Start your free trial ▸',
     micro: 'Full version · no credit card',
-    consent: "We'll email your download link, then a few short getting-started emails and a heads-up before your trial ends. You join our list · unsubscribe anytime",
+    consent: 'Download link by email. You join our list · unsubscribe anytime',
     ok: 'Check your inbox: your WIDE BEAM download link is on its way.',
     already: "You're already signed up. Check your inbox (and spam) for the download link.",
     source: 'widebeam-trial',
@@ -372,7 +377,7 @@ export function askFor(phase: WidebeamPhase = widebeam.phase): Ask {
     closerEyebrow: 'The trial',
     closerNote: null,
     metaTail: buyable()
-      ? `Free ${widebeam.trialDays}-day trial, then ${fmtUsd(widebeam.priceUsd!)} one-time. From RevAudio.`
+      ? `Free ${widebeam.trialDays}-day trial, then ${fmtUsd(widebeam.priceUsd!)} one-time.`
       : `Free ${widebeam.trialDays}-day trial from RevAudio.`,
     nojs: 'The trial sign-up needs JavaScript, which is off in this browser.',
     late: LATE,
@@ -383,7 +388,7 @@ export function askFor(phase: WidebeamPhase = widebeam.phase): Ask {
  *  the trial is out and Paddle isn't, "launch" has already happened for the visitor (the trial opening is what "Email
  *  me at launch" meant), so 'open' says the price is still to come without the word (r-base-pricelaunch). */
 export function buyFor(phase: WidebeamPhase = widebeam.phase) {
-  if (buyable()) return { title: fmtUsd(widebeam.priceUsd!), sub: 'one-time · yours to keep', key: `Buy WIDE BEAM · ${fmtUsd(widebeam.priceUsd!)}`, trust: 'No iLok · key by email · 2 computers · 14-day refund' };
+  if (buyable()) return { title: fmtUsd(widebeam.priceUsd!), sub: 'one-time · yours to keep', key: `Buy WIDE BEAM · ${fmtUsd(widebeam.priceUsd!)}`, trust: 'No iLok' };
   return { title: 'Own it', sub: phase === 'preopen' ? 'Price at launch' : 'Price coming soon', key: null, trust: null };
 }
 

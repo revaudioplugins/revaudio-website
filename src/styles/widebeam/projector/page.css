@@ -51,6 +51,10 @@
 .wbp-page :focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
 .wbp-page ::selection { background: rgba(201, 163, 92, .4); }
 
+/* while the cookie banner is up (lift.ts), a focus or an anchor never lands under it; 0 with no banner, so the answered
+   page scrolls as before */
+html { scroll-padding-bottom: var(--wbp-lift, 0px); }
+
 /* the cart FAB (<= 700 px, the house CartFab) rides the lift, and stays off the edge while the cart is empty (the old
    page's rule, furniture.css: read ANY cart badge, the FAB's own stays hidden on a load with items) */
 @media (max-width: 700px) {

@@ -30,7 +30,7 @@ import '../styles/widebeam/projector/index.css';
 // (Cart.astro sells only plugins.ts slugs with a paddlePriceId, at introPriceUsd ?? regularPriceUsd)
 assertWidebeamConfig(widebeam, undefined, Object.fromEntries(plugins.map((p) => [p.slug, { paddlePriceId: p.paddlePriceId ?? null, priceUsd: p.introPriceUsd ?? p.regularPriceUsd }])));
 // the description follows the phase: a shared link never says "Coming soon" while the trial or the Buy key is live
-const description = `WIDE BEAM is a stereo-width plugin fronted by a pair of classic car headlights. Open the image with WIDTH, keep the bass centred with LOW FOCUS, spread a mono source with HIGH BEAM. ${askFor().metaTail}`;
+const description = `WIDE BEAM: a stereo-width plugin. Widen with WIDTH, keep the bass in mono with LOW FOCUS. ${askFor().metaTail}`;
 ---
 <BaseLayout
   title="WIDE BEAM: stereo width you can see"

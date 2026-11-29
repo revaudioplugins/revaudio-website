@@ -72,7 +72,7 @@ const facts = ['runs-on', 'after-30', 'licence'].map((id) => FOLDS.find((x) => x
       {COINS.map((x, i) => <span class="wbp-pin" style={`--x:${x}`} aria-hidden="true">{i + 1}</span>)}
     </div>
     <ol class="wbp-legend">
-      {f.legend.map(([name, text], i) => <li><span class="wbp-pin">{i + 1}</span><b>{name}</b><span>{text}</span></li>)}
+      {f.legend.map(([name, text], i) => <li><span class="wbp-pin" aria-hidden="true">{i + 1}</span><b>{name}</b><span>{text}</span></li>)}
     </ol>
     <div class="wbp-plate wbp-plate--face">
       <div class="wbp-plate-body">

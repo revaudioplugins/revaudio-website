@@ -155,6 +155,15 @@
         "value": "helvetica",
         "createdAt": "2026-11-26T21:17:19.432Z",
         "reason": "RevAudio DESIGN.md §3: a product name wears its plugin's own header lockup; OBDTUNE's header print is Helvetica Neue (public/obdtune/ui/obdtune.css .logo/.model)"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/widebeam.spec.ts"
+        ],
+        "createdAt": "2026-11-29T14:00:55.599Z",
+        "reason": "Claude: the flagged line is a regex matching <noscript><img ...face-projector in the served HTML inside a Playwright test, not markup"
       }
     ]
   }

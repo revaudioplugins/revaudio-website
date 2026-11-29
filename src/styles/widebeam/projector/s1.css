@@ -40,7 +40,10 @@
 .wbp-lock { --wbp-lw: min(560px, 46vw); display: grid; gap: 10px; justify-items: center; }
 .wbp-lock-name { margin: 0; width: var(--wbp-lw); line-height: 0; font-size: inherit; }
 .wbp-lock-name img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .85)) drop-shadow(0 0 1px rgba(0, 0, 0, .7)); }
-.wbp-lock-sub { display: flex; align-items: center; gap: .9em; width: var(--wbp-lw); font-size: .95rem; letter-spacing: .38em; color: #cbbd97; white-space: nowrap; }
+.wbp-lock-sub { display: flex; align-items: center; gap: .9em; width: var(--wbp-lw); font-size: .95rem; letter-spacing: .38em; color: #cbbd97; }
+/* one line at the reader's text size, as signed off; a bigger text setting (125 %, 150 %) wraps it, balanced, rather than
+   running it off a phone's edge (the rules shrink first) */
+.wbp-lock-sub span { text-wrap: balance; }
 .wbp-lock-sub span { margin-right: -.38em; }
 .wbp-lock-sub::before, .wbp-lock-sub::after { content: ''; flex: 1; min-width: 14px; height: 1.5px; border-radius: 1px; background: #bda989; box-shadow: 0 1px 1px rgba(0, 0, 0, .6); }
 
@@ -88,6 +91,11 @@
 .wbp-ask--glass .wbp-consent { font-size: .74rem; max-width: 60ch; }
 
 .wbp-scroll-cue { position: absolute; z-index: 1; left: 50%; translate: -50% 0; bottom: 20px; padding-left: .2em; white-space: nowrap; font-size: 1.05rem; color: var(--ivory-2); letter-spacing: .2em; font-variant: small-caps; }
+/* a laptop with the cookie banner up: the cue sits under it (and its click would land on the banner), so it stands down
+   until the banner goes; hidden, it leaves the tab order too. A phone's cue rides the lift (below). */
+@media (min-width: 761px) { html[data-wbp-lifted] .wbp-page a.wbp-scroll-cue { visibility: hidden; } }
+/* a short window (a laptop at 150 % zoom: 875x489) gives the cue its own room under the card */
+@media (min-width: 761px) and (max-height: 520px) { .wbp-s1-in { padding-bottom: 64px; } }
 
 @media (max-width: 760px) {
   /* Phone: the film fills the whole first band behind the glass. The name rides the stars at the top, the glass card
@@ -125,6 +133,17 @@
   .wbp-plate--glass { padding-top: 10px; }
   .wbp-ask--glass .wbp-buyrow { row-gap: 6px; }
   .wbp-ask--glass .wbp-or { max-width: none; }
+}
+/* the shortest phones (320x568) with the cookie banner up (a first visit; lift.ts data-wbp-lifted): the rise is capped
+   at the lockup, so the room comes from the gaps instead, and the empty message line folds away, until the card's
+   consent line and its Privacy link clear the banner. The answered page keeps every gap. */
+@media (max-width: 560px) and (max-height: 600px) {
+  html[data-wbp-lifted] .wbp-s1-in { gap: 2px; }
+  html[data-wbp-lifted] .wbp-s1 .wbp-lock { gap: 4px; }
+  html[data-wbp-lifted] .wbp-plate--glass { padding-top: 4px; }
+  html[data-wbp-lifted] .wbp-ask--glass { --wbp-gap: 2px; }
+  html[data-wbp-lifted] .wbp-ask--glass .wbp-buyrow { row-gap: 2px; }
+  html[data-wbp-lifted] .wbp-ask--glass .wbp-status:empty { height: 0; }
 }
 /* a cart with something in it brings the FAB (<= 700 px) up at the bottom left: the card clears it */
 @media (max-width: 700px) {

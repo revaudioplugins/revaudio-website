@@ -79,6 +79,6 @@ const keyWords = ask.key.replace(/ ▸$/, '');
       trust line (one row on a laptop, two lines on a phone) and the formats (what the trial and the key both run in, as
       the old WbGet printed under Buy). */}
   <p class="wbp-fine wbp-consent" id={`${id}-consent`}>{ask.consent} &middot; <a href="/privacy" data-open-legal="privacy">Privacy</a></p>
-  <p class="wbp-fine wbp-terms"><span id={`${id}-micro`}>{ask.micro}</span>{canBuy && buy.trust && <><span class="wbp-sep" aria-hidden="true"> · </span><span class="wbp-trust">{buy.trust}</span></>}</p>
+  <p class="wbp-fine wbp-terms"><span id={`${id}-micro`}>{ask.micro}</span>{canBuy && buy.trust && <>{' '}<span class="wbp-sep" aria-hidden="true"> · </span><span class="wbp-trust">{buy.trust}</span></>}</p>
   <p class="wbp-fine wbp-formats">{formatsLine()}</p>
 </div>

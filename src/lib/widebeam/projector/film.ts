@@ -25,6 +25,12 @@
  * first words are never skipped. On a touch screen (a phone, either way up) a tap on the picture toggles it; with a
  * mouse a click only turns it on.
  *
+ * The pause key (WCAG 2.2.2: the film starts by itself) is the sound key's twin in the frame's other corner (beside it,
+ * the captions ran into it at 1000-1312 wide), only while the film is the picture.
+ * A press pauses the film and the voice and the key says Play; the next press runs both on from there, in sync. Paused
+ * by the key, nothing else runs it again (scrolling back, a tab coming back, the voice's wait): only the key, or Play
+ * the film / Watch again. It is never an act that arms the voice (GATE): a press on it never starts the voice.
+ *
  * The frame's size is CSS (s2.css): 16:9 or as tall as the card. layout() reserves the card's status line for its
  * longest message (so a two-line error never pushes the card's last line out of the frame), measures the letterbox
  * bands on a phone, and places the beam. Every media URL is in the markup (assetver's ?v=); this never builds one.
@@ -47,7 +53,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   const q = <T extends Element>(s: string) => s2.querySelector<T>(s);
   const frame = q<HTMLElement>('[data-wbp-frame]')!, film = q<HTMLVideoElement>('[data-wbp-manual]')!, still = q<HTMLImageElement>('.wbp-still')!;
   const card = q<HTMLElement>('[data-wbp-card]')!, again = q<HTMLButtonElement>('[data-wbp-again]')!, tap = q<HTMLButtonElement>('[data-wbp-tap]')!;
-  const voice = q<HTMLAudioElement>('[data-wbp-voice]')!, cap = q<HTMLElement>('[data-wbp-cap]')!;
+  const voice = q<HTMLAudioElement>('[data-wbp-voice]')!, cap = q<HTMLElement>('[data-wbp-cap]')!, pauseKey = q<HTMLButtonElement>('[data-wbp-pause]');
   const cv = q<HTMLCanvasElement>('.wbp-beam:not(.wbp-dust)')!, cvd = q<HTMLCanvasElement>('.wbp-dust')!;
   if (!frame || !film || !still || !card || !again || !tap || !voice || !cap || !cv || !cvd) return;
   let cues: Cue[] = [];
@@ -58,6 +64,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
 
   let filmMode = false, started = false, ended = false, struck = false, inView = false, seen = false, prepared = false;
   let holding = false, holdT = 0; // the picture is paused for a moment, waiting for the voice (syncVoice)
+  let userPaused = false; // the visitor paused it with the pause key: only that key (or Play the film) runs it again
   // the picture really advancing: 'playing' came (flowing) and its clock has moved since (moving). Only then the voice.
   let flowing = false, moving = false, clockT = -1, clockAt = 0, tickAt = 0;
   // Play the film / Watch again was pressed and the film has not played yet: the card stays up, its key busy
@@ -104,8 +111,8 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   const clearAnims = () => { for (const a of anims) { try { a.cancel(); } catch { /* gone */ } } anims = []; };
   function cardFirst() {
     clearAnims(); cutTok++; unwatch();
-    const had = document.activeElement === tap;
-    filmMode = false; started = false; holding = false; clearTimeout(holdT);
+    const had = document.activeElement === tap || (!!pauseKey && document.activeElement === pauseKey);
+    filmMode = false; started = false; holding = false; clearTimeout(holdT); setPaused(false);
     flowing = moving = false; setBusy(false);
     s2.classList.remove('is-film', 'carding', 'playing');
     s2.classList.add('carded');
@@ -258,7 +265,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     s2.classList.remove('lampup'); void s2.offsetWidth; s2.classList.add('lampup');
     setTimeout(() => s2.classList.remove('lampup'), 950);
     setTimeout(kickBeam, 380);
-    setTimeout(() => { struck = true; if (filmMode && !started && inView && !document.hidden) play(); }, 250);
+    setTimeout(() => { struck = true; if (filmMode && !started && !userPaused && inView && !document.hidden) play(); }, 250);
   }
 
   const io = new IntersectionObserver((es) => {
@@ -271,7 +278,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     if (e.isIntersecting && (e.intersectionRatio >= 0.6 || cover >= 0.6)) {
       inView = true;
       lampOn();
-      if (filmMode && struck && !ended && film.paused && !holding && !document.hidden) play();
+      if (filmMode && struck && !ended && film.paused && !holding && !userPaused && !document.hidden) play();
     } else if (!e.isIntersecting || (e.intersectionRatio < 0.3 && cover < 0.3)) {
       inView = false;
       if (!film.paused) film.pause();
@@ -282,7 +289,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   io.observe(s2);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { if (!film.paused) film.pause(); voice.pause(); return; }
-    if (inView && filmMode && struck && !ended && film.paused && !holding) play();
+    if (inView && filmMode && struck && !ended && film.paused && !holding && !userPaused) play();
     kickBeam(); if (seen) kickSpeck();
   });
 
@@ -298,7 +305,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     const tok = ++cutTok;
     s2.classList.remove('carded');
     if (reverse) { s2.classList.add('is-film'); showCard(false); frame.classList.remove('show-still'); }
-    else { const had = document.activeElement === tap; s2.classList.remove('is-film'); showCard(true); keyWords('again'); keepFocus(had); }
+    else { const had = document.activeElement === tap || (!!pauseKey && document.activeElement === pauseKey); s2.classList.remove('is-film'); showCard(true); keyWords('again'); keepFocus(had); }
     const settle = () => { clearAnims(); s2.classList.remove('carding'); if (!reverse) s2.classList.add('carded'); };
     if (RM()) { settle(); return; }
     s2.classList.add('carding');
@@ -324,11 +331,12 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   again.addEventListener('click', () => {
     if (pending || (filmMode && !ended)) return; // on its way, or the film is the picture (the card hidden and inert)
     arm(true);
-    filmMode = true; ended = false;
+    filmMode = true; ended = false; setPaused(false);
     setBusy(true);
     try { film.currentTime = 0; } catch { /* no metadata yet: it starts at 0 */ }
     play();
-    if (soundOn) unlock();
+    if (soundOn) { blocked = false; revive(); unlock(); }
+    paintTap();
   });
   // the film plays: the card makes way for it. Focus in the card goes to the sound key, never to <body>.
   function reveal() {
@@ -339,14 +347,50 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     cut(true);
   }
 
+  /* ---------------- the pause key ---------------- */
+  function setPaused(on: boolean) {
+    userPaused = on;
+    if (!pauseKey) return;
+    pauseKey.classList.toggle('is-paused', on);
+    const w = pauseKey.querySelector('span');
+    if (w) w.textContent = (on ? pauseKey.dataset.resume : pauseKey.dataset.pause) ?? '';
+  }
+  pauseKey?.addEventListener('click', () => {
+    if (!filmMode || ended) return;
+    if (!userPaused) {
+      setPaused(true);
+      clearTimeout(holdT); holding = false; // a wait for the voice ends here too
+      if (!film.paused) film.pause();
+      voice.pause();
+    } else {
+      setPaused(false);
+      play(); // the voice follows the picture's moving clock (capTick), from where it stopped
+    }
+  });
+
   /* ---------------- the voice ---------------- */
   let armed = false, soundOn = true, unlocked = false, blocked = false, rewound = false, starting = false, live = false, armedAt = -1e9;
-  const audible = () => soundOn && armed && unlocked && !blocked;
+  // dead: the voice file failed (a 404, offline, a dropped line: NotSupportedError or its 'error' event). The film runs on
+  // silent with its captions, the key says Tap for sound, and nothing calls play() again until the next press of the
+  // sound key or Play the film loads it once more (revive), so a line that comes back brings the voice back. An AbortError
+  // (a pause in between) is tried again, at most 3 times running: never a play() loop.
+  let dead = false, tries = 0;
+  // the key shows the visitor's press at once (a slow line can take seconds to bring the voice); a start that fails
+  // (blocked, dead) paints it back
+  const audible = () => soundOn && armed && !blocked && !dead;
   const tapWords = tap.querySelector('span');
   const paintTap = () => { const on = audible(); tap.setAttribute('aria-pressed', String(on)); if (tapWords) tapWords.textContent = (on ? tap.dataset.on : tap.dataset.off) ?? ''; };
   const voiceSrc = () => { if (!voice.getAttribute('src') && voice.dataset.src) voice.src = voice.dataset.src; };
+  function die() { dead = true; starting = false; voice.pause(); release(); paintTap(); }
+  function revive() {
+    tries = 0;
+    if (!dead) return;
+    dead = false;
+    voice.removeAttribute('src'); voice.load(); // voiceSrc sets it again on the next start: a fresh request
+  }
+  voice.addEventListener('error', () => { if (voice.getAttribute('src')) die(); });
   function syncVoice() {
-    if (!armed || !soundOn || !running() || !moving || starting) return;
+    if (!armed || !soundOn || blocked || dead || !running() || !moving || starting) return;
     voiceSrc();
     // the first start with the film past 1 s takes both back to the top, before the voice plays: nothing chases (one try)
     if (!rewound && film.currentTime > REWIND_AFTER) film.currentTime = 0;
@@ -359,13 +403,16 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     voice.currentTime = film.currentTime;
     starting = true;
     voice.play().then(() => {
-      starting = false;
+      starting = false; tries = 0;
       unlocked = true; blocked = false; paintTap();
-      if (!running() || (!moving && !holding)) { voice.pause(); return; } // the picture stopped meanwhile: its clock restarts it
+      if (!soundOn || !running() || (!moving && !holding)) { voice.pause(); return; } // the picture stopped meanwhile: its clock restarts it
       release();
     }, (e: unknown) => {
       starting = false; release();
-      if ((e as Error)?.name === 'NotAllowedError') { blocked = true; paintTap(); } else syncVoice(); // an AbortError (a pause in between): try again
+      const n = (e as Error)?.name;
+      if (n === 'NotAllowedError') { blocked = true; paintTap(); }
+      else if (n === 'AbortError') { if (tries++ < 3) syncVoice(); } // a pause in between: try again, a few times at most
+      else die(); // the file failed
     });
   }
   // the picture runs on (if it still may): the voice is playing, failed, was stopped, or is too slow to wait for
@@ -373,7 +420,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     clearTimeout(holdT);
     if (!holding) return;
     holding = false;
-    if (filmMode && inView && !ended && !document.hidden) play();
+    if (filmMode && inView && !ended && !userPaused && !document.hidden) play();
     else { s2.classList.remove('playing'); voice.pause(); }
   }
   // the voice really sounding (not loading or seeking yet): only then does the caption tick pull it back to the picture
@@ -382,22 +429,29 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   // inside the arming act: the voice for real if the film runs, else played and stopped at once (its first 0.15 s is
   // silence), which is what lets a phone play it later without another touch
   function unlock() {
+    if (blocked || dead) return;
     if (running() && moving) { syncVoice(); return; }
     voiceSrc();
     voice.currentTime = 0;
     voice.play().then(() => {
+      tries = 0;
       if (!moving || !soundOn) { voice.pause(); voice.currentTime = 0; }
       unlocked = true; blocked = false; paintTap();
       if (moving) syncVoice();
-    }, () => { /* refused: the key still says Tap for sound */ });
+    }, (e: unknown) => {
+      const n = (e as Error)?.name;
+      if (n === 'NotAllowedError') { blocked = true; paintTap(); } // refused: the key says Tap for sound again
+      else if (n !== 'AbortError') die();
+    });
   }
   function arm(quiet = false) {
     if (armed) return;
     armed = true; armedAt = performance.now();
     if (soundOn && !quiet) unlock();
+    paintTap();
   }
   // the qualifying acts, on the page only; never a key press, never inside a gate or on a link or the Buy key
-  const GATE = '[data-wbp-ask], form, input, select, textarea, label, a, [data-add-to-cart]';
+  const GATE = '[data-wbp-ask], form, input, select, textarea, label, a, [data-add-to-cart], [data-wbp-pause]';
   let touchAt: [number, number] | null = null, touchMoved = false;
   page.addEventListener('touchstart', (e) => { const t = e.touches[0]; touchAt = t ? [t.clientX, t.clientY] : null; touchMoved = false; }, { capture: true, passive: true });
   page.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (touchAt && t && Math.hypot(t.clientX - touchAt[0], t.clientY - touchAt[1]) > 10) touchMoved = true; }, { capture: true, passive: true });
@@ -417,7 +471,7 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
     // the press of this same key already armed and started the voice (its click comes a moment later): keep it on
     if (audible() && performance.now() - armedAt < SAME_PRESS) return;
     if (audible()) { soundOn = false; voice.pause(); paintTap(); return; }
-    soundOn = true; blocked = false;
+    soundOn = true; blocked = false; revive();
     if (!armed) arm();
     else unlock();
     paintTap();
@@ -550,11 +604,11 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
         const to = aimed.getBoundingClientRect().top + scrollY - px(getComputedStyle(aimed).scrollMarginTop) - px(getComputedStyle(html).scrollPaddingTop);
         lenis.scrollTo(Math.round(to), typeof lenis.options.anchors === 'object' ? lenis.options.anchors : undefined);
       }
-    } else if (was < innerHeight && was + fh > 0) {
-      window.scrollTo(0, frameDoc - was); // the frame is on the screen: it stays where it was
+    } else if (was < innerHeight && was + fh > 0 && end > innerHeight * 0.75) {
+      window.scrollTo(0, frameDoc - was); // the reader is on the frame (section 3 at most peeking in): it stays where it was
       mark();
-    } else if (was + fh <= 0) {
-      window.scrollTo(0, endDoc - end); // read below the frame (section 3 on): what is under this section stays put
+    } else if (end < innerHeight) {
+      window.scrollTo(0, endDoc - end); // section 3 is on (the frame's foot at most above it): what is under this section stays put
       mark();
     }
   }

@@ -3,9 +3,11 @@
  * cookie banner is up its measured height is --wbp-lift on <html>, else 0. Section 1's glass card on a phone and the
  * cart FAB ride it (projector/s1.css, projector/page.css), so the gate is never under the banner. The lift drops only
  * after the banner's own .4 s slide-out, so nothing dips under it on the way out.
- * Where the banner would still cover the card's consent line (and its Privacy link: the basis for marketing:true) —
- * Safari at 115 % (1141x636), a short phone — the name and the card ride up just enough to clear it (--wbp-s1-up, never
- * above the band's top), and settle back when the banner goes.
+ * Where the banner would still cover the glass card (its consent line and Privacy link: the basis for marketing:true;
+ * its terms and formats lines) — a short laptop (Safari at 115 %: 1141x636, 1280x600), a short phone — the name and the
+ * card ride up just enough to clear its foot (--wbp-s1-up, never above the band's top), and settle back when the
+ * banner goes. While the lift is up <html> carries data-wbp-lifted: on a laptop the scroll cue (under the banner there)
+ * stands down until the banner goes (s1.css).
  * A first visit (no choice stored) gets its banner from CookieBanner.astro at 800 ms, after the card's rise: its height
  * is taken at boot and the lift set then, so the card rises straight into its lifted place instead of jumping after.
  */
@@ -17,7 +19,7 @@ export function initLift(reduced: boolean, s1: HTMLElement | null) {
   if (!banner) return;
   const inner = s1?.querySelector<HTMLElement>('.wbp-s1-in');
   const lock = s1?.querySelector<HTMLElement>('.wbp-lock');
-  const line = s1?.querySelector<HTMLElement>('.wbp-plate--glass .wbp-consent');
+  const line = s1?.querySelector<HTMLElement>('.wbp-plate--glass'); // the card's foot: its last line clears the banner
   const clear = (h: number) => {
     if (!s1 || !inner || !lock || !line) return;
     let up = 0;
@@ -40,6 +42,7 @@ export function initLift(reduced: boolean, s1: HTMLElement | null) {
   const set = (h: number) => {
     h = Math.min(h, Math.max(0, innerHeight - 120));
     html.style.setProperty('--wbp-lift', h + 'px');
+    html.toggleAttribute('data-wbp-lifted', h > 0);
     clear(h);
   };
   const read = () => {

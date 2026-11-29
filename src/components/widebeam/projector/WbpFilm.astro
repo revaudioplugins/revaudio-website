@@ -31,13 +31,16 @@ const [end, endSm] = await Promise.all([1280, 854].map((width) => getImage({ src
 // file it already has and the card adds nothing to the first view
 const title = await Promise.all([616, 1231].map((width) => getImage({ src: titleImg, format: 'webp', width, quality: 90 })));
 const f = projector.film;
+// the film's words for a screen reader, once (the moving captions are aria-hidden: they would be read line by line)
+const transcript = f.cues.map((c) => c[2].join(' ')).join(' ');
 ---
 {/* ============ 2. the film on the projector, cut to its title card ============ */}
 <section
-  class="wbp-s2" id="manual" aria-labelledby="wbp-s2-h" data-wbp-s2
+  class="wbp-s2" id="manual" aria-labelledby="wbp-s2-h" data-wbp-s2 tabindex="-1"
   data-cues={JSON.stringify(f.cues)}
 >
   <h2 class="sr-only wbp-s2-h" id="wbp-s2-h">{f.heading}</h2>
+  <p class="sr-only">{transcript}</p>
   <div class="wbp-room" aria-hidden="true"><canvas class="wbp-beam"></canvas><canvas class="wbp-beam wbp-dust"></canvas></div>
   <div class="wbp-stage">
     <div class="wbp-glow" aria-hidden="true"></div>
@@ -61,12 +64,20 @@ const f = projector.film;
           </div>
         </div>
         <div class="wbp-fx wbp-fx-grain"></div><div class="wbp-fx wbp-fx-lift"></div><div class="wbp-fx wbp-fx-scratch"></div><div class="wbp-fx wbp-fx-flick"></div><div class="wbp-fx wbp-fx-vig"></div><div class="wbp-fx wbp-fx-dust"></div><div class="wbp-fx wbp-fx-splice"></div>
-        <p class="wbp-cap" data-wbp-cap></p>
+        <p class="wbp-cap" data-wbp-cap aria-hidden="true"></p>
       </div>
-      <button class="wbp-tap" type="button" aria-pressed="false" data-wbp-tap data-off={f.tapOff} data-on={f.tapOn}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9c1.2 1.6 1.2 4.4 0 6"/></svg>
-        <span>{f.tapOff}</span>
-      </button>
+      {/* the film's two keys, shown only while the film is the picture: pause (WCAG 2.2.2: a 13 s film that starts by
+          itself) in the left corner, the sound key in its own right corner */}
+      <div class="wbp-keys">
+        <button class="wbp-pause" type="button" data-wbp-pause data-pause={f.pause} data-resume={f.resume}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="wbp-i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/><path class="wbp-i-play" d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+          <span>{f.pause}</span>
+        </button>
+        <button class="wbp-tap" type="button" aria-pressed="false" data-wbp-tap data-off={f.tapOff} data-on={f.tapOn}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9c1.2 1.6 1.2 4.4 0 6"/></svg>
+          <span>{f.tapOff}</span>
+        </button>
+      </div>
     </div>
   </div>
   <audio data-wbp-voice preload="none" data-src="/widebeam/manual-voice.mp4"></audio>

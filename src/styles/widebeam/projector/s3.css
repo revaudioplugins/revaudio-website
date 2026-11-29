@@ -116,7 +116,7 @@
 /* the gate on the plate: BUY in its well, under it "or try it free" between two brass rules, then the rail */
 .wbp-ask--face { width: 100%; }
 .wbp-ask--face .wbp-buyrow { flex-direction: column; gap: var(--wbp-gap); width: 100%; }
-.wbp-ask--face .wbp-or { display: flex; align-items: center; gap: 12px; width: min(100%, 420px); max-width: none; font-size: .95rem; white-space: nowrap; }
+.wbp-ask--face .wbp-or { display: flex; align-items: center; gap: 12px; width: min(100%, 420px); max-width: none; font-size: .95rem; text-wrap: balance; } /* one line; a bigger text setting wraps it */
 .wbp-ask--face .wbp-or::before, .wbp-ask--face .wbp-or::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 163, 92, .6), transparent); }
 
 /* the facts: one quiet fold under the plate, as wide as it, closed */
@@ -140,3 +140,21 @@
   .wbp-plate-name .wbp-dot { display: none; } .wbp-plate-name .wbp-sub { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .wbp-facts summary::after { transition: none; } }
+
+/* forced colours (Windows High Contrast), the whole page (last in the index, so it wins): the old page's rule
+   (parts.css, hero.css). A browser keeps url() pictures and border-images in forced colours but repaints the focus ring
+   and the field's edge in the theme's colour, so in a light theme they landed on the dark leather and the car film at
+   about 1:1. The plates become the system's Canvas with a thin CanvasText rule (border-color Canvas: forcing paints a
+   transparent border CanvasText), section 1's film and shade go, and the keys get a ButtonText edge. */
+@media (forced-colors: active) {
+  .wbp-plate, .wbp-plate--glass, .wbp-plate--face { border-image: none; border-color: Canvas; background: Canvas; box-shadow: none; outline: 1px solid CanvasText; outline-offset: -1px; }
+  .wbp-plate::before, .wbp-plate::after { background: none; }
+  .wbp-s1-film, .wbp-s1-shade { display: none; }
+  .wbp-key { border: 1px solid ButtonText; }
+  /* the field's ring outside its edge, all of it on the Canvas (inset, half of it repainted the edge: 2.2:1) */
+  :is(.wbp-ask--glass, .wbp-ask--face) .wbp-rail input:focus-visible { outline-offset: 2px; }
+  /* the title card's field: its second rule (an outline, always on) would turn into the ring's colour only (2.5:1); here
+     the ring alone, on the Canvas */
+  .wbp-ask--card .wbp-rail input { outline: none; }
+  .wbp-ask--card .wbp-rail input:focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+}

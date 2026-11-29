@@ -43,6 +43,12 @@ async function toFilm(page: Page) {
 // Paddle is never reached from a test: the cart's script gets an empty answer
 const noPaddle = (page: Page) => page.route(/paddle\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 const press = (loc: import('@playwright/test').Locator, isMobile: boolean) => (isMobile ? loc.tap() : loc.click());
+// the register body: the live three fields and the sale source the site's other trial forms send (Cart.astro raSaleSource)
+const regBody = async (page: Page, email: string) => {
+  const src = await page.evaluate(() => (window as unknown as { raSaleSource?: () => Record<string, string> }).raSaleSource?.() ?? {});
+  expect(src.src_ch, 'the sale source is there to spread').toBeTruthy();
+  return { email, plugin: widebeam.gateId, marketing: true, ...src };
+};
 const pageText = (page: Page) => page.evaluate(() => {
   const root = document.querySelector('[data-wb-page]') as HTMLElement;
   const out = [root.innerText];
@@ -207,6 +213,57 @@ test.describe('/widebeam behaviour', () => {
     await press(key, isMobile); await page.waitForTimeout(600);
     expect(await soundOn(page), 'sound after a second press').toBe(false);
   });
+
+  test('a voice file that fails never loops: a handful of play() calls, the page answers, the film runs on silent', async ({ page, isMobile, browserName }) => {
+    test.skip(browserName === 'firefox', 'headless Firefox has no audio device');
+    test.setTimeout(60_000);
+    await page.route(/manual-voice/, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.addInitScript(() => {
+      const w = window as unknown as { __vp: number };
+      w.__vp = 0;
+      const orig = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        if (this.matches('[data-wbp-voice]') && ++w.__vp > 50) return new Promise<void>(() => {}); // a loop never freezes the test
+        return orig.call(this);
+      };
+    });
+    await open(page, '/widebeam', 1500);
+    await page.evaluate(() => document.getElementById('cookie-banner')?.remove());
+    await toFilm(page);
+    const key = page.locator('[data-wbp-tap]');
+    await press(key, isMobile);
+    await page.waitForTimeout(2500);
+    const t0 = Date.now();
+    const calls = await page.evaluate(() => (window as unknown as { __vp: number }).__vp);
+    expect(Date.now() - t0, 'the page answers at once').toBeLessThan(2000);
+    expect(calls, 'voice.play() calls').toBeLessThanOrEqual(4);
+    await expect(key).toHaveAttribute('aria-pressed', 'false');
+    expect(await filmRunning(page), 'the film runs on, silent').toBe(true);
+  });
+
+  test('the pause key pauses the film and the voice, holds through a scroll away and back, and plays on from there', async ({ page, isMobile }) => {
+    test.setTimeout(60_000);
+    await open(page, '/widebeam', 1500);
+    await page.evaluate(() => document.getElementById('cookie-banner')?.remove());
+    await toFilm(page);
+    const key = page.locator('[data-wbp-pause]');
+    await expect(key).toBeVisible();
+    await expect(key).toHaveText(projector.film.pause);
+    await press(key, isMobile);
+    await expect(key).toHaveText(projector.film.resume);
+    const t = () => page.evaluate(() => document.querySelector<HTMLVideoElement>('[data-wbp-manual]')!.currentTime);
+    const held = await t();
+    await page.waitForTimeout(1500);
+    expect(await t(), 'the film holds for 1.5 s').toBe(held);
+    expect(await page.evaluate(() => document.querySelector<HTMLAudioElement>('[data-wbp-voice]')!.paused), 'the voice is paused').toBe(true);
+    // a scroll away and back never runs it again: only the key does
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(600);
+    await page.evaluate(() => document.getElementById('manual')?.scrollIntoView()); await page.waitForTimeout(1200);
+    expect(await t(), 'still held after a scroll away and back').toBe(held);
+    await press(key, isMobile);
+    await expect(key).toHaveText(projector.film.pause);
+    await expect.poll(t, { message: 'the film plays on from where it was' }).toBeGreaterThan(held + 0.3);
+  });
 });
 
 // While WIDE BEAM can't be bought (src/data/widebeam.ts buyable()), on the REAL Black Friday / Cyber Monday dates /widebeam carries no sale
@@ -236,7 +293,7 @@ test.describe('/widebeam on the sale dates', () => {
 test.describe('/widebeam sign-up gate', () => {
   const ask = askFor();
   type Call = { path: string; body: Record<string, unknown> };
-  async function fake(page: Page, reply: (path: string) => object | 'abort' = () => ({ ok: true, sent: true })) {
+  async function fake(page: Page, reply: (path: string) => object | 'abort' | 'hang' = () => ({ ok: true, sent: true })) {
     const calls: Call[] = [];
     await page.route(WORKER, (r) => {
       const req = r.request(), url = req.url();
@@ -246,6 +303,7 @@ test.describe('/widebeam sign-up gate', () => {
       const path = new URL(url).pathname;
       if (req.method() === 'POST') calls.push({ path, body: JSON.parse(req.postData() || '{}') });
       const out = reply(path);
+      if (out === 'hang') return; // never answered: the page's own timeout ends it
       if (out === 'abort') return r.abort('failed');
       return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(out) });
     });
@@ -298,7 +356,7 @@ test.describe('/widebeam sign-up gate', () => {
     await expect(gate(page).locator('.wbp-done')).toBeVisible();
     await expect.poll(() => calls.length).toBe(2);
     expect(calls.map((c) => c.path)).toEqual(['/download/register', '/form-once']);
-    expect(calls[0].body).toEqual({ email: 'Test.Person@example.com', plugin: widebeam.gateId, marketing: true });
+    expect(calls[0].body).toEqual(await regBody(page, 'Test.Person@example.com'));
     expect(calls[1].body).toEqual({ form: 'newsletter', page: '/widebeam/', email: 'Test.Person@example.com', source: ask.source, _gotcha: '' });
     await expect(gate(page).locator('[data-wbp-status]')).toHaveText(ask.ok);
     await expect(gate(page).locator('.wbp-done em')).toContainText('@example.com');
@@ -319,7 +377,7 @@ test.describe('/widebeam sign-up gate', () => {
     await gate(page).locator('[data-wbp-change]').click();
     await send(page, 'other@example.com');
     await expect.poll(() => calls.length).toBe(4);
-    expect(calls[2]).toEqual({ path: '/download/register', body: { email: 'other@example.com', plugin: widebeam.gateId, marketing: true } });
+    expect(calls[2]).toEqual({ path: '/download/register', body: await regBody(page, 'other@example.com') });
   });
 
   test('the worker\'s "already" reply shows the already words', async ({ page }) => {
@@ -362,12 +420,38 @@ test.describe('/widebeam sign-up gate', () => {
     await gate(page).locator('[data-wbp-fix]').click();
     await expect(gate(page).getByRole('textbox', { name: 'Your email', exact: true })).toHaveValue('dan@gmail.com');
     expect(calls.length, 'nothing sent for a bad address').toBe(0);
-    // a real address on an internationalised ending goes through to the worker (Chromium hands the field's value over
-    // in punycode, WebKit as typed: both pass)
+    // a real address on an internationalised ending goes through to the worker, in punycode in every engine (Chromium
+    // hands the field's value over so, WebKit as typed: signup.ts converts it; the worker takes ASCII only)
     await send(page, 'user@пример.рф');
     await expect.poll(() => calls.length).toBeGreaterThan(0);
     expect(calls[0].path).toBe('/download/register');
-    expect(calls[0].body.email).toMatch(/^user@(пример\.рф|xn--e1afmkfd\.xn--p1ai)$/);
+    expect(calls[0].body.email).toBe('user@xn--e1afmkfd.xn--p1ai');
+  });
+
+  test('an accented domain is sent in punycode in every engine; a name that is not plain letters is caught on the page', async ({ page }) => {
+    const calls = await fake(page);
+    await send(page, 'dañ@example.com');
+    await expect(gate(page).locator('[data-wbp-status]')).toHaveText('Use plain letters before the @.');
+    await page.waitForTimeout(300);
+    expect(calls.length, 'nothing sent for a name the worker refuses').toBe(0);
+    await send(page, 'dan@bücher.example');
+    await expect.poll(() => calls.length).toBe(2);
+    expect(calls[0].body.email).toBe('dan@xn--bcher-kva.example');
+    expect(calls[1].body.email, 'the list join gets the same address').toBe('dan@xn--bcher-kva.example');
+  });
+
+  test('a register that never answers says so after its timeout, and a press on another gate meanwhile says it is still sending', async ({ page }) => {
+    test.setTimeout(30_000);
+    const calls = await fake(page, (path) => (path === '/download/register' ? 'hang' : { ok: true }));
+    await send(page, 'slow@example.com');
+    await expect.poll(() => calls.length).toBe(1);
+    const face = page.locator('[data-wbp-s3] [data-wbp-ask]');
+    await face.getByRole('textbox', { name: 'Your email', exact: true }).fill('face@example.com');
+    await face.locator('form[data-wbp-gate] button[type=submit]').click();
+    await expect(face.locator('[data-wbp-status]')).toHaveText('One moment: still sending your first sign-up.');
+    expect(calls.length, 'the second press sent nothing').toBe(1);
+    await expect(gate(page).locator('[data-wbp-status]')).toHaveText('Network hiccup. Try again in a moment.', { timeout: 20_000 });
+    await expect(gate(page).getByRole('textbox', { name: 'Your email', exact: true })).not.toHaveAttribute('aria-invalid', 'true');
   });
 
   test('the emailed trial link (#dl=) is left to TrialGateModal', async ({ page }) => {
@@ -609,7 +693,7 @@ test.describe('/widebeam section 2: the film and its title card', () => {
       await c.locator('form[data-wbp-gate] button[type=submit]').click();
       await expect.poll(() => calls.length).toBe(2);
       expect(calls.map((x) => x.path)).toEqual(['/download/register', '/form-once']);
-      expect(calls[0].body).toEqual({ email: 'card@example.com', plugin: widebeam.gateId, marketing: true });
+      expect(calls[0].body).toEqual(await regBody(page, 'card@example.com'));
       expect(calls[1].body).toEqual({ form: 'newsletter', page: '/widebeam/', email: 'card@example.com', source: askFor().source, _gotcha: '' });
       await expect(c.locator('.wbp-done')).toBeVisible();
       await expect(s1).toHaveAttribute('data-wb-done', '');
@@ -731,7 +815,7 @@ test.describe('/widebeam section 3: the face, its gate and the facts', () => {
     await s3.locator('form[data-wbp-gate] button[type=submit]').click();
     await expect.poll(() => calls.length).toBe(2);
     expect(calls.map((x) => x.path)).toEqual(['/download/register', '/form-once']);
-    expect(calls[0].body).toEqual({ email: 'face@example.com', plugin: widebeam.gateId, marketing: true });
+    expect(calls[0].body).toEqual(await regBody(page, 'face@example.com'));
     expect(calls[1].body).toEqual({ form: 'newsletter', page: '/widebeam/', email: 'face@example.com', source: askFor().source, _gotcha: '' });
     await expect(s3.locator('.wbp-done')).toBeVisible();
     for (const a of await asks.all()) { await expect(a).toHaveAttribute('data-wb-done', ''); await expect(a.locator('.wbp-done em')).toContainText('face@'); }
