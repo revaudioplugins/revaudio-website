@@ -1,3 +1,34 @@
+## 2026-10-19 — Claude Code `revaudio-d2` (Yoni's laptop) — DRIFT #hear player LIVE + two follow-up fixes + gentler FX crane — ALL PUSHED TO MAIN = LIVE (Yoni: "push", "commit deploy")
+
+Claim: CLOSED 2026-10-19. Worktree `../revaudio-website-dpl`, branch `drift-player` (= origin/main `d0168a6`, 0/0, clean).
+
+### State at session end
+
+- `c4587e5` (with 24 commits before it): the saved 10-15 DRIFT #hear player ("LET'S DRIFT.") rebased clean onto origin/main and pushed. Pre-rebase tag `drift-player-prerebase-2026-10-19` (local only).
+- `ea323e0` #hear fixes (Yoni's screenshot): step 1's key on the title's line (`.d-hear-title1` flex nowrap); the WHERE IT
+  SITS pan bar, the closing line ("Turn it up...") and the wave's L/R letters removed; the panel gets 24 px bottom
+  padding (14 px phone) since the note no longer fills it (the 10-15 `padding-bottom: 0` rule deleted). The PAN readout
+  in the LCD stays (not asked).
+- `d0168a6` FX crane (`src/lib/drift/crane.ts`), Yoni: "a bit intrusive and aggressive - make it more gentle and
+  elegant": the full-height winch drop + pendulum sway replaced by a ~100 px (16 % of H, 56-132 px) sine-eased glide,
+  scale .985 -> 1, staggered dissolve (#drive panel out over 0-45 % of the glide, FX in over 20-65 %). Pin, DWELL/HOLD,
+  inert/visibility swap, `drift:covered` (rack power-on at landing) and `land()` unchanged. Old crane = git history
+  before `d0168a6` (Dan's 10-04 pick A).
+- Every push: build green, Pages deploy + Smoke test green, CF cache purged; live checked (#hear markup / new crane code
+  in the live bundle, 0 console errors on /drift).
+- Main checkout `../revaudio-website` is untouched by this session: its 18 unpushed commits (GAS mixer / Station Mixer /
+  toy redesign) are another thread and were NOT pushed.
+
+### Unverified
+
+- The new crane was checked only by headless screenshots at 10/20/35/80 % of the pin, never with a real trackpad scroll. Yoni has not seen it live yet.
+- #hear still never tested on a real iPhone / Safari / Firefox (as in the 10-15 entry below).
+- Dan has not been told the crane changed (it was his 10-04 pick).
+
+### Things the next session needs to decide
+
+1. **Crane feel** — if Yoni or Dan want it different: knobs are the constants at the top of `crane.ts` (TRAVEL, SCALE0, OUT0/OUT1/IN0/IN1, DWELL/DROP). Revert = `git revert d0168a6`.
+
 ## 2026-10-18 — Trial-end offer: cart applies `?offer=CODE` locked, branch `trial-offer` (Claude Code `revaudio-70`, Yoni's laptop 2) — PUSHED TO MAIN = LIVE 2026-10-18 (Yoni: "push"; Pages deploy + smoke test green, live /buy/revlimiter/ carries `ra-offer`)
 
 Claim: CLOSED 2026-10-18. File: `src/components/Cart.astro`. Worktree `Website/revaudio-website-offer` (off origin/main 141d400; its `node_modules` is a junction to the main checkout's, same lockfile).
@@ -165,6 +196,7 @@ Claim: CLOSED 2026-10-14. Took over `revaudio-c7`'s stale claim (session gone) o
 
 ## 2026-10-15 — Claude Code `revaudio-02` (Yoni's laptop) — DRIFT #hear test drive (before/after player), native to /drift
 
+(Follow-ups same day: `ea323e0` + `d0168a6`, see the 2026-10-19 `revaudio-d2` entry at the top.)
 Claim: CLOSED 2026-10-19 — PUSHED + LIVE (Yoni: "lets push to live website the design we made for the drift's a/b
 player"). `drift-player` rebased clean onto origin/main `1f7fd5d` (pre-rebase tag `drift-player-prerebase-2026-10-19`),
 build green, pushed `1f7fd5d..c4587e5` (only this branch's 25 commits; main's unpushed GAS/Radio player work NOT included).
