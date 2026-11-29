@@ -589,3 +589,18 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   fresh context per state; a normal day = `page.clock.setSystemTime` after the sale, before the first load.
 - Hiding a `.rv-btn--stack` key's sub line did not make it shorter: `.rv-btn` has `min-height: var(--rb-h)` (56 px).
   To slim one key, set `--rb-h` on it (the OBDTUNE sale key: 44 px under 600 px tall).
+
+## 2026-11-29 — a showcase that looks like a menu gets clicked: group it, one ink, say where to press (`revaudio-99`)
+- Yoni: the TV's bundle page (8 plugin pictures, each name in its own channel colour, a 4x2 grid) read as "pick one";
+  visitors clicked them, nothing happened, and they never looked up at the channel strip.
+- Rule: a picture of several things that is NOT a control needs three cues at once: (1) one object holding them all
+  (here a car hauler: two decks, end posts, axles, a plate), (2) one ink for every caption (per-item colours read as
+  links), (3) a line naming where to press instead, plus a click on the picture that makes that place answer once (a
+  dead click teaches nothing).
+- WebKit traps, found only by measuring in WebKit (Chromium looked right): an `<img>` flex item with `max-width: 100%`
+  overflowed its slot (86 px in 73) until it got `min-width: 0`; and layout B's `.ww-ui` rule `place-items: center`
+  shrink-wrapped a flex column to 469 of 651 px until the bundle's figure got `align-items: stretch`.
+- A `<p>` used as a layout strip inherits the site's `p { max-width: 64ch }`: the deck stopped 120 px short. Give such
+  strips `max-width: none`.
+- The Playwright MCP window can sit with its animation clock frozen (every CSS animation `currentTime` 0): check a
+  keyframe by pausing the Animation and setting `currentTime`, not by waiting.

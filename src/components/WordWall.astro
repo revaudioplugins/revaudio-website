@@ -191,14 +191,17 @@ const first = items[0]?.slug ?? '';
    vibe"; his pick A of three, Channel 00, with "just the html not the frame"). Its tab (BUNDLES, first), its channel
    (first in the strip) and its page are in the markup always, marked data-ww-sale: CSS shows them only under
    html[data-sale] (the sale's own dates, BaseLayout's head gate), and the script takes them out otherwise, so off the
-   sale the TV is exactly as before. Its picture = every plugin in it at once, bare on the glass, each name in its
-   own channel's colour. Black Friday plays it in warm white, Cyber Monday in the scan tool's green. */
+   sale the TV is exactly as before. Its picture = a car hauler carrying every plugin in it, the names painted on its
+   decks (Yoni 2026-11-29: a showcase, not a place to press). Black Friday plays it in warm white, Cyber Monday in the
+   scan tool's green. */
 const saleBf = salePhases.find((p) => p.id === 'bf')!;
 const saleCm = salePhases.find((p) => p.id === 'cm')!;
 const bundleIn = saleBundle.slugs.flatMap((slug) => {
   const p = tvPlugins().find((x) => x.slug === slug);
   return p && WINDOWS[slug] ? [{ slug, name: tvName(p), img: WINDOWS[slug].img }] : [];
 });
+// the hauler's two decks, upper first (the order the old two rows had)
+const bundleDecks = [bundleIn.slice(0, Math.ceil(bundleIn.length / 2)), bundleIn.slice(Math.ceil(bundleIn.length / 2))];
 ---
 
 <GarageWall id="plugins" ariaLabel="RevAudio plugins">
@@ -283,18 +286,26 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
 
-    {/* the sale bundle's page: its picture is every plugin in it, bare on the glass (role img: one picture, one label) */}
+    {/* the sale bundle's page: its picture is a car hauler carrying every plugin in it (role img: one picture, one
+        label), with a line over it saying where to press (Yoni 2026-11-29, pick A of three: eight pictures each named
+        in its own colour read as eight buttons that did nothing, and the eye never went up to the channels) */}
     <article class="ww-panel" style="--ww-ar:1.75" id="ww-ch-bundle" data-ww-panel="bundle" data-ww-sale aria-labelledby="ww-pn-bundle" aria-hidden="true">
       <button type="button" class="ww-back" data-ww-back>All plugins</button>
-      <figure class="ww-ui">
-        <ul class="ww-mv" role="img" aria-label={`The ${bundleIn.length} plugins in the bundle: ${bundleIn.map((b) => b.name).join(', ')}`}>
-          {bundleIn.map((b) => (
-            <li class="ww-mv-i" data-mv={b.slug} style={`--h:var(--ww-ch-${b.slug}-h);--s:var(--ww-ch-${b.slug}-s)`}>
-              <span class="ww-mv-pic"><Image src={b.img} alt="" width={480} widths={[240, 480]} sizes="(max-width: 860px) 22vw, 12vw" format="webp" quality={80} loading="lazy" /></span>
-              <span class="ww-mv-name">{b.name}</span>
-            </li>
+      <figure class="ww-ui" data-ww-hauler>
+        <p class="ww-hl-hint"><i aria-hidden="true">▲</i> <span class="ww-hl-lap">To try one, pick its channel above</span><span class="ww-hl-tap">To try one, open All plugins</span></p>
+        <div class="ww-hl" role="img" aria-label={`The ${bundleIn.length} plugins in the bundle, on one car hauler: ${bundleIn.map((b) => b.name).join(', ')}`}>
+          {bundleDecks.map((deck) => (
+            <div class="ww-hl-deck" style={`--n:${deck.length}`}>
+              <ul class="ww-hl-load">
+                {deck.map((b) => (
+                  <li data-mv={b.slug}><Image src={b.img} alt="" width={480} widths={[240, 480]} sizes="(max-width: 860px) 22vw, 12vw" format="webp" quality={80} loading="lazy" /></li>
+                ))}
+              </ul>
+              <p class="ww-hl-beam">{deck.map((b) => <span>{b.name}</span>)}</p>
+            </div>
           ))}
-        </ul>
+          <p class="ww-hl-plate"><span>RevAudio Freight · {bundleIn.length} units · one load</span></p>
+        </div>
       </figure>
       <div class="ww-info">
         <div class="ww-phead">
@@ -607,8 +618,10 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     const glowEl = wall.querySelector<HTMLElement>('.ww-screen-glow');
     const wasEl = wall.querySelector<HTMLElement>('.ww-screen-was');
     const panelOf = (s: string) => panels.find((p) => slugOf(p) === s) ?? null;
-    const mediaOf = (p: HTMLElement) => p.querySelector<HTMLElement>('.ww-ui img, .ww-ui video');
-    const textOf = (p: HTMLElement) => Array.from(p.querySelectorAll<HTMLElement>('.ww-phead, .ww-blurb, .ww-pwords, .ww-buy'));
+    // a panel's picture: its window, or the bundle's whole hauler (one picture, eight plugins on it)
+    const mediaOf = (p: HTMLElement) => p.querySelector<HTMLElement>('.ww-hl, .ww-ui img, .ww-ui video');
+    const picsOf = (p: HTMLElement) => Array.from(p.querySelectorAll<HTMLImageElement>('.ww-ui img'));
+    const textOf = (p: HTMLElement) => Array.from(p.querySelectorAll<HTMLElement>('.ww-hl-hint, .ww-phead, .ww-blurb, .ww-pwords, .ww-buy'));
     const listParts = () => [osdEl, list].filter((el): el is HTMLElement => !!el);
     // what a scene moves: its panel (an exit moves it whole) and the parts an entrance moves one by one
     const movedOf = (s: string): HTMLElement[] => {
@@ -812,10 +825,10 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       if (sceneWant() === onGlass) { back(); return; }
       // the newcomer's window decoded first (a moment at most): a picture never comes on half painted
       const np = sceneWant() === LIST ? null : panelOf(lit);
-      const img = np ? mediaOf(np) : null;
-      if (img instanceof HTMLImageElement) {
-        img.loading = 'eager';
-        await Promise.race([img.decode().catch(() => {}), new Promise((r) => window.setTimeout(r, 150))]);
+      const pics = np ? picsOf(np) : [];
+      if (pics.length) {
+        pics.forEach((img) => { img.loading = 'eager'; });
+        await Promise.race([Promise.all(pics.map((img) => img.decode().catch(() => {}))), new Promise((r) => window.setTimeout(r, 150))]);
         if (t !== ticket || stage !== 'gap') return; // a newer pick took over meanwhile
       }
       enter();
@@ -902,12 +915,10 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       panels
         .map((p) => ({ p, d: Math.abs(s.indexOf(slugOf(p)) - k) }))
         .sort((a, b) => a.d - b.d)
-        .forEach(({ p }) => {
-          const img = mediaOf(p);
-          if (!(img instanceof HTMLImageElement)) return;
+        .forEach(({ p }) => picsOf(p).forEach((img) => {
           img.loading = 'eager';
           img.decode().catch(() => {});
-        });
+        }));
     };
     // an arrow let go (or the window left): the glass may land the last pick
     const release = () => {
@@ -1163,8 +1174,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
         a.tabIndex = on ? 0 : -1;
       });
       if (slug === was) return;
-      const img = mediaOf(next);
-      if (img instanceof HTMLImageElement) img.loading = 'eager'; // its window on its way while the old one leaves
+      picsOf(next).forEach((img) => { img.loading = 'eager'; }); // its window on its way while the old one leaves
       lastPick = performance.now();
       go(move);
     };
@@ -1310,6 +1320,18 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       mo.disconnect();
       if (cat === 'bundles') { setCat('all', false, false); go(false); }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-sale'] });
+    // the bundle's hauler is a showcase, not eight buttons (Yoni 2026-11-29): a click on it makes the place its line
+    // names answer once (the CSS's .is-nudge: the strip's shown channels lift in turn, or a phone's "All plugins")
+    let nudgeT = 0;
+    wall.querySelector('[data-ww-hauler]')?.addEventListener('click', () => {
+      items.filter((li) => li.dataset.wwItem !== 'bundle' && li.getClientRects().length)
+        .forEach((li, k) => li.style.setProperty('--k', String(k)));
+      wall.classList.remove('is-nudge');
+      void wall.offsetWidth; // a second click replays it
+      wall.classList.add('is-nudge');
+      clearTimeout(nudgeT);
+      nudgeT = window.setTimeout(() => wall.classList.remove('is-nudge'), 1200);
+    });
     // a browser that already animated the Back (an iOS swipe) gets a cut
     window.addEventListener('popstate', (e) => fromUrl(true, !(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition));
 
@@ -2683,28 +2705,175 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   .ww[data-ww-power='on'] .ww-cat-bundles { animation: ww-bundles 1s steps(1, end) 5; }
   @keyframes ww-bundles { 50% { background: transparent; color: var(--ww-ink-hot); box-shadow: none; } }
   @media (prefers-reduced-motion: reduce) { .ww[data-ww-power='on'] .ww-cat-bundles { animation: none; } }
-  /* its picture: every plugin in it at once, bare on the glass (Dan: "just the html not the frame", so no box round
-     any), standing on one line in two rows, each name under it in its own channel's colour (the scan tool's green
-     on Cyber Monday). The figure is its own size container, so the rows split its height. */
-  .ww-panel[data-ww-panel='bundle'] .ww-ui { container-type: size; width: 100%; height: clamp(13rem, 58vw, 22rem); }
-  .ww-mv { list-style: none; margin: 0; padding: 0; width: 100cqw; height: 100cqh; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: clamp(0.5rem, 4cqh, 1.6rem) clamp(0.4rem, 2cqw, 1.4rem); }
-  .ww-mv-i { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: clamp(0.25rem, 1.6cqh, 0.55rem); }
-  .ww-mv-pic { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
-  .ww-ui .ww-mv :global(img) { width: auto; height: auto; max-width: 100%; max-height: min(100%, calc((50cqh - 2.4rem) * var(--mv-k, 1))); aspect-ratio: auto; border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
-  /* GAS is tall and wide at once: at full height it towered over its row and reached the strip (Dan 2026-11-25) */
-  .ww-mv-i[data-mv='gas'] { --mv-k: 0.72; }
-  .ww-mv-name {
+  /* its picture: a car hauler carrying the whole load (Yoni 2026-11-29: "make it distinct that this is not a place to
+     press, just a showcase of the bundle"; his pick A of three). The old picture, eight plugins each named in its own
+     channel's colour, read as eight links that did nothing, and the eye never went up to the channels. Now the
+     plugins stand bare on two steel decks (still no box round any: Dan's "just the html not the frame"), their names
+     painted on the decks in ONE worn cream (paint on metal, never a link's colour), the decks tied by end posts, two
+     axles under the lower deck and a maker's plate between them: one object, one load. Nothing on it answers the
+     hand like a button (arrow cursor, no hover, no select); the line over it says where to press, and a click on it
+     makes that place answer once (.is-nudge below). The figure is its own size container: the line, the two decks
+     and the plate split its height. */
+  .ww-panel[data-ww-panel='bundle'] .ww-ui { container-type: size; width: 100%; height: clamp(13rem, 58vw, 22rem); display: flex; flex-direction: column; cursor: default; user-select: none; -webkit-user-select: none; }
+  .ww-hl-hint {
+    flex: none;
+    margin: 0 0 clamp(0.35rem, 3cqh, 0.9rem);
     font-family: var(--font-display);
-    font-size: clamp(0.66rem, 3.2cqh, 1rem);
+    font-size: clamp(0.78rem, 4.8cqh, 1.2rem);
     line-height: 1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    text-align: center;
     white-space: nowrap;
-    color: hsl(var(--h, 38) min(100%, calc(var(--s, 28) * 1% + 30%)) 76%);
-    text-shadow: 0 0 8px hsl(var(--h, 38) min(100%, calc(var(--s, 28) * 1%)) 58% / 0.55);
+    color: var(--ww-ink-text);
+    text-shadow: 0 0 10px var(--ww-glow);
   }
-  :global(html[data-sale='cm']) .ww-mv-i { --h: 150 !important; --s: 70 !important; }
-  :global(html.hc) .ww-mv-name { color: var(--fg); text-shadow: none; }
+  .ww-hl-hint i { font-style: normal; display: inline-block; color: var(--ww-ink-hot); }
+  .ww-hl-tap { display: none; }
+  @media (max-width: 860px) {
+    .ww-hl-lap { display: none; }
+    .ww-hl-tap { display: inline; }
+  }
+  .ww-hl {
+    --hl-gap: clamp(0.4rem, 3.4cqh, 1.1rem);     /* from the upper deck down to the lower deck's load */
+    --hl-beam: clamp(1.05rem, 7.6cqh, 1.75rem);  /* a deck's face */
+    --hl-post: clamp(0.28rem, 1.3cqw, 0.55rem);  /* the end posts */
+    --hl-plate: clamp(1.15rem, 9cqh, 2rem);      /* the axles' and the plate's row */
+    --hl-wheel: calc(var(--hl-plate) * 1.55);
+    --hl-col: clamp(0.4rem, 2cqw, 1.4rem);
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--hl-gap);
+  }
+  .ww-hl-deck { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .ww-hl-load,
+  .ww-hl-beam {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    column-gap: var(--hl-col);
+    padding: 0 calc(var(--hl-post) + var(--hl-col));
+  }
+  .ww-hl-beam, .ww-hl-plate { max-width: none; } /* paragraphs: not the site's reading measure */
+  .ww-hl-load { list-style: none; margin: 0; flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .ww-hl-load li { min-width: 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+  /* each plugin stands on its deck, its shadow on the steel under it */
+  .ww-ui .ww-hl :global(img) { width: auto; height: auto; min-width: 0; min-height: 0; max-width: 100%; max-height: calc(100% * var(--mv-k, 1)); aspect-ratio: auto; border-radius: 0; box-shadow: none; filter: drop-shadow(0 5px 5px rgba(12, 9, 6, 0.75)); }
+  /* GAS is tall and wide at once: at full height it towered over its row and reached the strip (Dan 2026-11-25) */
+  .ww-hl-load li[data-mv='gas'] { --mv-k: 0.72; }
+  /* a deck: worn steel lit from the house lamp (upper left), the lit lip on top with its rivet line, the names
+     painted on the face under it */
+  .ww-hl-beam {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    height: var(--hl-beam);
+    margin: 0;
+    align-items: center;
+    border-radius: 2px;
+    background:
+      radial-gradient(circle at 40% 36%, #b4ab9e 0 0.5px, #5e5852 1.1px, #26221f 1.6px, transparent 2px) 0.6rem 1px / 1.5rem 4px repeat-x,
+      linear-gradient(90deg, rgba(255, 236, 205, 0.08), transparent 45%, rgba(12, 9, 6, 0.2)),
+      repeating-linear-gradient(180deg, rgba(255, 246, 230, 0.025) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #6a6259 0, #5a534c 4px, #3f3a35 5px, #312d29 45%, #221f1c 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(242, 228, 204, 0.4),
+      inset 0 -1px 0 rgba(12, 9, 6, 0.7),
+      0 7px 12px -4px rgba(12, 9, 6, 0.75);
+  }
+  /* a long name overflows into the gaps evenly, both sides (a flex box centres what is wider than it) */
+  .ww-hl-beam span {
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: clamp(0.6rem, 4.2cqh, 1rem);
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(232, 220, 196, 0.86);
+    text-shadow: 0 1px 0 rgba(12, 9, 6, 0.7);
+  }
+  /* the end posts tie the upper deck to the lower one: one frame */
+  .ww-hl-deck + .ww-hl-deck::before,
+  .ww-hl-deck + .ww-hl-deck::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: calc(-1 * (var(--hl-gap) + var(--hl-beam)));
+    bottom: 0;
+    left: 0;
+    width: var(--hl-post);
+    border-radius: 1px;
+    background: linear-gradient(90deg, #6d655c 0%, #4a443e 30%, #2b2724 70%, #1c1916 100%);
+    box-shadow: inset 0 1px 0 rgba(242, 228, 204, 0.3), 4px 0 8px -2px rgba(12, 9, 6, 0.6);
+  }
+  .ww-hl-deck + .ww-hl-deck::after { left: auto; right: 0; }
+  /* under the lower deck: two axles at each end, tucked under it, and the maker's plate between them (dark enamel,
+     raised cream letters between two screws) */
+  .ww-hl-plate {
+    position: relative;
+    flex: none;
+    height: var(--hl-plate);
+    margin: calc(-1 * var(--hl-gap)) 0 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .ww-hl-plate::before,
+  .ww-hl-plate::after {
+    /* hub cap, steel rim (a lit ring), the tyre's sidewall, the tread */
+    --tyre: radial-gradient(circle closest-side, #b0a99f 0 9%, #6f6961 13%, #3a3632 16%, #5c564f 20%, #4b4640 34%, #7a7369 38%, #3e3a35 42%, #1f1c1a 46%, #34302c 52%, #2a2623 74%, #1a1715 86%, #131110 92%, transparent 95%);
+    --lamp: radial-gradient(circle closest-side at 34% 30%, rgba(255, 240, 215, 0.2), transparent 62%);
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: calc(var(--hl-wheel) * -0.38);
+    left: calc(var(--hl-post) + var(--hl-col));
+    width: calc(var(--hl-wheel) * 2.15);
+    height: var(--hl-wheel);
+    background:
+      var(--lamp) left / var(--hl-wheel) var(--hl-wheel) no-repeat,
+      var(--lamp) right / var(--hl-wheel) var(--hl-wheel) no-repeat,
+      var(--tyre) left / var(--hl-wheel) var(--hl-wheel) no-repeat,
+      var(--tyre) right / var(--hl-wheel) var(--hl-wheel) no-repeat;
+    filter: drop-shadow(0 3px 3px rgba(12, 9, 6, 0.6));
+  }
+  .ww-hl-plate::after { left: auto; right: calc(var(--hl-post) + var(--hl-col)); }
+  .ww-hl-plate span {
+    position: relative;
+    z-index: 1;
+    padding: 0.3em 1em 0.22em;
+    font-family: var(--font-display);
+    font-size: clamp(0.56rem, 3.8cqh, 0.9rem);
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #e6d9bf;
+    text-shadow: 0 1px 0 rgba(12, 9, 6, 0.85), 0 -1px 0 rgba(255, 244, 222, 0.2);
+    border-radius: 2px;
+    background:
+      radial-gradient(circle closest-side at 40% 35%, #cdbc93 0 18%, #7a6744 45%, #3b3020 75%, transparent 92%) 0.35em 50% / 0.42em 0.42em no-repeat,
+      radial-gradient(circle closest-side at 40% 35%, #cdbc93 0 18%, #7a6744 45%, #3b3020 75%, transparent 92%) calc(100% - 0.35em) 50% / 0.42em 0.42em no-repeat,
+      linear-gradient(180deg, #2d2722 0%, #201c18 55%, #171411 100%);
+    box-shadow: inset 0 0 0 1px rgba(176, 146, 92, 0.55), inset 0 1px 0 rgba(242, 228, 204, 0.18), 0 2px 4px rgba(12, 9, 6, 0.6);
+  }
+  :global(html.hc) .ww-hl-beam { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--fg); }
+  :global(html.hc) :is(.ww-hl-hint, .ww-hl-beam span, .ww-hl-plate span) { color: var(--fg); text-shadow: none; }
+  /* a click on the hauler: the place its line names answers once. On a laptop the strip's channels lift in turn,
+     lit, left to right; on a phone "All plugins" does; the ▲ blinks. Feedback for a click, so once per click. */
+  .ww.is-nudge .ww-hl-hint { color: var(--ww-ink-hot); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ww.is-nudge .ww-item:not([data-ww-item='bundle']) .ww-thumb { animation: ww-nudge 420ms cubic-bezier(0.2, 0.9, 0.25, 1.25) calc(var(--k, 0) * 45ms) backwards; }
+    .ww.is-nudge .ww-back { animation: ww-nudge 420ms cubic-bezier(0.2, 0.9, 0.25, 1.25); }
+    .ww.is-nudge .ww-hl-hint i { animation: ww-blink 0.36s steps(1, end) 3; }
+  }
+  @keyframes ww-nudge { 45% { transform: translateY(-6px); opacity: 1; filter: brightness(1.45); } }
 </style>
 
 <style is:global>
@@ -2821,9 +2990,11 @@ html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel {
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-price { font-size: 3rem; }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-price.is-long { font-size: 2.15rem; }
 }
-/* the sale bundle's picture (WordWall's scoped CSS): its plugins keep their own shapes, not the window rule above */
-html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-ui .ww-mv img {
-  width: auto !important; height: auto !important; max-width: 100% !important; max-height: min(100%, calc((50cqh - 2.4rem) * var(--mv-k, 1))) !important;
+/* the sale bundle's picture, the car hauler (WordWall's scoped CSS): a column (the line, the decks, the plate), not
+   the window's centred cell, and its plugins keep their own shapes, not the window rule above */
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel[data-ww-panel='bundle'] .ww-ui { display: flex; align-items: stretch; }
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-ui .ww-hl img {
+  width: auto !important; height: auto !important; max-width: 100% !important; max-height: calc(100% * var(--mv-k, 1)) !important;
   aspect-ratio: auto !important; border-radius: 0 !important; box-shadow: none !important;
 }
 /* the menu and the page (Dan 2026-11-25: "a dividing line ... a section a bit darker so you feel the difference between

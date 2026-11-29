@@ -1,3 +1,30 @@
+## 2026-11-29 — The bundle screen becomes a car hauler: a showcase, not 8 buttons (Claude Code `revaudio-99 [d92024]`, Yoni's laptop 2) — branch `feat/bundle-hauler` (worktree `../revaudio-website-hauler`, from origin/main `03ead7d`), NOT on main: waits for Yoni's "push"
+
+Claim: OPEN 2026-11-29 `revaudio-99`. Files: `src/components/WordWall.astro` (the bundle's page only: its picture's markup,
+the `.ww-mv*` / hauler CSS, one click handler), `DESIGN.md` §4 (one bullet), `tasks/lessons.md` (one entry), this entry.
+- Yoni: on home the TV opens on the bundle; its 8 plugin pictures (each name in its own colour) read as "pick one", so a
+  visitor clicks them, nothing happens, and they never see the channels / categories above. "make it distinct that this
+  is not a place to press just a showcase of the bundle ... be creative". Picked **A, the car hauler** of three (B a
+  parts-manual plate, C a TV commercial).
+- Built (`WordWall.astro` only): the bundle's picture is now a car hauler. The 8 stand bare on two steel decks
+  (CSS: 3-stop worn steel, lit lip + rivet line, house lamp upper-left), names painted on the decks in ONE cream (was
+  each channel's colour), end posts, two axles each end, an enamel plate "RevAudio Freight · 8 units · one load".
+  Arrow cursor, no hover, no select. Over it: "▲ To try one, pick its channel above" (phone: "open All plugins"). A
+  click on the hauler: the strip's shown channels lift 6 px in turn (45 ms apart, the house snap curve), the ▲ blinks,
+  the line turns hot; phone: "All plugins" lifts. Script: `mediaOf` returns the whole hauler for the bundle (it rises
+  as one picture), new `picsOf` decodes all 8 before the channel comes on (was only RevLimiter's), the click handler.
+  DESIGN.md §4 bundle bullet rewritten; lesson in `tasks/lessons.md`.
+- Checks: `astro build` green. Chromium on dev (`?sale=bf|cm`): 1440x860, 1312x734 (CM green), 1141x636, phone 390
+  (BUNDLES pane), home: opening screen -> first wheel -> TV on BUNDLES with the hauler; high contrast; the nudge
+  (keyframe sampled by seeking the Animation: -5.9 / -6.4 / -6.4 / -5.6 px with 0 / 45 / 90 / 135 ms delays; the MCP
+  window's animation clock was frozen); no page errors. WebKit (playwright-core, reduced motion, measured: Windows
+  WebKit hangs on screenshots): found + fixed two traps (img overflowing its slot on the phone; the hauler 469 of 651 px
+  wide on a laptop), now every picture inside its slot at 1312x740 and 390, no page errors.
+  `tests/sale-bundle-tv.spec.ts`: chromium 4/4 passed; mobile-safari 4/4 timed out in `page.goto` waiting for "load",
+  the known laptop-2 WebKit load stall (memory `feedback_webkit_windows_fonts_ready_hangs`), not this change.
+  Not checked: a real iPhone, Safari on a Mac.
+- Lives only until the sale ends (Dec 1 10:00 IST); off the sale the script removes the bundle page as before.
+
 ## 2026-11-25 — WIDE BEAM: the projector look becomes the live /widebeam page (Claude Code `Wide Beam projector page build [2a7fb9]`, Dan's Mac) — branch `feat/widebeam-projector-live` (worktree `.claude/worktrees/widebeam-projector-live`, from origin/main `7598f36`) — NOT on main: main waits for Dan's "push"
 
 Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pages/widebeam.astro`, `src/components/widebeam/**`,

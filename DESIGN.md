@@ -154,9 +154,17 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   - The sale bundle on the TV (Dan 2026-11-25, pick A "Channel 00" of three; `src/data/sale.ts`): while a sale is on
     (html[data-sale]) a BUNDLES tab comes first, outlined, blinking five times when the tube comes on, then lit; the TV
     opens on it with the bundle's channel lit (first in the strip, "All 8"); BUNDLES = the bundle, then the plugins in
-    it; ALL = the plugins. Its picture = every plugin at once, bare on the glass ("just the html not the frame": no box
-    round any), standing on one line in two rows, each name in its own channel's colour. Black Friday plays it in warm
-    white, Cyber Monday in the scan tool's green. Its key = the cart's add ("Add all 8 to cart", $69 in the price
+    it; ALL = the plugins. Its picture = a car hauler carrying every plugin (Yoni 2026-11-29, pick A of three, B a
+    parts-manual plate, C a TV commercial): the old picture, eight plugins in two rows each named in its own channel's
+    colour, read as eight buttons that did nothing, and the eye never went up to the channels. Now the plugins stand
+    bare on two worn steel decks (still no box round any), the names painted on the decks in ONE cream (a showcase's
+    caption, never a link's colour), end posts tie the decks into one frame, two axles under the lower deck and a dark
+    enamel plate between them ("RevAudio Freight · 8 units · one load"). Nothing on it answers the hand (arrow cursor,
+    no hover, no select). A line over it says where to press ("▲ To try one, pick its channel above", on a phone "open
+    All plugins"), and a click on the hauler makes that place answer once: the strip's channels lift 6 px in turn, lit,
+    45 ms apart (a phone: "All plugins"), the ▲ blinks; reduced motion: the line only turns hot. The steel stays
+    neutral on both days; the line takes the channel's ink. Black Friday plays it in warm white, Cyber Monday in the
+    scan tool's green. Its key = the cart's add ("Add all 8 to cart", $69 in the price
     spot). A phone with nothing asked for opens on the bundle's page (no history entry). Off the sale the script takes
     it all out: the TV is exactly as before. The sale's pop-up (SaleIntro) is off: the TV carries the offer. GAS
     stands at 72% in that picture (tall and wide at once, it towered over its row and reached the strip; Dan's note).
