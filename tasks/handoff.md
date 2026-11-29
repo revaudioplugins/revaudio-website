@@ -47,8 +47,10 @@ bullet), `tasks/lessons.md` (one entry), this entry.
   page errors. Higgsfield spend this session: 8 credits (43.5 -> 35.5).
 - **Round 4, Yoni: "make it much more subtle the frame".** The frame moved to `.ww-sc::before` (dims alone): 1.7 % of
   the box's width (was 2.4 %), opacity .4. Checked: Chromium 1440 BF, 1312x734 CM, phone 390; WebKit 1312x740 + 390
-  no page errors; `astro build` green. **Yoni: "perfect. build, deploy, push"** -> pushed to main (see the commit after
-  this one for the deploy result). Claim CLOSED 2026-11-29 at the push.
+  no page errors; `astro build` green. **Yoni: "perfect. build, deploy, push"** -> pushed to main `03ead7d..6abc64f`
+  (fast-forward, only this session's 3 commits); deploy run 46291338674 success; live checked (cache-busted): the
+  page carries `bundle-frame-bf.*.webp` (200, 76,572 bytes) and the "pick its channel above" line, no hauler left;
+  Chromium 1440 screenshot of revaudio.net = the dev look, `::before` opacity .4. Claim CLOSED 2026-11-29 at the push.
 
 ## 2026-11-25 — WIDE BEAM: the projector look becomes the live /widebeam page (Claude Code `Wide Beam projector page build [2a7fb9]`, Dan's Mac) — branch `feat/widebeam-projector-live` (worktree `.claude/worktrees/widebeam-projector-live`, from origin/main `7598f36`) — NOT on main: main waits for Dan's "push"
 
