@@ -7,12 +7,19 @@ Claim: CLOSED 2026-11-24 `revaudio-cc`. Files: `src/data/review-survey.ts` (`REV
 - Picker: seven no longer fit one row (~85 px cubes), so the grid became flex rows of `--cols` (4 from 900 px, 3 from 641, 2 on phones) with a
   short last row centred: 4 + 3, 3 + 3 + 1, 2 + 2 + 2 + 1. Names back to full size at 4 across (the 6-across step-down is gone). Any count works.
 - Worker: nothing to do. `REVIEW_PLUGINS` in the RevLimiter worker has `widebeam` since `f06a0b0` / `0f241f7`; the latest deploy stamp `206f618`
-  covers worker HEAD `e00c984`. Not live-probed (the auto-mode classifier blocked the empty-form POST twice) - the first real WIDE BEAM
-  review settles it ("bad request" = the live worker lacks the slug).
+  covers worker HEAD `e00c984`. LIVE-CONFIRMED 2026-11-24 12:14Z: Yoni's real WIDE BEAM review (yonikraz22@gmail.com, 9/10) stored as
+  `review:widebeam:<email>`, status `had_code` (that email got its one review code 2026-11-15 from a RevFX review, so no code mail, by
+  design), team copy sent. Still unseen: the code mail of a WIDE BEAM review from an address that never had a code.
 - Checks (local build, Chromium): `npm run build` green; at 390 / 640 / 641 / 760 / 899 / 900 / 1280 / 1920 px: 7 cubes, square, every picture
   loaded, every name inside its cube, rows as above, no sideways scroll; price question RevLimiter $49, Radio Roulette $19, RevFX $19,
   WIDE BEAM $9, DRIFT / GAS / GAS 2 hidden; WIDE BEAM lights blue when picked; no page errors.
-- Next: one real WIDE BEAM review -> code mail + team copy "Review: WIDE BEAM n/10".
+- Next: a WIDE BEAM review from a never-reviewed address -> code mail (mints a real 10% Paddle code).
+- Cleanup: worktree `C:\RevAudio\Website\revaudio-website-rvwb` (branch `feat/review-widebeam` = main `1ddbbe5`, fully merged) holds a
+  `node_modules` JUNCTION to the main clone's: drop the junction FIRST (`cmd /c rmdir C:\RevAudio\Website\revaudio-website-rvwb\node_modules`),
+  then `git -C C:/RevAudio/Website/revaudio-website worktree remove ../revaudio-website-rvwb --force` + `git branch -d feat/review-widebeam`;
+  the other order may empty the main clone's `node_modules` through the link. No background process left (the preview on 4417 was stopped).
+- Seen, not fixed (2026-11-24): `C:\RevAudio\Plugins\RevLimiter` still fails git ("fatal: cannot read commit object 4fdca41"), the pack loss
+  in shared `collaboration/STATUS.md` (2026-11-17 / 11-22 entries). GitHub's RevLimiter main was read with `gh api` instead.
 
 ## 2026-11-22 — The home TV's layout: the words hold still, only the plugin changes (Claude Code `RevAudio homepage redesign [a65e39]`, Dan's Mac) — branch `feat/home-tv-layout` (worktree `.claude/worktrees/tv-layout`, from main `2851c19`), NOT on main
 
