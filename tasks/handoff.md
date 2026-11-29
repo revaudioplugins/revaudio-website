@@ -1,3 +1,17 @@
+## 2026-11-30 — BUNDLES shows the bundle's page; category keys never cover each other's letters (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the deploy word)
+
+Claim: CLOSED 2026-11-30, `revaudio-14`. Files: `src/components/WordWall.astro` (the category click handler; CSS: `.ww-cats`
+gap, the lit key's glow, the screen-mode `.ww-cats` row), `tests/sale-bundle-tv.spec.ts`, `DESIGN.md` §4, this entry.
+- Yoni: "clicking the bundles will auto show the bundle page we had before. also make sure the highlight in the
+  categories is not overpassing other letters". A click on BUNDLES lights the bundle (even with one of its plugins lit);
+  a phone opens its page as a tap on its channel does (Back = the BUNDLES list). Keys: BUNDLES' outline sits 4 px
+  outside its box and the screen-mode gap was 2.4 px, so it ran into ALL; gaps now 8 px (desktop) / 7.2 px rows
+  (phone), the lit glow 24 -> 10 px, and the desktop menu wraps to a second row instead of cutting keys off (during
+  the sale REVERB + FREE were cut off at 900 px, an older bug; at 1141 FREE now takes a second row).
+- Checks: `astro build` green. Dev `?sale=bf`, measured: no key's box or outline intersects another at 1440, 1312 (1
+  row), 1141, 900 (2 rows, overflow 0) and 390 (3 rows); BUNDLES click -> bundle page (1440 + phone, phone Back ->
+  BUNDLES list). `tests/sale-bundle-tv.spec.ts` chromium 4/4. Not run: mobile-safari (laptop-2 WebKit stall), a real phone.
+
 ## 2026-11-30 — The TV opens on ALL during the sale too (was BUNDLES) (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, PUSHED + LIVE 2026-11-30 on Yoni's "deploy" (`1f7eb07`, deploy 46321391628 + smoke green)
 
 Claim: CLOSED 2026-11-30, `revaudio-14`. Files: `src/components/WordWall.astro` (script: `CAT0`, `fromUrl`'s `want`, the phone

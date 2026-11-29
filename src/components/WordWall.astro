@@ -1330,9 +1330,19 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
 
     catBtns.forEach((b) => b.addEventListener('click', () => {
       const c = b.dataset.wwCat ?? 'all';
-      if (c === cat) return;
+      // BUNDLES always shows the bundle's own page, even with one of its plugins lit (Yoni 2026-11-30); a phone opens
+      // it as a tap on its channel would
+      const bundle = c === 'bundles' && lit !== 'bundle';
+      if (c === cat && !bundle) return;
       setCat(c);
+      if (bundle) light('bundle');
       writeUrl('push');
+      if (bundle && phone.matches) {
+        viewWant = 'panel';
+        focusView = true;
+        writeUrl('push', 'panel');
+        go(true);
+      }
     }));
 
     list?.addEventListener('click', (e) => {
@@ -1740,7 +1750,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   .ww-cats {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 0.4rem;
+    gap: 0.45rem 0.4rem; /* both wider than BUNDLES' outline (4 px out): it never reaches another key's letters */
   }
   .ww:not([data-ww-lib='on']) .ww-cats { display: none; } /* buttons that do nothing without the script */
   .ww-cat {
@@ -1777,7 +1787,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     background: var(--ww-ink-hot);
     color: var(--ww-ink-on);
     text-shadow: none;
-    box-shadow: 0 0 24px var(--ww-glow-hot);
+    box-shadow: 0 0 10px var(--ww-glow-hot); /* kept inside the gap: never over a neighbour's letters */
   }
   .ww-cat:focus-visible,
   .ww-row:focus-visible,
@@ -2812,7 +2822,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] { --ww-mv-text-px: 0 !important; --ww-mv-out-px: 0 !important; }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-osd { flex-wrap: nowrap; gap: .4rem 1.1rem; }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'][data-ww-lib='on'] .ww-tag-ask { font-size: clamp(1.25rem, 1.9vw, 1.6rem); }
-html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cats { flex-wrap: nowrap; gap: .1rem .15rem; }
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cats { flex-wrap: wrap; gap: .45rem .5rem; } /* gaps wider than BUNDLES' outline (4 px out): no lit block or outline touches a neighbour's letters; a second row when they don't fit (the sale's BUNDLES cut REVERB + FREE off at 900 px) (Yoni 2026-11-30) */
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cat { font-size: clamp(1.1rem, 1.75vw, 1.5rem); padding: .28rem .5rem .14rem; }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel { align-content: stretch; align-items: stretch; align-self: start; grid-template-rows: minmax(0, 1fr); }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-ui { grid-area: ui; container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; height: 100%; }

@@ -152,8 +152,10 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
     stay the button family (D9, the user 2026-11-01): Try = brass (honey when free), Product page = small ghost. GAS's tall panel
     stands beside its text (at least `--ww-side-min` 16rem wide, 17 on a small laptop).
   - The sale bundle on the TV (Dan 2026-11-25, pick A "Channel 00" of three; `src/data/sale.ts`): while a sale is on
-    (html[data-sale]) a BUNDLES tab comes first, outlined, blinking five times when the tube comes on, then lit; the TV
-    still opens on ALL (Yoni 2026-11-30; it opened on BUNDLES until then), the bundle's channel first under BUNDLES ("All 8"); BUNDLES = the bundle, then the plugins in
+    (html[data-sale]) a BUNDLES tab comes first, outlined, blinking five times when the tube comes on, then lit (no lit key,
+    outline or glow ever reaches another key's letters: gaps wider than the outline's 4 px, glow 10 px, a second row of
+    keys before one is cut off; Yoni 2026-11-30, "not overpassing other letters"); the TV
+    still opens on ALL (Yoni 2026-11-30; it opened on BUNDLES until then); a click on BUNDLES shows the bundle's own page (a phone opens it), its channel first ("All 8"); BUNDLES = the bundle, then the plugins in
     it; ALL = the plugins. Its picture = every plugin inside ONE on-screen frame (Yoni 2026-11-29): the old picture,
     eight plugins in two rows each named in its own channel's colour, read as eight buttons that did nothing, and the
     eye never went up to the channels. Two rounds went first: a CSS-drawn car hauler ("doesn't look good, ditch it

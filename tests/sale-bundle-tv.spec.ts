@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { salePhases } from '../src/data/sale';
 
 // The sale bundle on the TV (Dan's pick A, 2026-11-25): while the sale is on, /plugins opens on ALL like any day
-// (Yoni 2026-11-30), the BUNDLES tab + the bundle's channel are there, and its button puts the bundle in the cart; off
+// (Yoni 2026-11-30), BUNDLES shows the bundle's own page, and its button puts the bundle in the cart; off
 // it, nothing of the bundle is on the TV. This runs the
 // real date path on the built site (the ?sale= preview is dev only). setSystemTime, not setFixedTime: GSAP's ticker
 // reads Date.now, so a frozen clock freezes every channel change.
@@ -25,10 +25,9 @@ async function open(page: Page, at: Date) {
   if (await decline.isVisible().catch(() => false)) await decline.click();
 }
 
-// the BUNDLES tab, then the bundle's own channel
+// the BUNDLES tab alone shows the bundle's own page (Yoni 2026-11-30)
 async function pickBundle(page: Page) {
   await page.locator('[data-ww-cat="bundles"]').click();
-  await page.locator('[data-ww-pick="bundle"]').click();
   await expect.poll(() => tv(page)).toMatchObject({ pressed: ['bundles'], on: 'bundle' });
 }
 
