@@ -13,6 +13,19 @@ Claim: CLOSED 2026-11-26 `revaudio-52`. Files: `src/components/TempHero.astro`, 
   opening 0, menu 1. `astro build` green. Not checked: a real phone, Safari on a Mac.
 - Seen, not touched: under reduced motion the split never shows when the page skips the opening screen
   (`?cat=` / `#plugins` links), because `:not([data-ww-power='on'])` waits for a power-on that reduced motion never runs.
+- LIVE: main `9701578` (fast-forward from `d619810`), deploy run 45892669270 success (Cloudflare purge green). Live CSS
+  `/_astro/index.Cg5PeJMB.css` carries the rule; the same Chromium check on https://revaudio.net at 1312x734 + 1141x636:
+  control line 1, opening line 0 + arrows hidden, menu line 1 + arrows back. Yoni: "ITS GOOD". Smoke run 45892669274
+  failed the same way as the run before this push (`webServer` 60 s timeout, no test ran), not this change.
+
+Next (for whoever picks it up):
+1. Decide the reduced-motion split (above): one line in WordWall, `:not([data-ww-power='on'])` ->
+   `:is([data-ww-power='armed'], [data-ww-power='powering'])` (no attribute = lit at rest, as the power-on comment
+   says). Dan's split; ask before touching it.
+2. The worktree `../revaudio-website-splitfix` (branch `fix/split-line-intro`, = main) can go once nobody needs it:
+   `git worktree remove ../revaudio-website-splitfix` (its `node_modules` is a junction to the main clone's; remove the
+   junction first, never its target). Laptop 2's main clone is 351 behind origin with an uncommitted, already-pushed
+   `revaudio-99` handoff entry (2026-11-04) in `tasks/handoff.md`: drop that edit, then pull.
 
 ## 2026-11-25 — The $69 bundle on the site: inside the TV (Claude Code `Black Friday bundle website`, Dan's Mac) — branch `feat/bundle-checkout` (worktree `.claude/worktrees/bundle`, on Gil's `f461175`), PUSHED for Gil's QA, NOT on main
 

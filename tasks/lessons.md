@@ -582,3 +582,11 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - Rule: a time-gated feature gets a test on the built site with `page.clock.setSystemTime` (time flows from the set
   point; a second `setSystemTime` jumps past a deadline with the page open). `tests/sale-bundle-tv.spec.ts` is the
   pattern. Use `setFixedTime` only where no GSAP motion is under the check.
+
+## 2026-11-26 — The home opening screen hides the menu by a list of exceptions: new TV parts can leak through (`revaudio-52`)
+- TempHero hides the TV's menu with `html.th-on .ww > :not(.th, .ww-screen, .ww-screen-fx, .ww-frame, noscript)`
+  { opacity: 0 }. Two things slipped past it: Dan's split (darker menu glass + the line) drawn on `.ww-screen::before`,
+  a kept layer, and the strip's disabled arrow, whose own `opacity: .25` out-ranks the 0. Yoni saw the line on entry.
+- Rule: anything new on the TV that belongs to the menu (a pseudo-element on a kept layer, or a part with its own
+  opacity) gets checked on the opening screen too: load `/` at the top, wait for the tube, look before the first scroll.
+  Hide it in TempHero.astro (it owns `th-on`), not in WordWall.
