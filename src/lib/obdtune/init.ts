@@ -1,84 +1,185 @@
 /**
- * /obdtune boot: the live signal, the hero scanner (the plugin's own UI, unit.ts), the scroll story, the bench, the reveals, the hero tilt and the
- * trial form (the download gate's /download/register, then the /form-once list relay; src/data/obdtune.ts).
+ * /obdtune boot (the one-pager, 2026-11-26): the live signal, the hovering scanner (the plugin's own UI, unit.ts), and
+ * the reading that follows the hand. A press on a part of the tool, or the page its screen opens, picks a reading
+ * (src/data/obdtune-parts.ts); the index tile of the part being read lights up, and an index press also opens that page on
+ * the tool's screen. BACK and the D-pad keep their own reading while they walk the screen; OK, a tile or a code's jump
+ * hands over to the page they open.
  */
-import { startLive } from './live';
+import { KEY_TO_PAGE, PAGE_TO_KEY, PART_TO_KEY, READINGS } from '../../data/obdtune-parts';
+import { pressDetect, startLive } from './live';
 import { mountUnit } from './unit';
-import { initStory } from './story';
-import { initBench } from './bench';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Obd = any;
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initObdtune() {
   const page = document.querySelector<HTMLElement>('[data-obd-page]');
   if (!page) return;
-  startLive();
-  const dev = page.querySelector<HTMLElement>('[data-obd-unit]');
-  if (dev) void mountUnit(dev);
-  const story = page.querySelector<HTMLElement>('[data-obd-story]');
-  if (story) initStory(story);
-  const bench = page.querySelector<HTMLElement>('[data-obd-bench]');
-  if (bench) initBench(bench);
+  const stage = page.querySelector<HTMLElement>('[data-obd-stage]')!;
+  const wrap = page.querySelector<HTMLElement>('[data-obd-wrap]')!;
+  const host = page.querySelector<HTMLElement>('[data-obd-unit]')!;
+  const read = page.querySelector<HTMLElement>('[data-obd-read]')!;
+  const ixs = [...page.querySelectorAll<HTMLButtonElement>('[data-ix]')];
+  let cur = 'home';
 
-  // reveals
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -12% 0px' });
-  page.querySelectorAll('[data-obd-reveal]').forEach((el) => io.observe(el));
+  // ---------------------------------------------------------------- the reading: out, swap, in (one tween each way)
+  const fill = (k: string) => {
+    const r = READINGS[k];
+    const set = (f: string, v: string) => { const el = read.querySelector<HTMLElement>(`[data-r-${f}]`); if (el) el.textContent = v; };
+    set('n', r.n); set('label', r.label); set('h', r.h); set('p', r.p); set('spec', r.spec);
+  };
+  // ---------------------------------------------------------------- the reading screen (screen C "Data page", Dan's pick
+  // of three, 2026-11-27): the words change through the tool's own scan. The glitch is the change itself: before and
+  // after it the words stand still (DESIGN.md §6). Reduced motion: a plain swap.
+  const fx = page.querySelector<HTMLCanvasElement>('[data-scr-fx]');
+  const meter = page.querySelector<HTMLElement>('[data-scr-meter]');
+  const crumb = page.querySelector<HTMLElement>('[data-scr-crumb]');
+  let swap = 0;   // the change in flight; a newer press wins
+  const setCrumb = (k: string) => { if (crumb) crumb.textContent = k === 'home' ? '' : READINGS[k].label; };
 
-  // the hero scanner leans toward the pointer and lifts as the page scrolls past
-  const stage = page.querySelector<HTMLElement>('[data-obd-stage]');
-  if (stage && dev && !reduced()) {
-    let rx = 0, ry = 0, tx = 0, ty = 0;
-    stage.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const r = stage.getBoundingClientRect();
-      ty = ((e.clientX - r.left) / r.width - 0.5) * 10;
-      tx = -((e.clientY - r.top) / r.height - 0.5) * 8;
-    });
-    stage.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
-    const loop = () => {
-      requestAnimationFrame(loop);
-      rx += (tx - rx) * 0.08; ry += (ty - ry) * 0.08;
-      const sc = Math.min(1, window.scrollY / Math.max(1, stage.offsetHeight));
-      dev.style.transform = `perspective(1400px) rotateX(${(rx + sc * 6).toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(${(-sc * 40).toFixed(1)}px)`;
+  // the tool's own scan bar fills in the header while the old words break up into the LCD's pixel blocks, then the
+  // blocks clear off the new words in another random order
+  function blocks(k: string, id: number) {
+    if (!fx) { fill(k); setCrumb(k); return; }
+    const r = fx.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), S = 9;
+    fx.width = Math.round(r.width * dpr); fx.height = Math.round(r.height * dpr);
+    const ctx = fx.getContext('2d')!;
+    ctx.scale(dpr, dpr);
+    const top = 34;   // under the header row
+    const cols = Math.ceil(r.width / S), rows = Math.ceil((r.height - top) / S);
+    const cells = Array.from({ length: cols * rows }, (_, i) => i);
+    const shuffle = () => { for (let i = cells.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [cells[i], cells[j]] = [cells[j], cells[i]]; } };
+    const fillI = meter?.querySelector<HTMLElement>('i');
+    meter?.classList.add('on');
+    const T_IN = 150, T_OUT = 190, t0 = performance.now();
+    let swapped = false, done = 0;
+    shuffle();
+    const step = (now: number) => {
+      if (id !== swap) { ctx.clearRect(0, 0, r.width, r.height); meter?.classList.remove('on'); return; }
+      const t = now - t0;
+      if (fillI) fillI.style.width = `${Math.min(100, (t / (T_IN + T_OUT)) * 100)}%`;
+      if (t < T_IN) {
+        const want = Math.floor((t / T_IN) * cells.length);
+        for (; done < want; done++) {
+          const c = cells[done];
+          ctx.fillStyle = Math.random() < .14 ? 'rgba(108,198,230,.55)' : '#132331';
+          ctx.fillRect((c % cols) * S, top + ((c / cols) | 0) * S, S - 1, S - 1);
+        }
+      } else {
+        if (!swapped) {
+          swapped = true; fill(k); setCrumb(k); shuffle(); done = 0;
+          ctx.fillStyle = '#132331'; ctx.fillRect(0, top, r.width, r.height - top);
+        }
+        const want = Math.floor(Math.min(1, (t - T_IN) / T_OUT) * cells.length);
+        for (; done < want; done++) { const c = cells[done]; ctx.clearRect((c % cols) * S - 1, top + ((c / cols) | 0) * S - 1, S + 1, S + 1); }
+        if (t >= T_IN + T_OUT) { ctx.clearRect(0, 0, r.width, r.height); setTimeout(() => meter?.classList.remove('on'), 120); return; }
+      }
+      requestAnimationFrame(step);
     };
-    loop();
+    requestAnimationFrame(step);
   }
 
-  // the trial (src/data/obdtune.ts): with data-register-url (gateWired) the form first posts {email, plugin, marketing}
-  // to /download/register, which emails the download, and joins the list in the background (widebeam's bindSignup)
-  const form = page.querySelector<HTMLFormElement>('[data-obd-form]');
-  const status = page.querySelector<HTMLElement>('[data-obd-status]');
-  const post = (url: string, body: object) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const fields = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const show = (m: string, ok: boolean) => { if (!status) return; status.textContent = m; status.classList.toggle('ok', ok); status.classList.toggle('err', !ok); };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email || '')) { show('That email looks off. Try again?', false); return; }
-    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    const face = btn?.querySelector<HTMLElement>('[data-face]');
-    const idle = face?.innerHTML;
-    if (btn) btn.disabled = true;
-    if (face) face.textContent = 'Sending';
-    const listJoin = { form: 'newsletter', page: location.pathname, ...fields };
-    try {
-      let j: { ok?: boolean; already?: boolean; error?: string } | null;
-      if (form.dataset.registerUrl && !fields._gotcha) {
-        j = await (await post(form.dataset.registerUrl, { email: fields.email, plugin: form.dataset.plugin, marketing: true })).json().catch(() => null);
-        if (j && j.ok) post(form.dataset.onceUrl!, listJoin).catch(() => { /* the list join is best-effort */ });
-      } else {
-        j = await (await post(form.dataset.onceUrl!, listJoin)).json().catch(() => null);
+  function showRead(k: string) {
+    const id = ++swap;
+    read.getAnimations().forEach((a) => a.cancel());
+    if (reduced()) { fill(k); setCrumb(k); return; }
+    blocks(k, id);
+  }
+
+  // a sub-reading lights its parent's tile (FX · EQ -> FX): they share the number
+  const lightIndex = (k: string) => {
+    const n = READINGS[k].n;
+    ixs.forEach((b) => {
+      const on = READINGS[b.dataset.ix!].n === n;
+      b.classList.toggle('is-on', on);
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  };
+
+  function show(k: string) {
+    if (!READINGS[k] || k === cur) return;
+    cur = k;
+    showRead(k);
+    lightIndex(k);
+  }
+
+  // ---------------------------------------------------------------- the sale plate's code chip (sale days only, CSS):
+  // a tap copies the code; the chip says "copied" itself, the plate's hidden polite region tells screen readers. If the
+  // clipboard refuses, the code's own text is selected instead, ready for Cmd/Ctrl+C
+  page.querySelectorAll<HTMLButtonElement>('[data-obd-code]').forEach((btn) => {
+    const note = btn.closest('.obd-plate')?.querySelector<HTMLElement>('[data-obd-copied]');
+    let t = 0;
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.obdCode || ''); } catch {
+        const code = btn.firstChild, sel = getSelection();
+        if (code && sel) { const r = document.createRange(); r.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(r); }
+        return;
       }
-      if (j && j.ok) {
-        form.hidden = true;
-        show(j.already ? form.dataset.msgAlready! : form.dataset.msgOk!, true);
-        status?.focus({ preventScroll: true });
-      } else show((j && j.error) || 'Something went wrong. Try again, or email info@revaudio.net.', false);
-    } catch {
-      show('Network hiccup. Try again in a moment.', false);
-    }
-    if (btn) btn.disabled = false;
-    if (face && idle !== undefined) face.innerHTML = idle;
+      if (note) note.textContent = 'Copied';
+      btn.classList.add('is-copied');
+      clearTimeout(t);
+      t = window.setTimeout(() => { btn.classList.remove('is-copied'); if (note) note.textContent = ''; }, 1600);
+    });
   });
+
+  // ---------------------------------------------------------------- the live tool
+  startLive();
+  void mountUnit(host).then((ok) => {
+    if (!ok) return;
+    const O: Obd = (window as unknown as { OBD?: Obd }).OBD;
+    const sr = host.shadowRoot!;
+
+    // a press on a part: its reading (capture, before the plugin's own handlers, which may stop the event)
+    let lastPart = '', lastAt = 0;
+    sr.addEventListener('pointerdown', (e) => {
+      const t = e.target as Element | null;
+      const el = t && t.closest ? t.closest('[data-part]') : null;
+      if (!el) return;
+      lastPart = el.getAttribute('data-part')!; lastAt = performance.now();
+      const k = PART_TO_KEY[lastPart];
+      if (k) show(k);
+    }, true);
+
+    // the page on the tool's screen: its reading, unless BACK / the D-pad walked there
+    let lastPage = O?.ui?.page || 'home';
+    const watch = () => {
+      requestAnimationFrame(watch);
+      const p = O?.ui?.page;
+      if (!p || p === lastPage) return;
+      lastPage = p;
+      const walked = performance.now() - lastAt < 700 && PART_TO_KEY[lastPart] === 'keys';
+      if (!walked && PAGE_TO_KEY[p]) show(PAGE_TO_KEY[p]);
+    };
+    watch();
+
+    // the index: the reading, and the page it names opens on the tool's screen (DETECT starts a scan)
+    ixs.forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.ix!;
+      const pg = KEY_TO_PAGE[k];
+      if (pg && O && O.go) { O.go(pg); O.render(); lastPage = pg; }
+      else if (k === 'detect') pressDetect();
+      show(k);
+    }));
+
+    // the tool leans a little toward the pointer (mouse only)
+    if (!reduced()) {
+      let rx = 0, ry = 0, tx = 0, ty = 0;
+      stage.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = wrap.getBoundingClientRect();
+        ty = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / r.width)) * 4;
+        tx = -Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / r.height)) * 3;
+      });
+      stage.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+      const tilt = () => {
+        requestAnimationFrame(tilt);
+        rx += (tx - rx) * 0.07; ry += (ty - ry) * 0.07;
+        host.style.transform = `perspective(1600px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      };
+      tilt();
+    }
+  });
+  lightIndex(cur);
 }

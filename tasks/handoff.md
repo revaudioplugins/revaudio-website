@@ -47,6 +47,257 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   - Known, for steps 2/3: "Scroll for the film ↓" points at nothing yet; G11's face / hand-off rows and G0's `.wb-buy`
     selectors still name the old page; the OG card still shows the dash.
 
+## 2026-11-28 — OBDTUNE sale keys: Dan's Nov 25 sale picks on the new column (Claude Code "OBD Tune page redesign", Dan's Mac) — branch `feat/obdtune-sale` (worktree `.claude/worktrees/obd-column`, from main `939883a`)
+
+Claim: closed 2026-11-28 at the push (pushed to main on Dan's pick "Sale mode", which named the push). Files: `src/pages/obdtune.astro` (the keys block), `src/styles/obdtune.css`
+(the sale rules after `.obd-fine`), `src/lib/obdtune/init.ts` (the code chip), this entry.
+- Dan, 11-28, asked (the garage session flagged that `feat/obdtune-bf-close` @ `6562845`, his Nov 25 sale picks for the
+  OLD page, never reached main): he picked "Sale mode": while `html[data-sale]` (src/data/sale.ts, BaseLayout's pre-paint
+  gate) Buy is the big key "Buy · $15 / Black Friday · 50% off" (Cyber Monday · 40% off), under it "$7.50 with code
+  [REDLINE copy] at checkout" ($9 + CYBER40 on Cyber Monday), the trial the quiet line "or try free · 30 days". $15 stays
+  on the key (the cart charges $15; the code comes off at Paddle checkout, as on Nov 25). Normal days are unchanged; the
+  swap is CSS only, so Dec 1 00:00 PT it goes back by itself. Not ported from the old branch: the trust line, the close
+  row and the phone bar (the old page's parts). `feat/obdtune-bf-close` is retired by this (local only, never pushed).
+- Short sale windows: <= 620 px tall tighter gaps; <= 600 px a slimmer plate, 26 px tiles, the reading screen 176 px (all
+  18 readings keep 14 px spare) and a one-line Buy key, so the column holds one screen down to 560 px (Yoni's 1573x560).
+- Checked before the push: 3 agents (code review Opus, browser Sonnet, prices Sonnet), no blocker; their nits fixed (the
+  chip's name "REDLINE, copy code", "at checkout" never splits, the hint isn't selectable, a refused clipboard selects
+  the code). Left as is: the big key goes dark when OBDTUNE is in the cart, without words (as "or buy" on normal days);
+  focus on a sale key drops if the phase flips at midnight PT. Not checked here: that Paddle takes REDLINE / CYBER40 on
+  OBDTUNE (Dan, 11-28: "no need"), real Safari, a real phone.
+
+## 2026-11-27 — The TV's words fit short laptop windows (Claude Code `revaudio-97 [1cfdf1]`, Yoni's laptop 2) — branch `fix/tv-fit` (worktree `../revaudio-website-noline`, on main `93618a6`), PUSHED TO MAIN 2026-11-27 on Yoni's word "push deploy"
+
+Claim: CLOSED 2026-11-27 `revaudio-97`. Files: `src/components/WordWall.astro` (layout B's `.ww-panel` rule + a
+`max-height: 680px` block under it), `DESIGN.md` §Laptop layout B, this entry.
+- Yoni (GAS 2 on MASTERING, a short window): "some mess in the tv ... some buttons are cutted" = PRODUCT PAGE under
+  the bezel, the GAS 2 name up on the menu's band edge. Reproduced at 1573x560 (and 1280x600).
+- Cause: layout B gave `.ww-panel` a fixed `height` (from `--ww-main`) and centred `.ww-info` in it; the words are
+  ~280 px, so below ~650 px of window they overflowed both ways.
+- Fix: `height` -> `min-height` (the words grow the panel and the TV, never clip) + below 680 px tall a tighter words
+  column (name clamp 1.9-2.5rem, gaps .3/.2rem, blurb .94rem/1.36, keys row-gap .4rem and the Try key slimmer with
+  `!important` because the scoped key rules out-rank the global block, price 3rem / 2.15rem).
+- Checks (`astro build` green; Chromium on `astro preview`, script parks the TV under the nav like the lock): 10
+  laptop sizes (1920x1080 down to 1573x560) x 9 channels: 0 cases of words over the strip, past the panel or under
+  the glass's bottom; before: 9 bad at 1280x600 and 1573x560/620. TV fits one screen everywhere except 1573x560
+  (44 px past, scrolls). >= 680 px tall: same panel/words sizes as before. Not checked: WebKit, a real phone (rules
+  are inside the laptop-only block).
+
+## 2026-11-27 — OBDTUNE one-pager SHIPS: Dan's column picks on the default background, pushed to main on his word (Claude Code "OBD Tune page redesign", Dan's Mac) — branch `feat/obdtune-ship` (worktree `.claude/worktrees/obd-column`)
+
+Claim: closed 2026-11-27 at the push. Files: `src/pages/obdtune.astro`, `src/styles/obdtune.css`, `src/lib/obdtune/init.ts`,
+`src/data/obdtune-parts.ts`, this entry; `tasks/obdtune-garage-plan.md` removed.
+- **Dan, 11-27: "forget the background, leave the default background for the OBD tune, and let's check the OBD tune for
+  backend and push it to main. Send an agent to do the backend."** The garage desk round (`feat/obdtune-onepager` @
+  `093b1f3`, session danavivi-d9, told the same day) stays on its branch, unshipped. The tool hovers on the house
+  background again (6 s bob + the small lean to the mouse).
+- Bench round 2 (claude.ai artifact 1e3dCpgJN7PusemmzJsDdh; Dan's picks read off his switcher tab, the bench's `notes-r2`
+  stayed empty): name A = a plate of the tool's red header print (darkened a touch so its small print holds AA), index B
+  = the tool's screen tiles, 8 parts (POWER, BACK · OK, SERVICE keep their readings on the tool), readings A = headline +
+  one line + value box (`READINGS` in obdtune-parts.ts, checked against Gil's copy; the longer copy is in git at
+  `9965fa0`), trial key A = full-width "Try free · 30 days / Full version · no credit card", Buy = "or buy · $15".
+  The formats line is `obdtune.formats` (the Mac pkg has no ARA). The option set Dan saw is `42ac1e8` on
+  `feat/obdtune-column` (pushed; it also holds the garage merge, not shipped).
+- Checks before the push: below, and in the push session's final message.
+
+## 2026-11-26/27 — OBDTUNE one-pager, its history (look A, screen C, the garage round that was dropped); state: the entry above
+
+Claim: closed 2026-11-27 by the session that built it; HANDED TO THE NEXT SESSION (one session per worktree). Files: `src/pages/obdtune.astro`, `src/styles/obdtune.css`, `src/lib/obdtune/init.ts` (rewritten),
+`src/data/obdtune-parts.ts` (new); removed `src/lib/obdtune/story.ts`, `bench.ts`, `graph.ts` (only the old page used them);
+this entry. `unit.ts`, `live.ts`, `engine.ts`, `src/data/obdtune.ts` untouched.
+- Dan: redesign /obdtune as a minimal one-pager: the scan tool hovering on the house background, press a part of the plugin
+  and the reading beside it changes; smaller fonts; 3 options, the 3rd Claude's own; design only (backend stays Yoni / Gil's).
+- Look round on `look/obdtune-onepager` (`/obdlook/?look=a|b|c`, gone on this branch): A SHEET, B CALLOUT (the reading beside
+  the part + a hairline), C PRINTOUT (a scan report printing each press). Pick page: claude.ai artifact 9wX3wanvD2ywGvA46NDTVC
+  (db `picks/round1`). Dan's pick, in chat: "sheet".
+- Built: one screen under the header. The tool = the plugin's own live UI (unit.ts, FLOATING) with a floor shadow, a 6 s
+  hover and a small lean to the mouse. Beside it one column: RevAudio / OBDTUNE in the plugin's header print + a red rule,
+  the reading (fixed box, so the column never moves), an index of 11 parts with pilot lamps, Try free (TrialGateModal, gate
+  id obdtune) + Buy $15 (data-add-to-cart). A press on a part, or the page the tool's screen opens, picks the reading;
+  BACK / D-pad keep their own reading; an index press opens that page on the tool (DETECT starts a scan). Copy = Gil's page's
+  STEPS + DATA + the plugin's labels, no new claims. Phones (<= 860 px): one column, the reading right under the tool.
+- Left the page: the six readings story, the play / sing bench, the parameter table, the inline trial form.
+- Checks (dev, port 4744): Chromium 1312x734 + WebKit 1141x636 (sale strip on) and Chromium + WebKit iPhone 13: presses on
+  tiles, BACK, DETECT, POWER, codes and the index all switch the reading and the lit lamp, no page errors, no sideways scroll;
+  trial dialog opens; cart gets OBDTUNE $15.
+- NOT seen: a real iPhone. Playwright WebKit at 3x draws the tool's box empty on phones, on the LIVE page too (Gil's), and
+  draws it at 1x: likely the emulator, but only a real iPhone settles it. The cookie banner covers the keys on a first visit
+  (site-wide). Keyboard: the index and keys are buttons; the tool itself is pointer-only (D / P keys as before).
+- Dan's Safari (laptop, Retina) first showed NO tool: the box had width 0 (aspect-ratio + max-width:100% in an auto grid
+  column); Playwright WebKit drew it. Fixed in 5a2532b (width + height in length); Dan: "it's back".
+- Round 2, the reading screen (Dan: "another screen for the reading ... the words change like a glitch ... 3 options ...
+  look a little like the OBD tune"): 896fff2, `?screen=a|b|c` (switcher dev only): A glass + tear, B red twin (frame cut
+  from plate-A2 into src/assets/obdtune/readout-frame.webp) + roll, C data page (the tool's header row) + scan bar and
+  pixel blocks. Glass = the tool's own recipe. All 18 readings fit at 1312x734 and 1141x636 (TUNE spec shortened to
+  "1–200 MS · 13 SCALES"). Pick page: claude.ai artifact CkiYoPDwWDuxYURJNc8oPY (db picks/screen1); Claude's pick C.
+- 11-27: Dan picked screen C ("C"). `5265999`: C is the only reading screen (header row + T H F C + scan bar, the words
+  change through the tool's scan); A, B, the switcher and `readout-frame.webp` gone; the part's name kept for screen
+  readers; + the impeccable Helvetica waiver. Checked: the 18 readings fit at 1312x734 (Chromium), 1141x636 (WebKit, sale
+  strip on), 390x844 (WebKit); presses switch the reading; `astro build` green; tsc clean. Dan has seen C in his browser
+  (round-2 page); the C-only commit itself was checked headless, not yet by his eye.
+- 11-27, Dan: "C put the background look like it's on a desk" -> chose all three desks -> "think like this plugin sits
+  somewhere in the 3D garage we build" -> "keep the same room we have ... in the last branch". Plan (approved, "go"):
+  `tasks/obdtune-garage-plan.md`. The room = `feat/phone-dive` @ `14ba0ff` (newest), rendered, never edited.
+- **Dan's push word, 2026-11-27: "give me handoff to another session so he will push this last design to the website
+  before tomorrow".** Target = main (a push to main is the live deploy).
+- (Replaced 11-27 by the entry above: the garage was dropped and the column round 2 shipped instead.) NEXT SESSION, as it was:
+  1. Do `tasks/obdtune-garage-plan.md`: the three garage views, Dan's pick (pick page + his Safari), build the pick.
+  2. Ship it. "Before tomorrow" = live by the end of 2026-11-27, Israel time.
+     - The pick page is a private Artifact. Send Dan the link.
+     - Before the push, one line to Dan naming what ships.
+     - If the garage isn't picked by about 21:00, ask him once: ship screen C as it is now (`5265999` + this handoff),
+       and the garage later?
+     - Nothing ships on silence.
+  3. Push recipe. The branch is already pushed, so **merge** origin/main in; do not rebase or force-push.
+     - The gap at handoff: origin/main 2 ahead (`d28d19c` TempHero split line, `9701578` handoff), this branch 8 ahead.
+       `git merge-tree` shows one clash only: `tasks/handoff.md`. Keep both entries, newest date first.
+     - `git fetch && git merge origin/main`, then `npx astro build` green.
+       This worktree's `node_modules` is a symlink to the main checkout's; it built fine on 11-27.
+     - Then, in ONE command (the push hook wants it): `git pull --rebase=merges origin main && git push origin HEAD:main`.
+       Also push the branch.
+     - If auto mode refuses the push to main, give Dan the exact `!` line to run.
+  4. After it:
+     - "Deploy to GitHub Pages" must be green (`gh run list --branch main -L 4`).
+     - "Smoke test" was already red on main's last three pushes (`00b73b9`, `d619810`, `9701578`, 11-25/26) while Deploy
+       was green. Check whether it fails the same way without this change, and tell Dan.
+     - revaudio.net/obdtune/ serves the one-pager (cache-busted). Open it in Dan's Safari.
+     - Update this entry: ON MAIN + LIVE, sha, run id.
+- Known tight spot: the longest readings have 3 px to spare at 1312x734 (TUNE) and 1.6 px on a 390 phone (DETECT, TUNE).
+  Keep the reading box's height and these strings as they are, or re-run the fit probe (the plan's Checks).
+- Still open: a real iPhone check; Dan's notes on the page; Yoni / Gil own the commerce wiring (unchanged).
+
+## 2026-11-27 — The TV menu's split line removed (Claude Code `revaudio-97 [1cfdf1]`, Yoni's laptop 2) — branch `fix/remove-cat-line` (worktree `../revaudio-website-noline`, on main `9701578`), PUSHED TO MAIN 2026-11-27 on Yoni's word "push" (`eccf261`, deploy 45970696679 green, live checked: `::before` background-image `none`)
+
+Claim: CLOSED 2026-11-27 `revaudio-97`. Files: `src/components/WordWall.astro` (the `.ww-screen::before` split + its
+`fit()` measure), `src/components/TempHero.astro` (one comment), `DESIGN.md` §the menu and the page, this entry.
+- Yoni (screenshot of the bundle channel): "lets remove this line from the website, it looks bad" = the 2 px gold ink
+  line + glow under the plugin strip (Dan's pick C, 2026-11-25).
+- Fix: `.ww-screen::before` keeps only the 35 % darker menu glass; the line + glow layers and the `--ww-split-l` / `-w`
+  measures (used only by the line) are gone. TempHero's opening-screen hide still applies to the darker glass.
+- Checks: `astro build` green; Chromium 1600x900 on `astro preview` vs the live site: `::before` background-image
+  `none` (live: the two gradients), colour `rgba(0,0,0,.35)`, height unchanged; screenshot: line gone, glass kept.
+  Not checked: phone (the split is laptop only), WebKit. Smoke test red on this push as on every push since 11-25
+  (`config.webServer` 60 s timeout in CI), not this change.
+
+## 2026-11-26 — Home opening screen: the TV's split line + strip arrow off until the first scroll (Claude Code `revaudio-52 [55e2fb]`, Yoni's laptop 2) — branch `fix/split-line-intro` (worktree `../revaudio-website-splitfix`, on main `d619810`), PUSHED TO MAIN 2026-11-26 on Yoni's word "push"
+
+Claim: CLOSED 2026-11-26 `revaudio-52`. Files: `src/components/TempHero.astro`, this entry.
+- Yoni: the TV on entering the site shows the line added under the plugin strip; it belongs only after the scroll.
+- Cause: TempHero's opening screen hides the menu with `html.th-on .ww > :not(.th, .ww-screen, ...)`, and Dan's pick-C
+  split (the 35 % darker menu glass + the 2 px line) is `.ww-screen::before`, so it showed through once the tube lit.
+  Same family: the strip's disabled prev arrow sets its own `opacity: .25`, which outranks that rule (a faint `‹`).
+- Fix (TempHero only, WordWall untouched): under `html.th-on` the split's opacity is 0 and the strip arrows are
+  `visibility: hidden`; both come back with the menu's power-on after the channel change.
+- Checks on the built site (`astro preview`): Chromium 1312x734 + 1141x636: control `?cat=all` line 1 / arrows on;
+  opening screen (tube on) line 0, both arrows hidden; after one wheel the menu: line 1, arrows back. WebKit (reduced
+  motion; Playwright's Windows WebKit never resolves `document.fonts.ready`, so the tune-in and screenshots hang there):
+  opening 0, menu 1. `astro build` green. Not checked: a real phone, Safari on a Mac.
+- Seen, not touched: under reduced motion the split never shows when the page skips the opening screen
+  (`?cat=` / `#plugins` links), because `:not([data-ww-power='on'])` waits for a power-on that reduced motion never runs.
+
+## 2026-11-25 — The $69 bundle on the site: inside the TV (Claude Code `Black Friday bundle website`, Dan's Mac) — branch `feat/bundle-checkout` (worktree `.claude/worktrees/bundle`, on Gil's `f461175`), PUSHED for Gil's QA, NOT on main
+
+Claim: OPEN (Dan's Mac) until the merge (waiting on Gil's QA, then Dan's word). Files: `src/components/WordWall.astro` (the BUNDLES tab, the bundle's channel and page),
+`src/data/sale.ts` (`saleBundle.meta`, `.slugs`, `.tv`), `src/assets/sale/bundle-thumb.png` + `tools/sale/bundle-thumb.cjs`
+(new), `src/components/Cart.astro` (bundle thumbnail + row line, no paying twice), `src/components/SaleStrip.astro` (the
+bundle line stays on phones, short), `src/layouts/BaseLayout.astro` (SaleIntro unmounted), `src/pages/plugins.astro` +
+`src/pages/index.astro` (round 1's card mounts, gone again), `src/components/SaleBundleCard.astro` (round 1, deleted),
+`tests/sale-bundle-tv.spec.ts` (new), `tools/wwbench/bundle-options.cjs` (new, dev only), `DESIGN.md` §4, this entry.
+`Cart.astro` is also in the open garage-home claim (2026-11-18): different lines.
+- Gil's handoff `tasks/bundle-checkout-handoff-dan-2026-11-25.md`: the site's look and placement are Dan's. Licence worker
+  live with the bundle (`/version` stamp `43a2105`, the bundle price commit) on 2026-11-25 20:55 Israel.
+- Found: on phones the strip hides the bundle and the pop-up shows on home only, once per phase, so a phone visitor on
+  any other page never sees the bundle.
+- Built for Dan's pick (review bench, phone, WebKit 402x714): A the strip keeps "ALL 8 $69" on phones (fits at 360);
+  B a card under the TV on /plugins + home (steel slat, 8 pictures on plates, $69 plate, "Add all 8 to cart", the
+  DRIFT promise; CM = the scan-tool screen); C the cart: "Swap for the bundle" when it holds singles, the bundle row
+  gets a picture of the 8 and "6 licence keys in one email · GAS + GAS 2 free"; adding the bundle takes the singles
+  out, a single added after it is refused with a note. All gated on html[data-sale] (gone Dec 1 with no push).
+- Open for Dan (+ Gil): with REDLINE the 5 priced plugins = $55.50 < $69, so the bundle only wins through DRIFT (TV says
+  FREE BETA): no value line for now. Paddle's checkout name is Paddle's product name (Gil).
+- Checks: `astro build` green; WebKit 402 + Chromium 390/360/1312x734, `?sale=bf|cm`: no sideways scroll, swap leaves
+  only `bundle` in the cart, no page errors. Not yet: a real Paddle overlay opened with the bundle price (not paid).
+- Later the same evening, Dan: the bundle goes INSIDE the TV, not under it: a new BUNDLES category, highlighted and
+  blinking, the bundle the TV's front page during Black Friday / Cyber Monday, in the screen's own look; "give me 3
+  options". Three rough looks drawn into the real TV (`tools/wwbench/bundle-options.cjs`, dev only): A Channel 00 (the
+  bundle as one more channel, its picture = the 8 plugins as a multi-view; Claude's pick), B the teletext front page
+  (P100, the page takes the screen), C Live (a shopping channel: the picture runs through the 8, a crawl). Dan's pick
+  page: claude.ai artifact 7K6g8eBK61qKSMcs8UV4MQ. Dan picked **A**, note on the multi-view: "just the html not the
+  frame" (the plugins bare, no box round each).
+- Built A for real in `src/components/WordWall.astro` (+ `src/data/sale.ts` `saleBundle.tv`): the BUNDLES tab, the
+  bundle's channel and page, all `data-ww-sale` (CSS hides them off the sale, the script removes them), the TV opening
+  on BUNDLES / the bundle while html[data-sale], ALL = the plugins only, a phone opening on the bundle's page (no history
+  entry), CM in green. `SaleBundleCard.astro` deleted (and its two mounts); the sale pop-up `SaleIntro` unmounted in
+  `BaseLayout.astro` (file kept, Gil's). DESIGN.md §4 has the bullet. Files added to the claim: WordWall.astro,
+  BaseLayout.astro, DESIGN.md.
+- Checks (dev, Chromium, `?sale=bf|cm|off`): laptop 1312x734 + 1141x636 and phone 390: BUNDLES pressed + bundle lit and
+  its page up on both sale days; off the sale no `[data-ww-sale]` left, ALL pressed, RevLimiter lit, `--ww-rows` 8 (as
+  before); phone: lands on the bundle's page, "All plugins" -> the list (BUNDLES first, the bundle on top), ALL -> the
+  plugins only; "Add all 8 to cart" -> cart = `bundle`, drawer open; home: the opening screen first, the first scroll
+  -> the TV on BUNDLES, no pop-up; no page errors; `astro build` green.
+- Follow-ups the same night: the cart's "Make it all 8" swap offer taken OUT (Dan never answered it, and with REDLINE
+  the singles cost less, so it would steer a buyer to pay more; it lives in `8f245b2` / `2da146f` if wanted; the
+  no-paying-twice and the bundle row stay; `saleBundle.free` went with it). The TV steps to ALL and its first plugin
+  when the sale ends with the page open (the strip clears html[data-sale]; a MutationObserver in WordWall). The dev
+  bench (`?bench`) no longer copies moves to or from the bundle's page (run: a move on the bundle's picture stays there,
+  one on RevLimiter's reaches RevFX and DRIFT, not the bundle). Today's countdown week on the build (real clock, laptop +
+  WebKit 390): the TV as before (ALL, RevLimiter, no bundle, 8 rows, no pop-up). New `tests/sale-bundle-tv.spec.ts`: the real
+  date path on the built site (BF, CM, off, the end with the page open), 8/8 in Chromium + WebKit. Use
+  `page.clock.setSystemTime`, never `setFixedTime`, for the TV: GSAP's ticker reads `Date.now`, so a frozen clock
+  freezes every channel change (a phone's "All plugins" looks broken). Full suite: 96 passed, 3 failed in pages this
+  doesn't touch (widebeam's robots test waits forever on the missing meta since `listed: true`; /drift on WebKit
+  logs the video controls' icons), 1 skipped; main's CI is red since 2026-11-23 for another reason (`webServer` 60 s
+  timeout, no test runs). WebKit on the real build with the clock: 1141x636 BF + CM, 390 /plugins and home (the
+  opening screen, a tap -> the bundle's page -> All plugins -> ALL), off the sale. Before the page's script arrives the
+  TV shows RevLimiter unassembled, as it always did; the bundle comes with the script.
+- Dan's notes on the bundle page (screenshot, same night): a dividing line under the strip, one section a bit darker,
+  GAS smaller. Built TV-wide on laptops (every channel, so it goes live with the merge, not with the sale): the glass
+  behind the categories + strip at black 25%, ending in a 1 px line in the channel's ink halfway between the strip and
+  the panel (`.ww-screen::before`, `--ww-split` measured in `fit()`, hidden until the tube is on); GAS at 72% in the
+  bundle's picture (`--mv-k`, phones too). Claude's call: the menu darker, the page keeps the glow (Dan can flip it).
+  Checked on dev, WebKit 1312x740 + Chromium 1141x636: the line exactly halfway (287 between 278 and 296), BF, CM, off
+  the sale, after a channel change; phones unchanged but GAS. Sale test + smoke: 53 passed, the /drift WebKit one failed.
+- Dan: "give me 3 more option for this" (the split). Round 2 of the pick page (artifact 7K6g8eBK61qKSMcs8UV4MQ, db
+  `notes-r2`): A built, B the page darker (35%), C his line as drawn (content width, 2 px, glow; menu 35%), D bold
+  (menu 50%, 2 px glowing line), each on the bundle's page + RevLimiter, cropped to the seam; asks: which split, and
+  every channel or the bundle's page only. Claude's pick: C. B/C/D live behind a TEMPORARY dev-only `?split=b|c|d`
+  block in WordWall's script, NOT committed: build the pick properly, then delete that block before any commit of
+  WordWall. Until he picks, the branch carries A (a "push" ships A on every channel).
+- Dan picked **C** (page db `notes-r2`: choice c, no notes; the every-channel question unanswered, so it stays on every
+  channel as built). Built in WordWall (the band at 35%, the 2 px line + glow from `--ww-split-l` over `--ww-split-w`,
+  both measured in `fit()`); the `?split=` dev block is deleted. Checked on dev: WebKit 1312x740 (BF, CM, an ordinary
+  channel) + Chromium 1141x636, the line from 88 to 1225 px against the strip's 88 to 1224, the same as the picked
+  crop; sale test + smoke 53 passed, the /drift WebKit one failed. Pre-push sync (an agent, 2026-11-25 ~23:00):
+  origin/main is still `7598f36` and origin/feat/bundle-checkout still `f461175`, so both pushes are fast-forwards and
+  merge-tree is clean; the shared repo pulled to `ddbd7f2` (nothing on the site or the sale). Other sessions' unmerged
+  branches on our files: `feat/garage-home` (index, Cart) and `feat/phone-dive` (WordWall +103/-14) clash with this
+  only in `tasks/handoff.md`, `tasks/lessons.md` (+ `.impeccable/config.json` for phone-dive); WordWall auto-merges
+  (not built). Whoever lands second merges those notes by hand.
+- Dan: "push the branch, send to Gil for QA" (not main). Gil's QA note: `tasks/bundle-qa-handoff-gil-2026-11-25.md`
+  (what changed from his reference, how to run it, a 9-item QA list, what we checked, the open price question). The
+  cart rules were clicked through in WebKit for it (bundle in -> RevLimiter out with a note; RevFX refused with a
+  note; subtotal $69.00). The merge into main waits for Gil's QA and Dan's word. Claim stays OPEN until then.
+- Dan's round-1 notes (pick page "The $69 Bundle", artifact 8yYU5gsCbcoSYKuWWbNixU, pasted 22:56): the card "Not
+  now" ("all these sections should be a part of the screen we have right now", also for Cyber Monday); value line:
+  none; the cart name stays "RevAudio bundle (all 8 plugins)". All three already as built; written into Gil's note.
+- Recap page for Dan ("show me what we did"): "The $69 Bundle" round 2 = the 8 screens as built, each with his last note
+  and what changed (artifact 8yYU5gsCbcoSYKuWWbNixU, db `notes-r2`, one ask: keep $69?). Private: Gil sees it only if
+  Dan shares it.
+- **SESSION END 2026-11-25 (rv close).**
+  - State: `feat/bundle-checkout` pushed at `c44adf8`, plus this close's tasks commit. It is 0 behind and 14 ahead of
+    origin/main `7598f36` (Gil's 2 + this session's). Worktree clean, main untouched.
+  - **Next:** Gil's QA. His note is `tasks/bundle-qa-handoff-gil-2026-11-25.md`, and Dan sends him the message. Then
+    Dan's word merges into main before Fri Nov 27 00:00 PT (10:00 Israel).
+  - **Merge trap:** the branch ends on `[skip ci]` tasks commits. A push to main that ends on one skips the deploy
+    (wiki `website-update` step 5). Push the last code commit first, `git push origin 94845ce:main` (`pull --rebase`
+    first), then the rest.
+  - **Open:**
+    - 🔴 The $69 price against the singles with REDLINE ($55.50) or CYBER40 ($66.60): Dan + Gil. It is the ask on
+      the recap page.
+    - Gil's: the real Paddle overlay with the bundle price, and whether the 10% welcome code works on the bundle.
+  - Left running: the dev server on 127.0.0.1:4392, from this worktree, for Dan's Safari tab. Stop it with
+    `lsof -ti tcp:4392 | xargs kill`.
+
 ## 2026-11-24 — Review: WIDE BEAM joins the plugin picker (Claude Code `revaudio-cc [35df6d]`, laptop 2) — branch `feat/review-widebeam` (worktree `C:\RevAudio\Website\revaudio-website-rvwb`, from origin/main `4471496`) — ON MAIN + LIVE 2026-11-24 on Yoni's "push" (fast-forward to `8f620d5`; deploy run 45389825103 success; revaudio.net/review/ serves WIDE BEAM at $9, plain URL + cache-busted)
 
 Claim: CLOSED 2026-11-24 `revaudio-cc`. Files: `src/data/review-survey.ts` (`REVIEW_PLUGINS` + `widebeam`), `src/pages/review.astro`, `DESIGN.md` (Review picker bullet only), this entry.
