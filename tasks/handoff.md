@@ -1,3 +1,21 @@
+## 2026-11-04 — revaudio.net/gas2 opens on every phone and laptop; capitals find their page (Claude Code `revaudio-99 [402866]`, Yoni's laptop 2) — PUSHED TO MAIN 2026-11-04 on Yoni's word "push" (`e068e44`)
+
+Claim: CLOSED 2026-11-04 `revaudio-99`. Files: `tools/gas2page/integration.mjs`, `src/pages/404.astro` (new), this entry.
+- Yoni: "/gas2 in the phone is not loading ... I need to publish the address as revaudio.net/gas2", both desktop and
+  phone, the postcards switch automatic.
+- Found: a phone upright already reached the postcards. Broken: `/GAS2` and `/Gas2` = GitHub's bare 404 (Pages paths
+  are case-sensitive), and a phone sideways (844 px) or in "desktop site" mode (980 px) got the laptop scene.
+- Built: the phone hop tests the device (`PHONE` in the integration): under 760 px OR `pointer: coarse` with a screen
+  short side <= 560 px; tablets keep the laptop page. `postcards.html` runs the same test the other way (a shared
+  postcards link opens the scene on a laptop; one test, so no bounce). New `src/pages/404.astro` ("Wrong turn."): a path
+  with capitals goes once to its lowercase twin; an all-lowercase miss stays (no loop). Not in the sitemap.
+- Checks on LIVE revaudio.net after deploy run 41868859070 (success): WebKit + Chromium, 10 cases ALL PASS (iPhone
+  portrait / landscape / `/GAS2`, Android portrait / desktop mode, Safari + Chrome desktop, postcards link on desktop,
+  `/Gas2` desktop, `/nope` stays). Not checked: a real phone. The local `astro preview` on Windows can't show the
+  capitals case (case-insensitive disk); only the live site proves it.
+- Smoke run 41868859291 failed on the same `/store` test as before this push (see the LCD-polish entry below), not
+  this entry's files.
+
 ## 2026-11-04 — GAS 2 postcards: the end page scrolls as one page, the footer under it (Claude Code `danavivi-c2 [ca2821]`, Dan's Mac) — PUSHED TO MAIN 2026-11-04 on Dan's word "perfect push to main" (from `fix/gas2-end-flow`)
 
 Claim: CLOSED 2026-11-04 `danavivi-c2`. Files: `tools/_gas2-scene/postcards.html`, `DESIGN.md`, this entry.
