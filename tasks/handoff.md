@@ -16,6 +16,16 @@ Claim: closed 2026-11-28 at the push (pushed to main on Dan's pick "Sale mode", 
   the code). Left as is: the big key goes dark when OBDTUNE is in the cart, without words (as "or buy" on normal days);
   focus on a sale key drops if the phase flips at midnight PT. Not checked here: that Paddle takes REDLINE / CYBER40 on
   OBDTUNE (Dan, 11-28: "no need"), real Safari, a real phone.
+- **Live 2026-11-28 (`939883a..b57f083`, pushed by Dan's pasted `!` line after auto mode refused the Sonnet pusher):**
+  Deploy green (run 46187474563); the live page carries both phases' plates (REDLINE, CYBER40). Seen working on
+  https://revaudio.net/obdtune/ (Chromium 1312x734 / 1920x1080 / 1280x600, WebKit 1141x636 / 390x844): Buy puts OBDTUNE
+  $15.00 in the cart, the chip copies REDLINE, "or try free" opens the trial form, one screen, no errors. Smoke test red
+  (run 46187474518): "Timed out waiting 60000ms from config.webServer" (its test server never started; main's smoke
+  was already red before, on tests/widebeam.spec.ts:63).
+- **Branches (rv close audit 2026-11-29):** `feat/obdtune-sale` = main (merged). Unmerged and superseded, left for Dan
+  to delete: `feat/obdtune-column` (pushed; round-2 options + the garage merge), `feat/obdtune-bf-close` (local only;
+  retired by this entry), `feat/obdtune-onepager` (the garage session's, claim closed). Worktree
+  `.claude/worktrees/obd-column` is clean on `feat/obdtune-sale`.
 
 ## 2026-11-27 — The TV's words fit short laptop windows (Claude Code `revaudio-97 [1cfdf1]`, Yoni's laptop 2) — branch `fix/tv-fit` (worktree `../revaudio-website-noline`, on main `93618a6`), PUSHED TO MAIN 2026-11-27 on Yoni's word "push deploy"
 

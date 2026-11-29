@@ -582,3 +582,10 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - Rule: a time-gated feature gets a test on the built site with `page.clock.setSystemTime` (time flows from the set
   point; a second `setSystemTime` jumps past a deadline with the page open). `tests/sale-bundle-tv.spec.ts` is the
   pattern. Use `setFixedTime` only where no GSAP motion is under the check.
+
+## 2026-11-28 — sale-day checks: one fresh browser per state; slim a key with --rb-h
+- A `?sale=cm` preview carried into a later load (no query, clock moved past the sale) in the same Playwright context,
+  so a "normal day" check showed Cyber Monday. And `?sale=off` did not clear the phase on a live sale date. Rule: a
+  fresh context per state; a normal day = `page.clock.setSystemTime` after the sale, before the first load.
+- Hiding a `.rv-btn--stack` key's sub line did not make it shorter: `.rv-btn` has `min-height: var(--rb-h)` (56 px).
+  To slim one key, set `--rb-h` on it (the OBDTUNE sale key: 44 px under 600 px tall).
