@@ -140,7 +140,7 @@ jobs:
           retention-days: 14
 
       - name: Fail the run when the site check failed
-        if: steps.check.outcome == 'failure'
+        if: ${{ !cancelled() && steps.check.outcome == 'failure' }}
         run: |
           echo "::error::The live site check found problems - see the run summary"
           exit 1
