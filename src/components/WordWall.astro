@@ -518,7 +518,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
        (the list, or the lit plugin's panel). The links become tabs: one
        tabbable at a time, arrows / Home / End move and light, a plain click
        lights instead of leaving (a modified click still opens the page). */
-    const CAT0 = onSale ? 'bundles' : 'all'; // the category the TV opens on: BUNDLES while the sale is on
+    const CAT0 = 'all'; // the category the TV opens on: ALL, sale or not (Yoni 2026-11-30; BUNDLES is one click away)
     let cat = CAT0;
     let lit = panels.find((p) => p.classList.contains('is-active'))?.dataset.wwPanel ?? slugOf(panels[0] ?? wall);
     const catLabel = (c: string) => catBtns.find((b) => b.dataset.wwCat === c)?.getAttribute('aria-label') ?? c;
@@ -1301,17 +1301,11 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       const mv = move && (!phone.matches || backKey); // a phone moves on its own Back key only (the rest cuts)
       backKey = false;
       setCat(q.get(P_CAT) ?? CAT0, nav, mv);
-      const want = q.get(P_PLUGIN) ?? (onSale ? 'bundle' : null); // the sale: the bundle is the TV's front page
+      const want = q.get(P_PLUGIN);
       if (want && shown().includes(want)) light(want, mv);
       go(mv);
     };
     fromUrl(false);
-    // the sale on a phone, nothing asked for: the TV opens on the bundle's own page. No history entry, so the browser's
-    // Back still leaves the page; the pane's own "All plugins" goes to the list, as from any plugin.
-    if (onSale && phone.matches && lit === 'bundle' && !new URLSearchParams(location.search).has(P_PLUGIN) && history.state?.wwView !== 'panel') {
-      viewWant = 'panel';
-      go(false);
-    }
     // the sale ends with the page open (the strip clears html[data-sale] on the stroke): the bundle's tab, channel and
     // page hide with it, so the TV steps over to ALL and its first plugin instead of showing an empty glass
     if (onSale) new MutationObserver((_, mo) => {

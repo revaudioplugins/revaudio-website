@@ -153,7 +153,7 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
     stands beside its text (at least `--ww-side-min` 16rem wide, 17 on a small laptop).
   - The sale bundle on the TV (Dan 2026-11-25, pick A "Channel 00" of three; `src/data/sale.ts`): while a sale is on
     (html[data-sale]) a BUNDLES tab comes first, outlined, blinking five times when the tube comes on, then lit; the TV
-    opens on it with the bundle's channel lit (first in the strip, "All 8"); BUNDLES = the bundle, then the plugins in
+    still opens on ALL (Yoni 2026-11-30; it opened on BUNDLES until then), the bundle's channel first under BUNDLES ("All 8"); BUNDLES = the bundle, then the plugins in
     it; ALL = the plugins. Its picture = every plugin inside ONE on-screen frame (Yoni 2026-11-29): the old picture,
     eight plugins in two rows each named in its own channel's colour, read as eight buttons that did nothing, and the
     eye never went up to the channels. Two rounds went first: a CSS-drawn car hauler ("doesn't look good, ditch it
@@ -172,7 +172,7 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
     box makes that place answer once: the strip's channels lift 6 px in turn, lit, 45 ms apart (a phone: "All
     plugins"), the ▲ blinks; reduced motion: the line only turns hot. Black Friday plays it in warm white, Cyber
     Monday in the scan tool's green. Its key = the cart's add ("Add all 8 to cart", $69 in the price
-    spot). A phone with nothing asked for opens on the bundle's page (no history entry). Off the sale the script takes
+    spot). Off the sale the script takes
     it all out: the TV is exactly as before. The sale's pop-up (SaleIntro) is off: the TV carries the offer. GAS
     stands at 72% in that picture (tall and wide at once, it towered over its row and reached the strip; Dan's note).
   - Laptop layout B, "the channel strip" (Dan 2026-11-23, picked on `/__wwlayout` over two others; branch
