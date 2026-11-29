@@ -1,3 +1,40 @@
+## 2026-11-24 — Home page on phones: "Goes with every vehicle" (the DAW strip) a lot smaller (Claude Code `Garage phone port [6d2512]`, Dan's Mac) — branch `feat/home-phone-sections` (worktree `.claude/worktrees/daw-small`, rebased onto main `9701578` on 2026-11-26); on GitHub, NOT on main
+
+Claim: CLOSED 2026-11-29 at the merge to main (Dan: "yes, merge home-phone-sections"), by the `Rebase RevAudio` session; opened 2026-11-24 by `Garage phone port [6d2512]`. Files: `src/components/DAWStrip.astro` (one phone block), `src/components/EmailCapture.astro`, this entry. (Branch renamed from `feat/daw-strip-phone-small`.)
+Dan 2026-11-24, on the section in the Simulator: "make this smaller alot smaller".
+- Phones (<= 860 px) only: the section's padding, heading, formats line and note smaller; the seven plates are small chips,
+  mark and name side by side (wordmarks 62x16). Laptops keep the stage as it is.
+- Measured (Chrome phone emulation, the section's height): 390 px wide 555 -> 202 px (2 rows of chips), 402 and 430: 202,
+  360: 254 (3 rows), 860: 164 (1 row); no chip past the edge at any of them; 1312x734 unchanged (338 px, chips 139x68).
+  iOS Safari in the Simulator (402 wide): 199 px, 2 rows.
+- **Then "Join the pit crew" (EmailCapture), phones only** (Dan, same day: "need to be redesigned as well. It's supposed to
+  be like way polished composition"). Three compositions, same words and form, on dev-only buttons over the section
+  (`?pit=today|a|b|c`; never in a build): A Clipboard (DESIGN.md's map: the pit-crew clipboard; a board with a brass clip,
+  words set left), B Sign (centred, the title between brass rules), C Ledger (left, the title big on two lines over a brass
+  bar). All three: a mono kicker "Newsletter", the field and the key as one part (48 px, the key's corner), "Unsubscribe
+  anytime." as fine print under it. Section height on a 390 phone: today 453, A 378, B 311, C 452 px; no part past the
+  edge at 360, 390, 402 (WebKit). Laptops unchanged (checked at 1312: kicker and fine print hidden, centred as before).
+  **Dan picked B, the sign** (2026-11-24: "B"): it is now the phone layout; A, C and the dev buttons are gone. Checked: 311 px
+  at 360, 390 and 402 (WebKit), the same picture as B on the pick buttons; laptop 1312 unchanged, no buttons.
+- **State (2026-11-26):** Dan: "lets rebase first" (after the merge-main-in plan was shown). Rebased onto main `d619810`
+  (0 behind, 4 commits ahead + this note); only `tasks/handoff.md` clashed (both sides added an entry at the top: this
+  entry, then main's file untouched). Code identical to the old tip in `src/` (per-commit diff checked). `astro build`
+  green (37 pages, no warnings). Rechecked on the dev server: DAW strip 254 / 202 / 202 px at 360 / 390 / 402 (WebKit),
+  pit crew 311 at all three, laptop 1312x734 DAW 338 / pit crew 403; no sideways scroll, no page errors, the same with
+  `?sale=bf` (main's sale strip on phones). `astro check` still not run.
+  Main then took Yoni's opening-screen fix (`d28d19c`, `TempHero.astro`): rebased again onto `9701578`, same clash, same
+  fix; build green again, the sizes above re-measured identical. Dan: "push the branch": force-pushed with lease over the
+  old `2648e76` (pushed 2026-11-25 13:26, not in this session's transcript) -> `b19a582`, 2026-11-26 23:39.
+- To ship: Dan's push word for main (a live deploy); a fast-forward of main to this branch while main is still `9701578`.
+- **Merged to main 2026-11-29** on Dan's word ("yes, merge home-phone-sections"; the merge is a live deploy). Rebased in a
+  separate worktree (`.claude/worktrees/ship-hps`, branch `ship/home-phone-sections`) onto main `e59f4d3`: only this file
+  clashed (main's file kept, this entry put back on top); the two components are byte-identical to `976a063`, the three
+  docs commits dropped as empty. `npm ci` + `astro build` green (37 pages, no warnings). On `astro preview` (Chrome,
+  phone emulation): DAW strip 254 / 202 / 202 px at 360 / 390 / 402, pit crew 311 at all three, laptop 1312x734 338 / 403
+  (= live); no sideways scroll, no page errors. Live before the merge: 555 / 453 on phones.
+  `feat/home-phone-sections` (worktree `daw-small`) is left as it was; it can be deleted once the deploy is seen live.
+
+
 ## 2026-11-04 — revaudio.net/gas2 opens on every phone and laptop; capitals find their page (Claude Code `revaudio-99 [402866]`, Yoni's laptop 2) — PUSHED TO MAIN 2026-11-04 on Yoni's word "push" (`e068e44`)
 
 Claim: CLOSED 2026-11-04 `revaudio-99`. Files: `tools/gas2page/integration.mjs`, `src/pages/404.astro` (new), this entry.
