@@ -28,7 +28,7 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   sections 1-3 geometry identical to the pre-fix baseline except the small print Dan cut (cards 16-17 px shorter, the
   plate 37-54 px). Left on purpose (my call): a phone on its side keeps the film frame taller than the screen (the card
   needs the height; fixing it means resizing the frame mid-cut). Share card: Dan picked C (the plugin face beside the
-  stacked lettering), `public/og/widebeam.png`, same name. Still owed: Dan's look at the fixed page, one real-iPhone
+  stacked lettering), `public/og/widebeam.png`, same name. **Dan 2026-11-29: "ok" on the fixed page.** Still owed: one real-iPhone
   check (the banner Decline while reading the face), the merge of origin/main again before the push, then his "push"
   after 2026-12-01 10:00 IST, then one real $9 purchase.
 - **Step 3 (section 3, `#face`) built 2026-11-29, waiting for Dan's look:** `fc8f6b9` (WbpFace, face.ts, s3.css: the
