@@ -1,6 +1,6 @@
 ## 2026-11-09 — /revfx player: the die moves into the player and rolls Yoni's presets (Claude Code `revaudio-2f [e388a1]`, Yoni's laptop 2) — branch `feat/revfx-hear` — LIVE on main `81922f5` (2026-11-09, Yoni: "push deploy to the revfx page (dont add it to the index just like its now)")
 
-Claim: OPEN `revaudio-2f` (live; open for the preset names) (took over `revaudio-0d`'s claim below, same files, + `src/components/revfx/RfxHero.astro`,
+Claim: CLOSED 2026-11-09 `revaudio-2f` (next owner picks up the preset names below) (took over `revaudio-0d`'s claim below, same files, + `src/components/revfx/RfxHero.astro`,
 `src/lib/revfx/deck.ts`). 
 - Yoni: the die really rolls a preset, random only for the visitor: 4 presets per sound (his renders + his RevFX preset
   .xml), a roll picks one of the other 3. Die + scene CRT + chain move from the hero into the player (step 4 ROLL IT);
@@ -42,6 +42,35 @@ Claim: OPEN `revaudio-2f` (live; open for the preset names) (took over `revaudio
 - Then (Yoni: "the volume text ... make a weird jump" at 100): `.rfx-vol-read` keeps the width of "VOL 100"
   (min-width 7.5em), so the volume plate no longer grows and squeezes the board (it was 348 -> 341 px). LIVE on main
   `7994430` on his "push"; Deploy + Smoke + cache clear green, live re-measure: nothing moves at 80 / 100 / 99 / MUTE.
+
+### Session end (2026-11-09, `revaudio-2f`)
+
+State: branch `feat/revfx-hear` = origin/main = `6011682` (0 ahead / 0 behind both); all work committed and pushed;
+/revfx live. Only this close-out note is uncommitted (`tasks/handoff.md`).
+
+Unverified:
+- Lead #4's loop seam (jump 0.21 vs a 0.095 normal step) may tick once per loop; the instruments are ~2-3x. Nobody has
+  listened for it. Fix = Yoni re-renders that loop, or a short crossfade at the seam in `prep_audio.py` (not built).
+- The preset swap (12 ms crossfade at the same loop spot) was tested by script, not by ear on the real renders.
+- Safari / iPhone not checked (the TV glass uses filters + 3D on the die).
+
+Background processes:
+- Astro dev server for this worktree, http://127.0.0.1:4330, PID 4216 (Claude bg `bpe40yq6i`). Kill: PowerShell
+  `Stop-Process -Id 4216`.
+
+Things the next session needs to decide / do:
+1. **The 16 preset names / pedals / order** (live page shows stand-ins: SLAPBACK, ANGEL WINGS, ...). Yoni either drops
+   `vocals #1.xml` .. `#4.xml` (and drums / instruments / lead) from `%APPDATA%\RevAudio\RevFX\Presets\` into
+   `C:\shirimmmmmm` and runs `python tools/revfx-player/prep_audio.py "C:/shirimmmmmm"`, or types them
+   ("vocals #1 = NAME, halo > reverb > glue"). Then build, check, and a push to main only on his word.
+2. **The LCD coach** still says ROLL THE DICE while the TV says RANDOMIZE. Asked, no answer yet.
+3. **Rougher TV** (static noise / a bent picture) offered; home's TV avoids both on purpose. No answer.
+4. **Website `.git` damage**: 45 blobs were restored byte-exact from working files; at least one tree (`b072798f`) is
+   still missing (`git ls-tree -r HEAD` errors). Full fix = `git fetch --refetch origin` in the main clone (ask first:
+   re-downloads the repo, every worktree shares it). Memory `feedback_git_missing_blobs_restore_from_worktree`.
+
+Memory written this session: `shared/memory/feedback_git_missing_blobs_restore_from_worktree.md` (+ its MEMORY.md
+line): uncommitted in the shared repo. Repo lesson: `tasks/lessons.md` 2026-11-09 (class collision; committed).
 
 ## 2026-11-05 — /revfx before/after player: "Plug in. Stomp it." (Claude Code `revaudio-0d [61a467]`, Yoni's laptop 2) — branch `feat/revfx-hear`, worktree `../revaudio-website-rfxhear`
 
