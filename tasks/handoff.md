@@ -1,3 +1,36 @@
+## 2026-10-10 — Claude Code `revaudio-fe` (Yoni's laptop) — DRIFT trial LIVE on the site + store row — PUSHED `d32bc99` (Yoni: "push deploy")
+
+Claim closed 2026-10-11. Nothing in flight.
+
+### State at session end
+
+- Yoni: "all the links to the get it trial of drift ... i dont get an email". Cause: `/drift` was still `phase: 'preopen'`, so the 5
+  sign-up forms only posted to `/form-once` (newsletter list, Formspree) and nothing was mailed. The worker side was ready
+  (RevLimiter `148cded` / `394de21`: `DL_PLUGINS.drift`, drift-win + drift-mac).
+- Pushed to origin/main (GitHub Pages deploy run 38086067268 = success, live checked with curl):
+  - `0976d49` DRIFT trial live: `drift.ts` phase `'open'`, `gateWired` + `feedbackFormLive` true; open CTA stays the inline form
+    (no TrialGateModal swap: init.ts jump focuses `#try .d-capture-form`); new `registerUrlFor()`; `capture.ts` posts
+    `{email, plugin:'drift', marketing:true}` to `/download/register` (the form says "You join our list"), then `/form-once` in
+    the background. "Oct 10" removed: lap START reads "Now", meta description has no date (Yoni: "ditch the october 10 thing").
+  - `d32bc99` Store: new `Plugin.trialOpen` (DRIFT) puts DRIFT in the main store row, card "30 DAYS FREE" / "Try it free". Home
+    carousel + support page still read `status` (DRIFT stays `in-development` there) on purpose: only the store was asked.
+- `f6b5414` (2026-10-11, pushed + live): store-only `STORE_ORDER` puts DRIFT in GAS's first-row slot (RevLimiter, Radio Roulette,
+  DRIFT, then GAS); catalog order in plugins.ts untouched.
+- Worked in worktree `../revaudio-website-dto`, branch `drift-trial-open` (= origin/main `d32bc99`). This main clone was NOT
+  pulled: another session's uncommitted `tasks/handoff.md` + `tasks/pagespeed-plan-2026-10.md` were here (17 ahead / 99 behind).
+- Verified: local build, real sign-up with info@revaudio.net -> register 200 `{ok,sent}`; Yoni: "doqwnload works".
+
+### Things the next session needs to decide
+
+1. **Old pre-open sign-ups** — Yoni: "leave the old submissions. it was only team testing." Nothing to send.
+2. **Home carousel / support page** — DRIFT still hidden there (status `in-development`). Flip only if Yoni/Dan ask.
+
+### Cleanup TODOs
+
+- Worktree `../revaudio-website-dto` can go (`git worktree remove ../revaudio-website-dto`; it holds a `node_modules` junction
+  into this clone: remove the junction first, never its target). This handoff entry is uncommitted there.
+- `src/data/drift.ts` still types/handles `action: 'gate'` (DriftGetIn branch) though nothing returns it now; harmless.
+
 ## 2026-10-09 — /drift #band v2: DRIFT's real BAND SELECT + STEREO IMAGER on a real vocal (same branch, Claude Code, Dan's Mac) — COMMITTED LOCAL, NOT PUSHED
 - Dan on v1: "close, not it": real spectrum + real imager from DRIFT, a vocal on the band select, no factory presets, give
   "Below and above the band, your mix stays as it was." more love (his pick: a big two-tone line under the screens).
