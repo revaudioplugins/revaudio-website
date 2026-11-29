@@ -70,6 +70,61 @@ Claim: OPEN 2026-11-25 `Wide Beam projector page build [2a7fb9]`. Files: `src/pa
   - Known, for steps 2/3: "Scroll for the film ↓" points at nothing yet; G11's face / hand-off rows and G0's `.wb-buy`
     selectors still name the old page; the OG card still shows the dash.
 
+## 2026-11-24 — Home page on phones: "Goes with every vehicle" (the DAW strip) a lot smaller (Claude Code `Garage phone port [6d2512]`, Dan's Mac) — branch `feat/home-phone-sections` (worktree `.claude/worktrees/daw-small`, rebased onto main `9701578` on 2026-11-26); on GitHub, NOT on main
+
+Claim: CLOSED 2026-11-29 at the merge to main (Dan: "yes, merge home-phone-sections"), by the `Rebase RevAudio` session; opened 2026-11-24 by `Garage phone port [6d2512]`. Files: `src/components/DAWStrip.astro` (one phone block), `src/components/EmailCapture.astro`, this entry. (Branch renamed from `feat/daw-strip-phone-small`.)
+Dan 2026-11-24, on the section in the Simulator: "make this smaller alot smaller".
+- Phones (<= 860 px) only: the section's padding, heading, formats line and note smaller; the seven plates are small chips,
+  mark and name side by side (wordmarks 62x16). Laptops keep the stage as it is.
+- Measured (Chrome phone emulation, the section's height): 390 px wide 555 -> 202 px (2 rows of chips), 402 and 430: 202,
+  360: 254 (3 rows), 860: 164 (1 row); no chip past the edge at any of them; 1312x734 unchanged (338 px, chips 139x68).
+  iOS Safari in the Simulator (402 wide): 199 px, 2 rows.
+- **Then "Join the pit crew" (EmailCapture), phones only** (Dan, same day: "need to be redesigned as well. It's supposed to
+  be like way polished composition"). Three compositions, same words and form, on dev-only buttons over the section
+  (`?pit=today|a|b|c`; never in a build): A Clipboard (DESIGN.md's map: the pit-crew clipboard; a board with a brass clip,
+  words set left), B Sign (centred, the title between brass rules), C Ledger (left, the title big on two lines over a brass
+  bar). All three: a mono kicker "Newsletter", the field and the key as one part (48 px, the key's corner), "Unsubscribe
+  anytime." as fine print under it. Section height on a 390 phone: today 453, A 378, B 311, C 452 px; no part past the
+  edge at 360, 390, 402 (WebKit). Laptops unchanged (checked at 1312: kicker and fine print hidden, centred as before).
+  **Dan picked B, the sign** (2026-11-24: "B"): it is now the phone layout; A, C and the dev buttons are gone. Checked: 311 px
+  at 360, 390 and 402 (WebKit), the same picture as B on the pick buttons; laptop 1312 unchanged, no buttons.
+- **State (2026-11-26):** Dan: "lets rebase first" (after the merge-main-in plan was shown). Rebased onto main `d619810`
+  (0 behind, 4 commits ahead + this note); only `tasks/handoff.md` clashed (both sides added an entry at the top: this
+  entry, then main's file untouched). Code identical to the old tip in `src/` (per-commit diff checked). `astro build`
+  green (37 pages, no warnings). Rechecked on the dev server: DAW strip 254 / 202 / 202 px at 360 / 390 / 402 (WebKit),
+  pit crew 311 at all three, laptop 1312x734 DAW 338 / pit crew 403; no sideways scroll, no page errors, the same with
+  `?sale=bf` (main's sale strip on phones). `astro check` still not run.
+  Main then took Yoni's opening-screen fix (`d28d19c`, `TempHero.astro`): rebased again onto `9701578`, same clash, same
+  fix; build green again, the sizes above re-measured identical. Dan: "push the branch": force-pushed with lease over the
+  old `2648e76` (pushed 2026-11-25 13:26, not in this session's transcript) -> `b19a582`, 2026-11-26 23:39.
+- To ship: Dan's push word for main (a live deploy); a fast-forward of main to this branch while main is still `9701578`.
+- **Merged to main 2026-11-29** on Dan's word ("yes, merge home-phone-sections"; the merge is a live deploy). Rebased in a
+  separate worktree (`.claude/worktrees/ship-hps`, branch `ship/home-phone-sections`) onto main `e59f4d3`: only this file
+  clashed (main's file kept, this entry put back on top); the two components are byte-identical to `976a063`, the three
+  docs commits dropped as empty. `npm ci` + `astro build` green (37 pages, no warnings). On `astro preview` (Chrome,
+  phone emulation): DAW strip 254 / 202 / 202 px at 360 / 390 / 402, pit crew 311 at all three, laptop 1312x734 338 / 403
+  (= live); no sideways scroll, no page errors. Live before the merge: 555 / 453 on phones.
+  `feat/home-phone-sections` (worktree `daw-small`) is left as it was; it can be deleted once the deploy is seen live.
+
+
+## 2026-11-04 — revaudio.net/gas2 opens on every phone and laptop; capitals find their page (Claude Code `revaudio-99 [402866]`, Yoni's laptop 2) — PUSHED TO MAIN 2026-11-04 on Yoni's word "push" (`e068e44`)
+
+Claim: CLOSED 2026-11-04 `revaudio-99`. Files: `tools/gas2page/integration.mjs`, `src/pages/404.astro` (new), this entry.
+- Yoni: "/gas2 in the phone is not loading ... I need to publish the address as revaudio.net/gas2", both desktop and
+  phone, the postcards switch automatic.
+- Found: a phone upright already reached the postcards. Broken: `/GAS2` and `/Gas2` = GitHub's bare 404 (Pages paths
+  are case-sensitive), and a phone sideways (844 px) or in "desktop site" mode (980 px) got the laptop scene.
+- Built: the phone hop tests the device (`PHONE` in the integration): under 760 px OR `pointer: coarse` with a screen
+  short side <= 560 px; tablets keep the laptop page. `postcards.html` runs the same test the other way (a shared
+  postcards link opens the scene on a laptop; one test, so no bounce). New `src/pages/404.astro` ("Wrong turn."): a path
+  with capitals goes once to its lowercase twin; an all-lowercase miss stays (no loop). Not in the sitemap.
+- Checks on LIVE revaudio.net after deploy run 41868859070 (success): WebKit + Chromium, 10 cases ALL PASS (iPhone
+  portrait / landscape / `/GAS2`, Android portrait / desktop mode, Safari + Chrome desktop, postcards link on desktop,
+  `/Gas2` desktop, `/nope` stays). Not checked: a real phone. The local `astro preview` on Windows can't show the
+  capitals case (case-insensitive disk); only the live site proves it.
+- Smoke run 41868859291 failed on the same `/store` test as before this push (see the LCD-polish entry below), not
+  this entry's files.
+
 ## 2026-11-28 — OBDTUNE sale keys: Dan's Nov 25 sale picks on the new column (Claude Code "OBD Tune page redesign", Dan's Mac) — branch `feat/obdtune-sale` (worktree `.claude/worktrees/obd-column`, from main `939883a`)
 
 Claim: closed 2026-11-28 at the push (pushed to main on Dan's pick "Sale mode", which named the push). Files: `src/pages/obdtune.astro` (the keys block), `src/styles/obdtune.css`
@@ -88,6 +143,18 @@ Claim: closed 2026-11-28 at the push (pushed to main on Dan's pick "Sale mode", 
   the code). Left as is: the big key goes dark when OBDTUNE is in the cart, without words (as "or buy" on normal days);
   focus on a sale key drops if the phase flips at midnight PT. Not checked here: that Paddle takes REDLINE / CYBER40 on
   OBDTUNE (Dan, 11-28: "no need"), real Safari, a real phone.
+- **Live 2026-11-28 (`939883a..b57f083`, pushed by Dan's pasted `!` line after auto mode refused the Sonnet pusher):**
+  Deploy green (run 46187474563); the live page carries both phases' plates (REDLINE, CYBER40). Seen working on
+  https://revaudio.net/obdtune/ (Chromium 1312x734 / 1920x1080 / 1280x600, WebKit 1141x636 / 390x844): Buy puts OBDTUNE
+  $15.00 in the cart, the chip copies REDLINE, "or try free" opens the trial form, one screen, no errors. Smoke test red
+  (run 46187474518): "Timed out waiting 60000ms from config.webServer" (its test server never started; main's smoke
+  was already red before, on tests/widebeam.spec.ts:63).
+- **Branches (2026-11-29, on Dan's word "delete the three old obdtune branches" / "delete the merged obdtune branches
+  too"):** all OBDTUNE branches deleted, local + GitHub: `feat/obdtune-column` b248581, `feat/obdtune-onepager` 5d21a98,
+  `feat/obdtune-bf-close` 6562845 (never pushed), `feat/obdtune-sale` dbad77c, `feat/obdtune-ship` bc37a98,
+  `look/obdtune-onepager` 90f2741 (the last three were in main). Worktrees obd-bf, obd-onepager, obd-column removed.
+  `obd-bf` held an unsaved handoff note (Dan on the 11-26 sale design: "i dont like the desing"; its picks page): kept
+  as `.claude/archive/obdtune-bf-close-2026-11-26-parked-handoff-note.patch` on Dan's Mac (git-ignored).
 
 ## 2026-11-27 — The TV's words fit short laptop windows (Claude Code `revaudio-97 [1cfdf1]`, Yoni's laptop 2) — branch `fix/tv-fit` (worktree `../revaudio-website-noline`, on main `93618a6`), PUSHED TO MAIN 2026-11-27 on Yoni's word "push deploy"
 
@@ -4643,3 +4710,102 @@ showcase→coverflow on phones, DAW strip brass logo marks + CSS 3D floor, crane
 - Touched partner motion files (mobile-scoped, Dan-directed): lib/reveal.ts (force-reveal
   2.5s failsafe), lib/walkthrough.ts (carousel arrow wiring). Desktop paths unchanged.
 - Merge to main = live deploy → waits for Dan's explicit OK after a real-iPhone pass.
+
+## Rescued close notes from finished deploy worktrees (laptop 2, October 2026; added 2026-11-29 by `revaudio-f6`)
+
+These close notes sat uncommitted in three finished deploy worktrees on laptop 2 (their branches are fully merged
+into main). Verbatim, so their open items and cleanup warnings are not lost. Warning from the toy worktree: those
+worktrees hold junctions (`bench\assets`, `node_modules`) into the main clone; remove the junctions with `rmdir`
+first, never a recursive delete.
+
+### From worktree `revaudio-website-dpl` (branch `drift-player`, finished and merged)
+
+## 2026-10-19 — Claude Code `revaudio-d2` (Yoni's laptop) — DRIFT #hear player LIVE + two follow-up fixes + gentler FX crane — ALL PUSHED TO MAIN = LIVE (Yoni: "push", "commit deploy")
+
+Claim: CLOSED 2026-10-19. Worktree `../revaudio-website-dpl`, branch `drift-player` (= origin/main `d0168a6`, 0/0, clean).
+
+### State at session end
+
+- `c4587e5` (with 24 commits before it): the saved 10-15 DRIFT #hear player ("LET'S DRIFT.") rebased clean onto origin/main and pushed. Pre-rebase tag `drift-player-prerebase-2026-10-19` (local only).
+- `ea323e0` #hear fixes (Yoni's screenshot): step 1's key on the title's line (`.d-hear-title1` flex nowrap); the WHERE IT
+  SITS pan bar, the closing line ("Turn it up...") and the wave's L/R letters removed; the panel gets 24 px bottom
+  padding (14 px phone) since the note no longer fills it (the 10-15 `padding-bottom: 0` rule deleted). The PAN readout
+  in the LCD stays (not asked).
+- `d0168a6` FX crane (`src/lib/drift/crane.ts`), Yoni: "a bit intrusive and aggressive - make it more gentle and
+  elegant": the full-height winch drop + pendulum sway replaced by a ~100 px (16 % of H, 56-132 px) sine-eased glide,
+  scale .985 -> 1, staggered dissolve (#drive panel out over 0-45 % of the glide, FX in over 20-65 %). Pin, DWELL/HOLD,
+  inert/visibility swap, `drift:covered` (rack power-on at landing) and `land()` unchanged. Old crane = git history
+  before `d0168a6` (Dan's 10-04 pick A).
+- Every push: build green, Pages deploy + Smoke test green, CF cache purged; live checked (#hear markup / new crane code
+  in the live bundle, 0 console errors on /drift).
+- Main checkout `../revaudio-website` is untouched by this session: its 18 unpushed commits (GAS mixer / Station Mixer /
+  toy redesign) are another thread and were NOT pushed.
+
+### Unverified
+
+- The new crane was checked only by headless screenshots at 10/20/35/80 % of the pin, never with a real trackpad scroll. Yoni has not seen it live yet.
+- #hear still never tested on a real iPhone / Safari / Firefox (as in the 10-15 entry below).
+- Dan has not been told the crane changed (it was his 10-04 pick).
+
+### Things the next session needs to decide
+
+1. **Crane feel** — if Yoni or Dan want it different: knobs are the constants at the top of `crane.ts` (TRAVEL, SCALE0, OUT0/OUT1/IN0/IN1, DWELL/DROP). Revert = `git revert d0168a6`.
+
+(Follow-ups same day: `ea323e0` + `d0168a6`, see the 2026-10-19 `revaudio-d2` entry at the top.)
+
+### From worktree `revaudio-website-dto` (branch `drift-trial-open`, finished and merged)
+
+## 2026-10-10 — Claude Code `revaudio-fe` (Yoni's laptop) — DRIFT trial LIVE on the site + store row — PUSHED `d32bc99` (Yoni: "push deploy")
+
+Claim closed 2026-10-11. Nothing in flight.
+
+### State at session end
+
+- Yoni: "all the links to the get it trial of drift ... i dont get an email". Cause: `/drift` was still `phase: 'preopen'`, so the 5
+  sign-up forms only posted to `/form-once` (newsletter list, Formspree) and nothing was mailed. The worker side was ready
+  (RevLimiter `148cded` / `394de21`: `DL_PLUGINS.drift`, drift-win + drift-mac).
+- Pushed to origin/main (GitHub Pages deploy run 38086067268 = success, live checked with curl):
+  - `0976d49` DRIFT trial live: `drift.ts` phase `'open'`, `gateWired` + `feedbackFormLive` true; open CTA stays the inline form
+    (no TrialGateModal swap: init.ts jump focuses `#try .d-capture-form`); new `registerUrlFor()`; `capture.ts` posts
+    `{email, plugin:'drift', marketing:true}` to `/download/register` (the form says "You join our list"), then `/form-once` in
+    the background. "Oct 10" removed: lap START reads "Now", meta description has no date (Yoni: "ditch the october 10 thing").
+  - `d32bc99` Store: new `Plugin.trialOpen` (DRIFT) puts DRIFT in the main store row, card "30 DAYS FREE" / "Try it free". Home
+    carousel + support page still read `status` (DRIFT stays `in-development` there) on purpose: only the store was asked.
+- `f6b5414` (2026-10-11, pushed + live): store-only `STORE_ORDER` puts DRIFT in GAS's first-row slot (RevLimiter, Radio Roulette,
+  DRIFT, then GAS); catalog order in plugins.ts untouched.
+- Worked in worktree `../revaudio-website-dto`, branch `drift-trial-open` (= origin/main `d32bc99`). This main clone was NOT
+  pulled: another session's uncommitted `tasks/handoff.md` + `tasks/pagespeed-plan-2026-10.md` were here (17 ahead / 99 behind).
+- Verified: local build, real sign-up with info@revaudio.net -> register 200 `{ok,sent}`; Yoni: "doqwnload works".
+
+### Things the next session needs to decide
+
+1. **Old pre-open sign-ups** — Yoni: "leave the old submissions. it was only team testing." Nothing to send.
+2. **Home carousel / support page** — DRIFT still hidden there (status `in-development`). Flip only if Yoni/Dan ask.
+
+### Cleanup TODOs
+
+- Worktree `../revaudio-website-dto` can go (`git worktree remove ../revaudio-website-dto`; it holds a `node_modules` junction
+  into this clone: remove the junction first, never its target). This handoff entry is uncommitted there.
+- `src/data/drift.ts` still types/handles `action: 'gate'` (DriftGetIn branch) though nothing returns it now; harmless.
+
+### From worktree `revaudio-website-toy` (branch `players-toy-deploy`, finished and merged)
+
+### State at session end
+
+- Pushed `b9ae40d` (Yoni: "push"). Pages deploy + Cloudflare purge green. Live check after the purge (headless Edge,
+  https://revaudio.net, 1440 + 390): /radio-roulette/ and /gas/ both play and step to STATION 1 / GAS 6 after
+  2 bars, no page errors, no 4xx. The edge served the old JS for ~1 min after the workflow went green.
+- Worktree `../revaudio-website-toy` is clean and level with origin/main. No background processes left.
+
+### Things the next session needs to decide
+
+1. **Pedal A or B** on the live GAS toy: Yoni never picked; A shipped as the default. B = put back
+   `accel-pedal-b.png` in the bench, add it to `IMGS`, re-export, push.
+
+### Cleanup TODOs
+
+- Remove the worktree `../revaudio-website-toy`: FIRST `cmd /c rmdir benchssets` and `cmd /c rmdir node_modules`
+  inside it (junctions into the main clone; a recursive delete through them wipes the real gitignored art), then
+  `git worktree remove ../revaudio-website-toy` + delete branch `players-toy-deploy`.
+- The main clone's `tasks/handoff.md` (uncommitted, not mine) still shows `revaudio-c7`'s claim as OPEN; this entry
+  closes it.

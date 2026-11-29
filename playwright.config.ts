@@ -31,6 +31,6 @@ export default defineConfig({
     command: 'npm run build && npm run preview',
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: 240_000, // the build alone took ~60 s on GitHub's runner from 2026-11-24 (WIDE BEAM media); 60 s killed every smoke run
   },
 });
