@@ -92,6 +92,9 @@
 .wbp-pause.is-paused .wbp-i-play { display: inline; }
 /* letterbox (a phone: the frame is as tall as the title card, the 16:9 picture in its middle): the captions sit in the
    black band under the picture like subtitles, the sound key in the band above it (film.ts measures the bands) */
+/* a film that carries its own words (widebeam.ts film.captions 'below'): the page's caption only in the band under a
+   letterboxed picture, never over the picture */
+.wbp-s2[data-wbp-capmode="below"]:not(.lbox) .wbp-cap { display: none; }
 .wbp-s2.lbox .wbp-cap { bottom: auto; top: calc(50% + var(--wbp-pich) / 2 + var(--wbp-band) / 2); translate: -50% -50%; background: none; padding: 0; max-width: 94%; }
 .wbp-s2.lbox .wbp-keys { bottom: auto; top: calc(var(--wbp-ftop) + max(6px, (var(--wbp-band) - 36px) / 2)); left: calc(var(--wbp-fside) + 10px); right: calc(var(--wbp-fside) + 10px); }
 

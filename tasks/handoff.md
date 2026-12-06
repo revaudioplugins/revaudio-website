@@ -1,3 +1,23 @@
+## 2026-12-06 — WIDE BEAM: the Owner's Manual film replaces the stand-in in section 2 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` (worktree `.claude/worktrees/widebeam-manual-film`), pushed, NOT on main, NOT live
+
+Claim: OPEN, "Wide Beam manual film". Files: `public/widebeam/manual-film-480.mp4`, `manual-film-720.mp4`, `manual-voice.mp4`,
+`src/assets/widebeam/manual-film-poster.jpg`, `manual-film-end.jpg`, `src/data/widebeam.ts` (projector.film: cues, captions),
+`src/components/widebeam/projector/WbpFilm.astro` (data-wbp-capmode, the header note), `src/styles/widebeam/projector/s2.css`
+(one rule), this entry.
+- Dan: the Showroom makes the manual film for the WIDE BEAM page ("only the wide beam ... like the reels ... music in the
+  background", then "B, go build the full film"). Built in revaudio-films `jobs/widebeam-manual/` (branch
+  `showroom/widebeam-manual`): 42 s, the real face, readings measured on the installed plugin, one RevAudio Saba take.
+- The film carries its own words, so `film.captions: 'below'`: the page draws captions only in a phone's letterbox band
+  under the picture, never over it (a laptop shows the film's own words). The cues are the take's sentences on the film
+  clock and still make the screen-reader transcript.
+- Weight (crf 32): 720 1.62 MB (was 0.73), 480 0.90 MB (was 0.35), voice 0.52 MB (was 0.085; stereo, the width demos
+  need it). The page plan's whole-visit bars (3.3 MB laptop, 1.8 MB phone) were set with the 13 s stand-in.
+- Checks: `tests/widebeam.spec.ts` chromium 42 passed / 1 skipped, mobile-safari 38 passed / 5 skipped (this branch,
+  local build + preview). Local dev at 1312x734 and 390x844: the film plays (480 picked by headless Chrome), no caption
+  over the picture on the laptop, the caption in the band on the phone, no page errors. Not checked: a real iPhone, the
+  720 path in a real browser on a fast line, the sound by ear.
+- Goes to main and live only on Dan's word (a push to main is a deploy).
+
 ## 2026-11-30 — BUNDLES shows the bundle's page; category keys never cover each other's letters (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the deploy word)
 
 Claim: CLOSED 2026-11-30, `revaudio-14`. Files: `src/components/WordWall.astro` (the category click handler; CSS: `.ww-cats`

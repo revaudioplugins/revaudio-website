@@ -15,8 +15,9 @@
  * section's top edge touches the fold, and an edge touch already counts as in view); the end still is a [data-wb-defer] <img>
  * the near-script fills itself; the voice gets its src from data-src on near (or on the first act that arms it). Every
  * URL is written here, so assetver stamps its ?v= and film.ts never builds one. A slow line drops data-wbp-tier="hi".
- * The film files are a stand-in cut (no label, no burned-in captions, no baked grain: the page draws those), named so
- * our own manual film replaces them one for one.
+ * The film files are the Owner's Manual (revaudio-films jobs/widebeam-manual, 2026-12-06), in the Showroom reels'
+ * style: its words and its film print are in the picture, so with `captions: 'below'` the page draws captions only in
+ * a phone's letterbox band under the picture, never over it (s2.css, data-wbp-capmode).
  */
 import { getImage } from 'astro:assets';
 import posterImg from '../../../assets/widebeam/manual-film-poster.jpg';
@@ -38,7 +39,7 @@ const transcript = f.cues.map((c) => c[2].join(' ')).join(' ');
 {/* ============ 2. the film on the projector, cut to its title card ============ */}
 <section
   class="wbp-s2" id="manual" aria-labelledby="wbp-s2-h" data-wbp-s2 tabindex="-1"
-  data-cues={JSON.stringify(f.cues)}
+  data-cues={JSON.stringify(f.cues)} data-wbp-capmode={f.captions}
 >
   <h2 class="sr-only wbp-s2-h" id="wbp-s2-h">{f.heading}</h2>
   <p class="sr-only">{transcript}</p>

@@ -109,7 +109,8 @@ export const projector = {
   orTry: () => `or try it free for ${widebeam.trialDays} days`,
   /** the link in the done box that lets a visitor sign up another address */
   change: 'Change',
-  /** Section 2: the film on the projector (a stand-in cut until our own manual film exists) and its last title card */
+  /** Section 2: the film on the projector, the Owner's Manual (made by the Showroom, revaudio-films
+   *  jobs/widebeam-manual, 2026-12-06), and its last title card */
   film: {
     /** the section's heading (visually hidden: the film is the heading's picture); /widebeam/#manual lands on it */
     heading: 'The WIDE BEAM film',
@@ -126,13 +127,33 @@ export const projector = {
     again: 'Watch again',
     /** the same key while the film it asked for is still on its way (the card stays up until the film really plays) */
     wait: 'Loading the film',
-    /** the captions, on the film's clock: [from s, to s, lines]; shown with the sound on or off */
+    /** the film's spoken words, on its clock: [from s, to s, lines] (the take's own word times + its 1 s offset) */
     cues: [
-      [0.15, 2.08, ['Why does your mix sound so narrow?']],
-      [2.15, 5.3, ['Same sound in both speakers?', 'It sits dead centre.']],
-      [5.44, 7.76, ['Width is the difference', 'between left and right.']],
-      [7.8, 11.6, ['The copy-and-delay trick fakes it,', 'and falls apart in mono.']],
+      [1.0, 3.78, ['This is your WIDE BEAM, in one minute.']],
+      [3.78, 4.6, ['WIDTH.']],
+      [4.6, 7.2, ['At a hundred, the sides keep their level.']],
+      [7.2, 8.98, ['Turn it up, and they open.']],
+      [8.98, 10.17, ['LOW FOCUS.']],
+      [10.17, 12.94, ['Below it, the bass stays dead centre.']],
+      [12.94, 15.68, ['MIX blends your dry track back in.']],
+      [15.68, 16.69, ['HIGH BEAM.']],
+      [16.69, 20.06, ['Flip it, and even a mono vocal spreads wide.']],
+      [20.06, 21.96, ['REACH sets how far.']],
+      [21.96, 22.67, ['TILT.']],
+      [22.67, 24.81, ['Roll it up to widen the highs.']],
+      [24.81, 26.67, ['Roll it down, the lows.']],
+      [26.67, 28.66, ['CRUISE is always on.']],
+      [28.66, 30.4, ['Wider, not louder.']],
+      [30.4, 31.4, ['Now check it.']],
+      [31.4, 34.49, ['MONO plays it the way one small speaker hears it.']],
+      [34.49, 37.07, ['Keep the needle right of zero, and it holds.']],
+      [37.07, 38.24, ['WIDE BEAM.']],
+      [38.24, 39.4, ['Open the road.']],
     ] as [number, number, string[]][],
+    /** 'below': the film carries its own words on screen (the Showroom reels' style), so the page draws its captions
+     *  only when the picture is letterboxed (a phone: they sit in the band under it, too small in the film there) and
+     *  never over the picture; 'over': always (the stand-in's way). The cues also make WbpFilm's screen-reader text. */
+    captions: 'below' as 'below' | 'over',
   },
   /** Section 3: the plugin's own face, its four controls, the third gate and the licence and system facts */
   face: {
