@@ -1,3 +1,11 @@
+## 2026-12-06 — Deploys need no one's word: docs aligned (Claude Code "ביטול אישור דיפלוי RevAudio" [4394b55a], Dan's Mac) — main
+
+Claim: CLOSED 2026-12-06. Files: `README.md` (the push-rule line), `tasks/lessons.md` (a "Superseded" note under the
+2026-09-06 lesson), this entry.
+- Dan, 2026-12-06, for every partner: a push to main deploys without anyone's word (canonical: revaudio-shared
+  `collaboration/PROTOCOL.md`, `32bb19f`). Work the user said to hold stays held. Checks: `afc7189` pushed, Deploy to
+  GitHub Pages run on it = success. No site code changed.
+
 ## 2026-12-06 — Site watch: taken over to get it merged (Deep Audit 2026-12-06 Fix 1 = 2026-12-03 Fix 2) (Claude Code `revaudio-4f`, Yoni's laptop 2) — branch `feat/site-watch` (worktree `../revaudio-website-sitewatch`)
 
 Claim: OPEN (Yoni / Claude Code `revaudio-4f`), moved from Dan's Mac session "שומר האתר RevAudio" on Yoni's word 2026-12-06. Files: those of the 2026-11-29 site-watch entry. Lock: shared `Deep Audit/FIXES.md`.
