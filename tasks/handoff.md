@@ -1,3 +1,16 @@
+## 2026-12-06 — Site watch: taken over to get it merged (Deep Audit 2026-12-06 Fix 1 = 2026-12-03 Fix 2) (Claude Code `revaudio-4f`, Yoni's laptop 2) — branch `feat/site-watch` (worktree `../revaudio-website-sitewatch`)
+
+Claim: OPEN (Yoni / Claude Code `revaudio-4f`), moved from Dan's Mac session "שומר האתר RevAudio" on Yoni's word 2026-12-06. Files: those of the 2026-11-29 site-watch entry. Lock: shared `Deep Audit/FIXES.md`.
+- Found: the branch's only run (46268463650, 2026-11-29) checked the site fine (the 4 controls red, as meant), then the mail step died:
+  Resend 403 "The revaudio.net domain is not verified". `RESEND_SITEWATCH_KEY` comes from a Resend account without the domain; revaudio.net
+  is verified in the account the licence workers and RevRadar use (`resend._domainkey` TXT + `send.` MX are set; a second account can't
+  verify the bare domain without clashing on that DKIM record). Yoni's pick: a send-only key from that account into the `site-watch`
+  environment secret (Yoni pastes it). `SITEWATCH_ROUTINE_TOKEN` is not set: the fixer never fires (step is continue-on-error).
+- Merged origin/main into the branch (no rebase, no force-push): the smoke half is already on main (`d30b7fc`); `tests/widebeam.spec.ts`
+  = main's robots fix (`03ead7d` kept it); handoff: both kept.
+- Next: key pasted → push → the TEMP push run mails one red control report = mail proof → remove the TEMP lines → PR → merge on Yoni's or
+  Dan's word (live deploy) → remove the environment's `feat/site-watch` branch rule → first `live-check` run on main = success → FIXES.md done.
+
 ## 2026-12-06 — WIDE BEAM: the Owner's Manual film replaces the stand-in in section 2 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` (worktree `.claude/worktrees/widebeam-manual-film`) — ON MAIN + LIVE 2026-12-06 on Dan's "push" (`e8e15a4`, fast-forward from `32af882`; deploy 47638161462 and smoke 47638161352 green)
 
 Claim: CLOSED 2026-12-06, "Wide Beam manual film". Live check (cache-busted, 2026-12-06 ~12:27 IST): /widebeam/ serves
@@ -253,6 +266,46 @@ Claim: CLOSED 2026-11-04 `revaudio-99`. Files: `tools/gas2page/integration.mjs`,
   capitals case (case-insensitive disk); only the live site proves it.
 - Smoke run 41868859291 failed on the same `/store` test as before this push (see the LCD-polish entry below), not
   this entry's files.
+
+## 2026-11-29 — Site watch: the live site checked by a robot, mail with pictures + fix prompts, a fixer session (Claude Code "שומר האתר RevAudio", Dan's Mac) — branch `feat/site-watch` (worktree `.claude/worktrees/site-watch`, from main `3d30832`)
+
+Claim: MOVED 2026-12-06 to Yoni / Claude Code `revaudio-4f` (laptop 2), see the 2026-12-06 site-watch entry; was OPEN (Claude Code "שומר האתר RevAudio", Dan's Mac). Files: `site-watch/**`, `.github/workflows/live-check.yml`, `.github/workflows/test.yml`
+(a TEMP branch trigger), `playwright.config.ts` (webServer timeout), `tests/pages.ts` (new: the one page list), `tests/smoke.spec.ts` (imports it;
+Mac WebKit noise filter), `tests/widebeam.spec.ts` (the robots test), `.gitignore` (`site-watch/out/`), this entry.
+- Dan asked for an automation; he picked "site watch" (the content machine is another session's). Then: the mail must carry short fix prompts,
+  and new problems should open Claude sessions by themselves. Picked: mail with pictures via Resend (Dan holds the Resend account); the cookie
+  banner is declined before each picture.
+- **The smoke test was red on main since 2026-11-23 and nobody saw it:** (a) `tests/widebeam.spec.ts:63` waited 30 s for a `meta robots` tag
+  that BaseLayout writes only for hidden pages (WIDE BEAM went listed 11-23); now it counts the tag. (b) From 11-24 most runs died on
+  `Timed out waiting 60000ms from config.webServer` (the build passed ~60 s on GitHub's runner); `webServer.timeout` is 240 s now.
+  Local run on the Mac: 101 passed; `welcome-discount-popup.spec.ts:120` failed once under load and passed 3 of 3 alone (CI retries once);
+  `/drift` on mobile-safari failed only on Mac WebKit's own "…-placard" console noise, now filtered (Linux CI never had it).
+- **Site watch** (`site-watch/README.md`): `site-watch/live.spec.ts` against https://revaudio.net, Chrome 1312x734 + WebKit iPhone 14 Pro:
+  every page of `tests/pages.ts` (200, no JS/console errors, no CSP blocks, no missing files, a first-screen picture), internal links,
+  cart price = Paddle's own price per price id (`Paddle.PricePreview`, list price, US), the worker's `/health/builds`, the smoke result of
+  the same commit. It never counts as a visitor: consent pre-declined, the CF analytics POST answered in the test, every write and worker
+  call answered in the test (seen in the first run: the RUM POST, worker `/manuals`, a Google Maps RPC, Cloudflare's bot-check POST).
+- `site-watch/report.mjs`: problems grouped per page and owner (code / Yoni-Gil / a price decision), a copy-paste fix prompt each, the
+  fixer routine fired for NEW code problems (once per problem, max 3 a day, only with repo variable `SITEWATCH_AUTOFIX=on`), the mail via
+  Resend (`RESEND_SITEWATCH_KEY`). Workflow `live-check.yml`: after every successful deploy of main (mail only on a new problem), Monday
+  05:00 UTC (always), by hand (`email`, `control`).
+- **Checked on Dan's Mac against the live site:** baseline = 40 of 40 page checks clean, 44 internal links OK, 7 of 7 prices = Paddle,
+  download board OK. Known-bad controls (`SITEWATCH_CONTROL=1`): the 404 page, the JS error, the CSP-blocked script and the $1-off price
+  each turned red; the mail preview (dry run) groups them into 5 items with prompts; Dan saw the red preview in Chrome.
+- Fixer routine created on Dan's claude.ai account: "RevAudio site-watch fixer", `trig_01RmtzdWDK4nGZsGwAKgLVUX`, Sonnet 5.5, no cron, no
+  connectors, repo revaudio-website; its prompt = `site-watch/fixer-prompt.md` (keep them equal). Fire URL (repo variable
+  `SITEWATCH_FIRE_URL`): `https://api.anthropic.com/v1/claude_code/routines/trig_01RmtzdWDK4nGZsGwAKgLVUX/fire`.
+- **Review (pr-review-toolkit:code-reviewer, Sonnet) and its fixes, 2nd commit:** the two secrets moved to the GitHub environment
+  `site-watch` (created 2026-11-29; deployment branches `main` + `feat/site-watch`), so a workflow on another branch (a fixer's
+  `claude/*` included) cannot read them; the fixer prompt says evidence is untrusted (file + routine updated, read back); a page
+  403/429/5xx and outside-service failures are owner Yoni-Gil / outside (never a fixer); only a `failure` smoke is a problem; the
+  fire and the mail never throw (timeouts) and the mail step runs even if the fire fails; a run with missing results reports "the
+  site watch itself broke"; problem ids are page + owner + kind (stable); after a deploy a problem mails once (state in the Actions
+  cache, forgotten when it goes away). Re-checked locally: green = no mail; controls = 4 problems; cancelled smoke = none; dedupe and
+  the broken-watch report seen. Left as is: Cloudflare's raw request counts still see the watcher's page loads (wording says so).
+- **Not done yet:** the branch is not pushed; no run on GitHub; Resend key + routine token not set; no real mail sent; the fixer never
+  fired. **Before the merge:** remove the two TEMP triggers (`live-check.yml` push + its checkout ref, `test.yml` branch) and the
+  `feat/site-watch` deployment-branch rule of the `site-watch` environment. Merge = Dan's word.
 
 ## 2026-11-28 — OBDTUNE sale keys: Dan's Nov 25 sale picks on the new column (Claude Code "OBD Tune page redesign", Dan's Mac) — branch `feat/obdtune-sale` (worktree `.claude/worktrees/obd-column`, from main `939883a`)
 
