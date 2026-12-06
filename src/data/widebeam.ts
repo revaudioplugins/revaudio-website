@@ -16,16 +16,16 @@
  *     refuses 'open' without the gate). Send the list one email the day the trial opens: the pre-open words promise
  *     it ("One email when the trial opens"), and nothing sends it by itself. Send it to the WHOLE newsletter list
  *     (launchMailToWholeList), or also mail the people who wrote in under "subject WIDE BEAM".
- *     - The open-phase consent line promises "a few short getting-started emails": true only while the worker's KV
- *       campaign:trial-seq is 'on' (its t0 / t2 / t5 emails). Off, the old drip sends one (day 1) and the 3-days-left
- *       one (day 27): then the line reads "a getting-started email". Check the KV value the day the trial opens.
+ *     - The open-phase consent line promises only the download link and the list (Dan 2026-11-29: "minimize it text
+ *       wise"); the getting-started emails (the worker's KV campaign:trial-seq t0 / t2 / t5, or the old drip's day 1
+ *       and day 27) are covered by "You join our list", so no line here depends on that KV value.
  *     - Before the trial opens, fix the worker's WIDE BEAM day-0 email (RevLimiter repo, gumroad-worker/src/worker.js
  *       ~4411-4416, "At 100 your track is exactly as it was"): false, the side below LOW FOCUS is removed at any WIDTH
  *       and the dry is allpass-rotated (plan "Read first", Copy). STEPS[0] here has the true words.
  *  2. Paddle (price id, priceUsd, the plugins.ts entry and OWN_ROUTE: DONE by Gil 2026-11-19, below): the price id +
  *     priceUsd here, a plugins.ts entry with the same id and price (the build refuses
  *     'released' without it: the cart sells only plugins.ts slugs) and systemReq.formats = formatsLine() (the cart
- *     drawer prints it; no AAX. Gil's entry still says 'VST3 + AU + AAX on Mac': fix it before 'released'), 'widebeam' in OWN_ROUTE (src/pages/[slug].astro; the build refuses the entry without
+ *     drawer prints it; since 2026-11-23 it reads 'VST3 + AU + AAX on Mac, VST3 on Windows', the same as formatsLine()), 'widebeam' in OWN_ROUTE (src/pages/[slug].astro; the build refuses the entry without
  *     it), then phase: 'released'.
  *     - Once downloads exist, 'released' has to come within 30 days of the first download: the worker's day-31
  *       "KEEP WIDE BEAM" email sends people to this page to pay (guidelines-d03).
@@ -41,7 +41,8 @@
  *       installer has never been run), the /purchase download, and the mandatory real test purchase (wiki
  *       store-paddle, website-update step 6).
  *  3. Confirm the formats: winInstallTested (README "State": the Windows install test is still owed; the build refuses
- *     'released' without it) and aaxReady (README "Build": the PACE wcguid for AAX is not created).
+ *     'released' without it) and aaxReady (true since 2026-11-23: Mac AAX ships, its PACE wcguid exists in the plugin
+ *     repo's packaging/config.sh; that repo's README still calls it empty).
  *  4. Ilay: MANUAL_URL to /widebeam/#manual before the release build (D14). The film goes from Unlisted to Public, and
  *     manual.youtubeId / length / poster / transcript get filled in here, and each manual.chapters[].at (seconds into
  *     the film; null keeps that chapter going to the dash): the chapters start the film only once their times are in.
@@ -97,9 +98,90 @@ export const widebeam = {
 export const heroLine = 'WIDER MIX. BASS DEAD CENTRE.';
 export const signature = 'Open the road.';
 
+/** The projector page (bench/widebeam-projector, Dan's approved mock-up, 2026-11-25): the words it adds. The ask, the
+ *  price, the trial length and the formats still come from askFor() / buyFor() / formatsLine() below. */
+export const projector = {
+  /** under the title lettering, on the plugin's ruled subtitle line */
+  tagline: 'The precise, gentle widener',
+  /** the line at the foot of section 1 (aria-hidden: a cue, not content) */
+  scrollCue: 'Scroll for the film ↓',
+  /** beside the Buy key on the glass card: the trial is the other way in */
+  orTry: () => `or try it free for ${widebeam.trialDays} days`,
+  /** the link in the done box that lets a visitor sign up another address */
+  change: 'Change',
+  /** Section 2: the film on the projector, the Owner's Manual (made by the Showroom, revaudio-films
+   *  jobs/widebeam-manual, 2026-12-06), and its last title card */
+  film: {
+    /** the section's heading (visually hidden: the film is the heading's picture); /widebeam/#manual lands on it */
+    heading: 'The WIDE BEAM film',
+    /** the title card's group label */
+    card: 'Get WIDE BEAM',
+    /** the sound key: before the voice can be heard, and while it is */
+    tapOff: 'Tap for sound',
+    tapOn: 'Sound on',
+    /** the pause key beside it (WCAG 2.2.2): its words while the film runs, and while it is paused by the key */
+    pause: 'Pause',
+    resume: 'Play',
+    /** the card's film key: the film has not run (blocked, Save-Data, reduced motion), or it has */
+    play: 'Play the film',
+    again: 'Watch again',
+    /** the same key while the film it asked for is still on its way (the card stays up until the film really plays) */
+    wait: 'Loading the film',
+    /** the film's spoken words, on its clock: [from s, to s, lines] (the take's own word times + its 1 s offset) */
+    cues: [
+      [1.0, 3.78, ['This is your WIDE BEAM, in one minute.']],
+      [3.78, 4.6, ['WIDTH.']],
+      [4.6, 7.2, ['At a hundred, the sides keep their level.']],
+      [7.2, 8.98, ['Turn it up, and they open.']],
+      [8.98, 10.17, ['LOW FOCUS.']],
+      [10.17, 12.94, ['Below it, the bass stays dead centre.']],
+      [12.94, 15.68, ['MIX blends your dry track back in.']],
+      [15.68, 16.69, ['HIGH BEAM.']],
+      [16.69, 20.06, ['Flip it, and even a mono vocal spreads wide.']],
+      [20.06, 21.96, ['REACH sets how far.']],
+      [21.96, 22.67, ['TILT.']],
+      [22.67, 24.81, ['Roll it up to widen the highs.']],
+      [24.81, 26.67, ['Roll it down, the lows.']],
+      [26.67, 28.66, ['CRUISE is always on.']],
+      [28.66, 30.4, ['Wider, not louder.']],
+      [30.4, 31.4, ['Now check it.']],
+      [31.4, 34.49, ['MONO plays it the way one small speaker hears it.']],
+      [34.49, 37.07, ['Keep the needle right of zero, and it holds.']],
+      [37.07, 38.24, ['WIDE BEAM.']],
+      [38.24, 39.4, ['Open the road.']],
+    ] as [number, number, string[]][],
+    /** 'below': the film carries its own words on screen (the Showroom reels' style), so the page draws its captions
+     *  only when the picture is letterboxed (a phone: they sit in the band under it, too small in the film there) and
+     *  never over the picture; 'over': always (the stand-in's way). The cues also make WbpFilm's screen-reader text. */
+    captions: 'below' as 'below' | 'over',
+  },
+  /** Section 3: the plugin's own face, its four controls, the third gate and the licence and system facts */
+  face: {
+    eyebrow: 'Understand it',
+    heading: 'One big knob. The bass stays in the middle.',
+    line: "WIDE BEAM's own face.",
+    /** the face is one picture (role=img): its label names what the coins on it point at */
+    label: 'The WIDE BEAM plugin face: WIDTH knob in the centre, LOW FOCUS and MIX on the left, HIGH BEAM on the right.',
+    /** the face's LCD, as the plugin prints it ({n} = the WIDTH value) */
+    lcd: 'WIDTH {n}%',
+    /** the numbered list under the face, in the coins' order */
+    legend: [
+      ['Width', 'Turn it up: the sides spread, the centre holds.'],
+      ['Low focus', 'Below this frequency, the bass stays in mono.'],
+      ['High beam', 'Flip it up to widen even a mono track.'],
+      ['Mix', 'Blend the wide sound back with the original.'],
+    ] as [string, string][],
+    /** the plate's engraved name: the name, then what it is (one line on a laptop, two on a phone) */
+    plate: ['WIDE BEAM', 'stereo width control'] as [string, string],
+    /** the fold under the plate: FOLDS runs-on, after-30 and licence */
+    facts: 'Licence and system',
+  },
+};
+
 /* ---------- formats: every string reads the flags ---------- */
 export const formatsMac = () => (widebeam.aaxReady ? 'VST3 · AU · AAX' : 'VST3 · AU');
-export const formatsWin = () => 'VST3'; // AAX is Mac only (the Windows build is VST3, plugins.ts systemReq)
+// the Windows installer carries an AAX too, but it is not yet verified in Pro Tools: the page says Windows VST3 only
+export const formatsWin = () => 'VST3';
 /** 'Mac VST3 · AU · AAX · Windows VST3' */
 export const formatsLine = () => (widebeam.winReady ? `Mac ${formatsMac()} · Windows ${formatsWin()}` : `Mac ${formatsMac()}`);
 /** README "Formats": macOS universal (arm64 + x86_64), minimum macOS 11; Windows x64 VST3 (WebView2) */
@@ -299,13 +381,13 @@ export function askFor(phase: WidebeamPhase = widebeam.phase): Ask {
       late: LATE,
     };
   }
-  // open and released: the trial downloads; the getting-started and trial-end line is true only once the worker's
-  // WIDE BEAM drip runs (it does once DL_PLUGINS.widebeam is live)
+  // open and released: the trial downloads (the worker emails the link once DL_PLUGINS.widebeam is live); the consent
+  // line names the link and the list only (Dan 2026-11-29), so it holds whichever trial emails the worker sends
   return {
     label: `Get your free ${widebeam.trialDays}-day trial`,
     key: 'Start your free trial ▸',
     micro: 'Full version · no credit card',
-    consent: "We'll email your download link, then a few short getting-started emails and a heads-up before your trial ends. You join our list · unsubscribe anytime",
+    consent: 'Download link by email. You join our list · unsubscribe anytime',
     ok: 'Check your inbox: your WIDE BEAM download link is on its way.',
     already: "You're already signed up. Check your inbox (and spam) for the download link.",
     source: 'widebeam-trial',
@@ -316,7 +398,7 @@ export function askFor(phase: WidebeamPhase = widebeam.phase): Ask {
     closerEyebrow: 'The trial',
     closerNote: null,
     metaTail: buyable()
-      ? `Free ${widebeam.trialDays}-day trial, then ${fmtUsd(widebeam.priceUsd!)} one-time. From RevAudio.`
+      ? `Free ${widebeam.trialDays}-day trial, then ${fmtUsd(widebeam.priceUsd!)} one-time.`
       : `Free ${widebeam.trialDays}-day trial from RevAudio.`,
     nojs: 'The trial sign-up needs JavaScript, which is off in this browser.',
     late: LATE,
@@ -327,7 +409,7 @@ export function askFor(phase: WidebeamPhase = widebeam.phase): Ask {
  *  the trial is out and Paddle isn't, "launch" has already happened for the visitor (the trial opening is what "Email
  *  me at launch" meant), so 'open' says the price is still to come without the word (r-base-pricelaunch). */
 export function buyFor(phase: WidebeamPhase = widebeam.phase) {
-  if (buyable()) return { title: fmtUsd(widebeam.priceUsd!), sub: 'one-time · yours to keep', key: `Buy WIDE BEAM · ${fmtUsd(widebeam.priceUsd!)}`, trust: 'No iLok · key by email · 2 computers · 14-day refund' };
+  if (buyable()) return { title: fmtUsd(widebeam.priceUsd!), sub: 'one-time · yours to keep', key: `Buy WIDE BEAM · ${fmtUsd(widebeam.priceUsd!)}`, trust: 'No iLok' };
   return { title: 'Own it', sub: phase === 'preopen' ? 'Price at launch' : 'Price coming soon', key: null, trust: null };
 }
 

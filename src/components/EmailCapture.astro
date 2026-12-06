@@ -22,13 +22,17 @@ import { site } from '../data/site';
 // relay, which holds the Formspree id (never print it in a page: bots post
 // straight to it, 2026-11-02).
 const onceUrl = site.downloadGate.workerUrl + '/form-once';
+// "Unsubscribe anytime." can sit under the form as fine print (the phone layouts below); one of the two shows, never both
+const split = subhead.match(/^(.*?)\s*(Unsubscribe anytime\.?)$/);
+const lead = split ? split[1] : subhead, tail = split ? split[2] : '';
 const endpoint = onceUrl + '?form=newsletter';
 ---
 
 <section class="signup" id={id}>
   <div class="container" data-reveal>
+    <p class="signup-kicker">Newsletter</p>
     <h2>{heading}</h2>
-    <p>{subhead}</p>
+    <p class="signup-lead">{lead}{tail && <span class="signup-unsub"> {tail}</span>}</p>
     <form class="signup-form" action={endpoint} method="POST" data-newsletter data-once-url={onceUrl}>
       <label for="newsletter-email" class="sr-only">Email address</label>
       <input
@@ -45,6 +49,7 @@ const endpoint = onceUrl + '?form=newsletter';
         <span class="rv-btn__label">{buttonLabel}</span><span class="ss-arrow" aria-hidden="true">&#9656;</span>
       </button>
     </form>
+    {tail && <p class="signup-fine">{tail}</p>}
     <p class="signup-status" role="status" aria-live="polite" hidden></p>
   </div>
 </section>
@@ -131,5 +136,36 @@ const endpoint = onceUrl + '?form=newsletter';
      doesn't stretch the full input width. */
   @media (max-width: 480px) {
     .signup .signup-form .signup-submit { align-self: center; min-width: 180px; }
+  }
+
+  /* the kicker and the fine print: only the phone layouts below use them */
+  .signup-kicker, .signup-fine { display: none; }
+
+  /* ---- Phones: the sign (Dan 2026-11-24: "the join the pit crew need to be redesigned as well. It's supposed to be like
+     way polished composition"; of three compositions on the page he picked B, the sign, over a clipboard board and a
+     left-set ledger). Centred: a mono kicker, the title between two brass rules, a short line, the field and the key as
+     one bar, "Unsubscribe anytime." as fine print under it. 453 -> 311 px on a 390 px phone. Laptops unchanged. ---- */
+  @media (max-width: 860px) {
+    .signup { padding: 3rem 0 3rem; }
+    .signup .container { max-width: 23rem; text-align: center; }
+    .signup-kicker {
+      display: block; margin: 0 0 0.55rem; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--brass);
+    }
+    .signup h2 { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 0; font-size: 2.1rem; line-height: 0.95; }
+    .signup h2::before, .signup h2::after {
+      content: ''; flex: 1; max-width: 3rem; height: 2px; background: linear-gradient(90deg, transparent, var(--brass-dark), var(--brass));
+    }
+    .signup h2::after { background: linear-gradient(270deg, transparent, var(--brass-dark), var(--brass)); }
+    .signup .signup-lead { max-width: 19rem; margin: 0.7rem auto 1.25rem; font-size: 0.95rem; line-height: 1.5; color: var(--fg-dim); }
+    .signup .signup-unsub { display: none; }
+    .signup-fine { display: block; margin: 0.75rem 0 0; font-size: 0.72rem; color: var(--fg-faint); }
+    /* the field and the key as one part: the same height and corner, the key seated in the field's right end */
+    .signup form { flex-direction: row; gap: 0; max-width: none; margin: 0; align-items: stretch; }
+    .signup input[type='email'] {
+      min-width: 0; height: 48px; padding: 0 0.9rem; font-size: 0.95rem; border-radius: 12px 0 0 12px; border-right: 0;
+      background: var(--bg-0); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .signup .signup-form .signup-submit { align-self: stretch; min-width: 0; border-radius: 0 12px 12px 0; padding: 0 1rem; }
   }
 </style>

@@ -1,6 +1,275 @@
+## 2026-12-06 — Site watch: taken over to get it merged (Deep Audit 2026-12-06 Fix 1 = 2026-12-03 Fix 2) (Claude Code `revaudio-4f`, Yoni's laptop 2) — branch `feat/site-watch` (worktree `../revaudio-website-sitewatch`)
+
+Claim: OPEN (Yoni / Claude Code `revaudio-4f`), moved from Dan's Mac session "שומר האתר RevAudio" on Yoni's word 2026-12-06. Files: those of the 2026-11-29 site-watch entry. Lock: shared `Deep Audit/FIXES.md`.
+- Found: the branch's only run (46268463650, 2026-11-29) checked the site fine (the 4 controls red, as meant), then the mail step died:
+  Resend 403 "The revaudio.net domain is not verified". `RESEND_SITEWATCH_KEY` comes from a Resend account without the domain; revaudio.net
+  is verified in the account the licence workers and RevRadar use (`resend._domainkey` TXT + `send.` MX are set; a second account can't
+  verify the bare domain without clashing on that DKIM record). Yoni's pick: a send-only key from that account into the `site-watch`
+  environment secret (Yoni pastes it). `SITEWATCH_ROUTINE_TOKEN` is not set: the fixer never fires (step is continue-on-error).
+- Merged origin/main into the branch (no rebase, no force-push): the smoke half is already on main (`d30b7fc`); `tests/widebeam.spec.ts`
+  = main's robots fix (`03ead7d` kept it); handoff: both kept.
+- Next: key pasted → push → the TEMP push run mails one red control report = mail proof → remove the TEMP lines → PR → merge on Yoni's or
+  Dan's word (live deploy) → remove the environment's `feat/site-watch` branch rule → first `live-check` run on main = success → FIXES.md done.
+
+## 2026-12-06 — WIDE BEAM: the Owner's Manual film replaces the stand-in in section 2 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` (worktree `.claude/worktrees/widebeam-manual-film`) — ON MAIN + LIVE 2026-12-06 on Dan's "push" (`e8e15a4`, fast-forward from `32af882`; deploy 47638161462 and smoke 47638161352 green)
+
+Claim: CLOSED 2026-12-06, "Wide Beam manual film". Live check (cache-busted, 2026-12-06 ~12:27 IST): /widebeam/ serves
+`data-wbp-capmode="below"` and the new words; manual-film-720 1,141,598 bytes, -480 569,987, manual-voice 520,841, the
+same files the checks ran on. Dan, the same day: "Record under my Splice plan, push and file it": the Splice sounds are
+recorded in revaudio-films `jobs/widebeam-manual/licences.json`; the film is on Drive (WIDE BEAM / "WIDE BEAM - Tutorial -
+No. 1 Owner's Manual (16x9)", renamed from "Manual" the same day: Tutorial is the house purpose + thumbnail). Files: `public/widebeam/manual-film-480.mp4`, `manual-film-720.mp4`, `manual-voice.mp4`,
+`src/assets/widebeam/manual-film-poster.jpg`, `manual-film-end.jpg`, `src/data/widebeam.ts` (projector.film: cues, captions),
+`src/components/widebeam/projector/WbpFilm.astro` (data-wbp-capmode, the header note), `src/styles/widebeam/projector/s2.css`
+(one rule), this entry.
+- Dan: the Showroom makes the manual film for the WIDE BEAM page ("only the wide beam ... like the reels ... music in the
+  background", then "B, go build the full film"). Built in revaudio-films `jobs/widebeam-manual/` (branch
+  `showroom/widebeam-manual`): 42 s, the real face, readings measured on the installed plugin, one RevAudio Saba take.
+- The film carries its own words, so `film.captions: 'below'`: the page draws captions only in a phone's letterbox band
+  under the picture, never over it (a laptop shows the film's own words). The cues are the take's sentences on the film
+  clock and still make the screen-reader transcript.
+- Weight: 720 1.14 MB (crf 36; was 0.73), 480 0.57 MB (crf 37; was 0.35), voice 0.52 MB (was 0.085; stereo, the width
+  demos need it; loaded only on a tap). G11 on a production build (astro preview): full visit 3.20 MB / bar 3.30 (L1141,
+  L1440), 1.73 MB / bar 1.80 (P390), first view unchanged; main with the stand-in: 2.80 / 1.50 (same gate, same day).
+  At crf 32/35 the branch failed (3.65 MB, then exactly 3.30). G11's other rows (CLS 0.097 at L1141, the face-art and
+  tutorial rows written for the old page) fail on main too.
+- Dan watched the cut (2026-12-06: "It's good, run the checks"). Checks on the production build: real headed Chrome at
+  1312x734, no navigator.connection (a fast line; localhost makes Chrome guess a slow one): the 720 plays to the end;
+  "Tap for sound" restarts the film with the sound (the page's design) and the sound runs a steady 90-110 ms behind the
+  picture for the whole film (the start latency, never drifting; film.ts re-syncs past 200 ms). Tests: chromium +
+  mobile-safari 80 passed / 6 skipped. Poster = the film at 2.95 s (title and first line complete).
+- Still open: the plugin's MANUAL button opens the product page, not `#manual` (WideBeam `Source/ui/info.js` MANUAL_URL, a plugin build).
+- Local dev at 1312x734 and 390x844: no caption over the picture on the laptop, the caption in the band on the phone,
+  no page errors. Not checked: a real iPhone.
+
+## 2026-11-30 — BUNDLES shows the bundle's page; category keys never cover each other's letters (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the deploy word)
+
+Claim: CLOSED 2026-11-30, `revaudio-14`. Files: `src/components/WordWall.astro` (the category click handler; CSS: `.ww-cats`
+gap, the lit key's glow, the screen-mode `.ww-cats` row), `tests/sale-bundle-tv.spec.ts`, `DESIGN.md` §4, this entry.
+- Yoni: "clicking the bundles will auto show the bundle page we had before. also make sure the highlight in the
+  categories is not overpassing other letters". A click on BUNDLES lights the bundle (even with one of its plugins lit);
+  a phone opens its page as a tap on its channel does (Back = the BUNDLES list). Keys: BUNDLES' outline sits 4 px
+  outside its box and the screen-mode gap was 2.4 px, so it ran into ALL; gaps now 8 px (desktop) / 7.2 px rows
+  (phone), the lit glow 24 -> 10 px, and the desktop menu wraps to a second row instead of cutting keys off (during
+  the sale REVERB + FREE were cut off at 900 px, an older bug; at 1141 FREE now takes a second row).
+- Checks: `astro build` green. Dev `?sale=bf`, measured: no key's box or outline intersects another at 1440, 1312 (1
+  row), 1141, 900 (2 rows, overflow 0) and 390 (3 rows); BUNDLES click -> bundle page (1440 + phone, phone Back ->
+  BUNDLES list). `tests/sale-bundle-tv.spec.ts` chromium 4/4. Not run: mobile-safari (laptop-2 WebKit stall), a real phone.
+
+## 2026-11-30 — The TV opens on ALL during the sale too (was BUNDLES) (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, PUSHED + LIVE 2026-11-30 on Yoni's "deploy" (`1f7eb07`, deploy 46321391628 + smoke green)
+
+Claim: CLOSED 2026-11-30, `revaudio-14`. Files: `src/components/WordWall.astro` (script: `CAT0`, `fromUrl`'s `want`, the phone
+bundle-page block removed), `tests/sale-bundle-tv.spec.ts`, `DESIGN.md` §4 (two lines), this entry.
+- Yoni: "MAKE THE DEFAULT CATEGORY IN THE WEBSITE TV FOR PLUGINS ALL INSTEAD OF BUNDLE". `CAT0` = `'all'` always; no
+  `?plugin=` = ALL's first plugin (RevLimiter), not the bundle; the phone no longer auto-opens the bundle's page. The
+  BUNDLES tab, channel and page are unchanged (one click). The sale strip / intro links (`/plugins`) land on ALL too.
+- Checks: `astro build` green. Preview (sale on): `/plugins/` and `/` open with ALL pressed, RevLimiter lit, the bundle row
+  hidden; BUNDLES click works. `tests/sale-bundle-tv.spec.ts` chromium 4/4 passed (now: opens on ALL, then BUNDLES +
+  the bundle's channel, then Add all). mobile-safari not run (the known laptop-2 WebKit load stall). Not checked: a phone.
+- Open: clicking BUNDLES keeps the lit plugin if it is in the bundle (old setCat rule), so the bundle's own page shows
+  only after its channel is picked. Live check: revaudio.net/plugins/ (sale on) opens on ALL, RevLimiter lit, BUNDLES tab there.
+
+## 2026-11-29 — The bundle screen becomes a showcase, not 8 buttons: one on-screen frame of light (rounds 1-2, a CSS car hauler and a steel frame, ditched) (Claude Code `revaudio-99 [d92024]`, Yoni's laptop 2) — branch `feat/bundle-hauler` (worktree `../revaudio-website-hauler`, from origin/main `03ead7d`), PUSHED TO MAIN 2026-11-29 on Yoni's "perfect. build, deploy, push"
+
+Claim: CLOSED 2026-11-29 at the push to main, `revaudio-99`. Files: `src/components/WordWall.astro` (the bundle's page only: its picture's markup,
+its CSS, `mediaOf` / `picsOf` / one click handler), `src/assets/sale/bundle-frame-bf.webp` + `-cm.webp` (new), `DESIGN.md` §4 (one
+bullet), `tasks/lessons.md` (one entry), this entry.
+- Yoni: on home the TV opens on the bundle; its 8 plugin pictures (each name in its own colour) read as "pick one", so a
+  visitor clicks them, nothing happens, and they never see the channels / categories above. "make it distinct that this
+  is not a place to press just a showcase of the bundle ... be creative". Picked **A, the car hauler** of three (B a
+  parts-manual plate, C a TV commercial).
+- Built (`WordWall.astro` only): the bundle's picture is now a car hauler. The 8 stand bare on two steel decks
+  (CSS: 3-stop worn steel, lit lip + rivet line, house lamp upper-left), names painted on the decks in ONE cream (was
+  each channel's colour), end posts, two axles each end, an enamel plate "RevAudio Freight · 8 units · one load".
+  Arrow cursor, no hover, no select. Over it: "▲ To try one, pick its channel above" (phone: "open All plugins"). A
+  click on the hauler: the strip's shown channels lift 6 px in turn (45 ms apart, the house snap curve), the ▲ blinks,
+  the line turns hot; phone: "All plugins" lifts. Script: `mediaOf` returns the whole hauler for the bundle (it rises
+  as one picture), new `picsOf` decodes all 8 before the channel comes on (was only RevLimiter's), the click handler.
+  DESIGN.md §4 bundle bullet rewritten; lesson in `tasks/lessons.md`.
+- Checks: `astro build` green. Chromium on dev (`?sale=bf|cm`): 1440x860, 1312x734 (CM green), 1141x636, phone 390
+  (BUNDLES pane), home: opening screen -> first wheel -> TV on BUNDLES with the hauler; high contrast; the nudge
+  (keyframe sampled by seeking the Animation: -5.9 / -6.4 / -6.4 / -5.6 px with 0 / 45 / 90 / 135 ms delays; the MCP
+  window's animation clock was frozen); no page errors. WebKit (playwright-core, reduced motion, measured: Windows
+  WebKit hangs on screenshots): found + fixed two traps (img overflowing its slot on the phone; the hauler 469 of 651 px
+  wide on a laptop), now every picture inside its slot at 1312x740 and 390, no page errors.
+  `tests/sale-bundle-tv.spec.ts`: chromium 4/4 passed; mobile-safari 4/4 timed out in `page.goto` waiting for "load",
+  the known laptop-2 WebKit load stall (memory `feedback_webkit_windows_fonts_ready_hangs`), not this change.
+  Not checked: a real iPhone, Safari on a Mac.
+- Lives only until the sale ends (Dec 1 10:00 IST); off the sale the script removes the bundle page as before.
+- **Round 2 (same day), Yoni: "the cart doesn't look good. ditch it. use just maybe a box frame or something. but make
+  it tight with higgsfield not css".** The hauler (decks, posts, wheels, plate: all CSS) is gone. Now one photographed
+  box frame round the 8: Higgsfield `gpt_image_2_6`, 16:9, high, 2k, `background: transparent`, 2 variants (4
+  credits; job `39b5b5ae-9f6f-43e3-a28c-ed196157a895` picked over `4d96b12e-...`: its light follows the house lamp).
+  Cut to its edge, 1100 px WebP q82 (70 KB), `src/assets/sale/bundle-frame.webp`, laid on as a `border-image` (slice
+  59 54 60 54). Names in one ink (the channel's text ink, 72 %), the upper row 0.78 of the lower, the line over it and
+  the click nudge kept (selectors `.ww-sc*`, `[data-ww-showcase]`). Checks: `astro build` green, built pages point
+  at `/_astro/bundle-frame.*.webp`; Chromium 1440 BF, 1312x734 CM, 1141x636 BF, phone 390 BUNDLES pane; nudge fires
+  (`is-nudge`, the strip's `ww-nudge`); WebKit measured at 1312x740 + 390: the box full width, every picture inside
+  its slot, no page errors.
+- **Round 3 (same day), Yoni: "make it more digital - its inside a lcd screen remember".** The steel frame is gone
+  (never committed). Now the frame is light on the screen: Higgsfield `gpt_image_2_6`, 16:9, high, 2k, opaque, on pure
+  black, 2 variants (4 credits; job `620f4ae4-a9b0-4e16-8d71-8bf4de7f4911` picked over `6d8221fe-...`: warm white
+  matches Black Friday's channel): a glowing outline, corner brackets, a dashed inner line, scanlines in the bloom.
+  Black turned to alpha, cut, 1100 px: `src/assets/sale/bundle-frame-bf.webp` (77 KB) + `-cm.webp` (59 KB, the same
+  picture's hue turned to the scan tool's green), `border-image` slice 26, 2.4 % of the box's width. The box's dark
+  floor + inset shadow (object cues) gone; the TV's phosphor ring round each picture now off on phones too. Checks:
+  `astro build` green, built pages carry both frame URLs; Chromium 1440 BF, 1312x734 CM, 1141x636 BF, phone 390 CM;
+  nudge (laptop strip, phone "All plugins"); WebKit measured 1312x740 + 390: full width, every picture in its slot, no
+  page errors. Higgsfield spend this session: 8 credits (43.5 -> 35.5).
+- **Round 4, Yoni: "make it much more subtle the frame".** The frame moved to `.ww-sc::before` (dims alone): 1.7 % of
+  the box's width (was 2.4 %), opacity .4. Checked: Chromium 1440 BF, 1312x734 CM, phone 390; WebKit 1312x740 + 390
+  no page errors; `astro build` green. **Yoni: "perfect. build, deploy, push"** -> pushed to main `03ead7d..6abc64f`
+  (fast-forward, only this session's 3 commits); deploy run 46291338674 success; live checked (cache-busted): the
+  page carries `bundle-frame-bf.*.webp` (200, 76,572 bytes) and the "pick its channel above" line, no hauler left;
+  Chromium 1440 screenshot of revaudio.net = the dev look, `::before` opacity .4. Claim CLOSED 2026-11-29 at the push.
+
+## 2026-11-25 — WIDE BEAM: the projector look becomes the live /widebeam page (Claude Code `Wide Beam projector page build [2a7fb9]`, Dan's Mac) — branch `feat/widebeam-projector-live` (worktree `.claude/worktrees/widebeam-projector-live`, from origin/main `7598f36`) — ON MAIN + LIVE 2026-11-29 16:39 IST on Dan's "push" + "Live now" (`03ead7d`, fast-forward; deploy 46273989321 green)
+
+Claim: CLOSED 2026-11-29 `Wide Beam projector page build [2a7fb9]` (session end; the owed items under LIVE are free for the next session). Files: `src/pages/widebeam.astro`, `src/components/widebeam/**`,
+`src/lib/widebeam/**`, `src/styles/widebeam.css` + `src/styles/widebeam/**`, `src/data/widebeam.ts`, `src/assets/widebeam/**`,
+`public/widebeam/**`, `tests/widebeam.spec.ts`, `tools/widebeam-gates/**`, this entry.
+- Dan: "push what we did to the wide beam page" = the projector look (`bench/widebeam-projector/`, his title-card pick
+  Intertitle) built into the real page, one section at a time, his look after each. Picks (2026-11-25): **A** = the
+  stand-in film without its "STAND-IN · Gil's film goes here" label until the real one exists, and "let's do the manual
+  ourselves" = we make the manual film, not Gil (Gil to be told by Dan).
+- The trial gate's worker calls and the cart / Paddle path keep their code; tests fake both (no real email, no real buy).
+- **LIVE since 2026-11-29 16:39 IST, during the sale (Dan: "push", then "Live now" when asked "now or Dec 1"; his
+  earlier "4 Dec 1" is replaced).** The agent's push to main was refused by auto mode, so Dan ran the `!` line himself:
+  main `d30b7fc..03ead7d` (fast-forward, this branch's 13 commits). Deploy run 46273989321 green. Live check 2026-11-29
+  21:05 IST, cache-busted: /widebeam/ serves `data-wbp-s3`, `data-wbp-pause`, "Download link by email" and "No iLok";
+  `/og/widebeam.png` is byte-equal to the committed file (sha256 `4acb69ae…`).
+  - 🔴 **The Smoke test on main has been red since this push.** Run 46273990264 failed, and so did run 46291338746 on Yoni's `6abc64f`. It was green on
+    `d30b7fc` just before. Result: 162 passed and 2 failed, both mobile-safari only: `tests/widebeam.spec.ts:486` "no section 2 media is fetched
+    before a scroll" and `:632` "with reduced motion … no film is fetched until Play the film". Both saw
+    `manual-film-480.mp4?v=…` requested on load. The film's `<source>`s are server-rendered behind `preload="none"`:
+    CI's Linux WebKit fetches anyway, while Mac WebKit and Chromium don't (130 passed locally). Not known yet: what a
+    real iPhone does (iOS Safari normally keeps `preload="none"`). **Fixed 2026-11-29 on Dan's "fix the smoke test":
+    `ab3380e`.** The `<source>`s wait in an inert `<template>` inside the video, and the first play() moves them in.
+    No `data-src` on the `<source>`s: a `<source>` without src fires its own error, and film.ts reads the last one's error
+    as "every source failed". Proof: guarded local run 130 passed / 6 skipped / 0 failed. Probe: nothing is fetched before the scroll;
+    then Chromium L1312 makes one 720 request, and WebKit iPhone 14 Pro the 480 (a 0-1 probe + one full range), both
+    playing. Draft PR #34's Smoke on Linux: run 46304450385, 164 passed / 0 failed. Goes to main on Dan's "push" (the PR
+    closes itself when main gets the branch).
+  - Still owed: one real $9 test purchase on the live page (Dan or Yoni; item 3 of the Yoni QA list in shared
+    `collaboration/STATUS.md`); the real-iPhone check (fresh tab, scroll to the face, tap Decline: the face must not
+    move); Dan to tell Gil he's off the manual film; the manual film itself (picks: A, 60 s, 6 chapters, Ilay records,
+    no music); the house items below ("3 later").
+- **Break-it review 2026-11-29 (6 testers, reports in the session scratchpad `breakit/<area>/`):** one must-fix (a voice
+  file that fails to load + an armed sound = an endless voice.play() retry that freezes the tab) and ~12 should-fixes,
+  all in the fix round after it. Dan's answers the same day: "1 yes" = add a pause key for the 13 s film (WCAG 2.2.2),
+  same style as the sound key; "2 keep" = the page keeps saying Windows VST3 (the Windows installer also carries an AAX
+  nobody has seen load in Pro Tools yet); "3 later" = house-wide, not this branch: the Cloudflare beacon and paddle.js
+  load before the cookie choice (pick: keep the cookieless beacon and name it on /privacy, load paddle.js on the first
+  BUY). Other house items the review found, not this branch: BUY opens an empty cart when site storage is blocked
+  (Cart.astro read/write, every page); a cart left open across the sale end keeps the bundle and Checkout does nothing;
+  the cookie banner focuses Accept on load; the sale strip's CODE / ENDS IN labels are under AA; the footer's 4th column
+  is cut on a phone with JS off; the nav burger is off-screen at 150% text on 320 px; the iPhone nav is see-through.
+  Worker (RevLimiter repo, Gil): it stores the TrialGateModal checkbox words as the consent for every marketing:true
+  sign-up, and reads the page only from Referer (empty under the live no-referrer).
+- **Fix round built 2026-11-29: `e2b5fc7`** (all must/should fixes + Dan's pause key + Dan's shorter small print). Proof:
+  a 404 voice now makes 1 play() call and the page answers (was ~2000 a second, frozen), Chromium + WebKit iPhone;
+  guarded widebeam + smoke run 125 passed / 6 skipped / 1 failed (the known /drift mobile-safari console noise);
+  sections 1-3 geometry identical to the pre-fix baseline except the small print Dan cut (cards 16-17 px shorter, the
+  plate 37-54 px). Left on purpose (my call): a phone on its side keeps the film frame taller than the screen (the card
+  needs the height; fixing it means resizing the frame mid-cut). Share card: Dan picked C (the plugin face beside the
+  stacked lettering), `public/og/widebeam.png`, same name. **Dan 2026-11-29: "ok" on the fixed page.** Merged origin/main
+  again (`03ead7d`, guarded run 130 passed / 6 skipped / 0 failed), then live: see LIVE above.
+- **Step 3 (section 3, `#face`) built 2026-11-29, waiting for Dan's look:** `fc8f6b9` (WbpFace, face.ts, s3.css: the
+  plugin's face at WIDTH 136 with one turn to 170 on first view, the legend, the third gate on the leather plate, a closed
+  "Licence and system" fold) + the film.ts fix commit after it. Spec: `.claude/widebeam-projector-build/SPEC-s3.md`
+  (git-ignored). My calls, named to Dan: rest at 136 (the plugin's own default), reduced motion stays at 136, the line
+  "WIDE BEAM's own face.", the fold, and the turn waits for 60 % of the knob on screen (the mock's half-the-face
+  trigger started it with the knob still below the fold at 1440 / 1312; now it starts with the knob in view at every
+  laptop size, and a `#face` landing at 1312 / 1141 turns on the first scroll). **Dan 2026-11-29 "keep all, go to the
+  break-it review":** the face keeps the mock's size (never whole under the nav at 1312x734 / 1141x636), the plate
+  stays leather + brass, the fold stays as built. Section 3 signed off.
+  - **Freeze exception:** section 2's `film.ts` keepPlace() changed (its own commit). On a phone, dismissing the cookie
+    banner while reading section 3 moved the face up 76-143 px (it held section 2's frame even when that frame was far
+    above the screen). Now it holds the frame only while the frame is on screen, and below it holds section 2's foot.
+    Proof: face holds within 0.3 px (Chromium + WebKit, P390 + iPhone 14 Pro, scroll anchoring on and off); section 2's
+    frame holds as before; 1312x734 no scroll; sections 1-2 geometry identical and shots pixel-equal to the pre-build
+    baseline. Not fixed: with the frame's foot AND section 3's head both on screen the frame still wins (76-143 px).
+    Owed: one real-iPhone check (fresh tab, scroll to the face, tap Decline: the face must not move).
+  - Checks: 4 checker lenses (contract, face, look, weight) pass; G11 first view 1.69 / 1.69 / 0.85 MB, full visit
+    with the voice 2.86 MiB L1440 / 1.57 MiB P390 (targets 3.1 / 1.7). Spec: 71 passed in the builder's run; on a
+    machine at load 67 the film tests flake, and the mobile-safari sound-key test fails 2/3 on the original film.ts too.
+- **Step 2 (section 2, `#manual`): `49610d2` + `c6937cb`.** Dan 2026-11-28 "keep both": at 1312x734 the frame stays
+  ~1.70:1, and the cookie banner may cover the card's bottom / the phone caption on a first visit. Sections 1-2 are
+  frozen from here (SPEC-s3 decision 12; the one exception above).
+- **Step 1 built (2026-11-25); Dan moved on to step 2:** /widebeam = BaseLayout + section 1 only (the car film behind the
+  glass card, the Buy key, the trial gate). New code, all scoped (`wbp-`, `.wbp-page`): `src/components/widebeam/projector/`
+  (WbpCar, WbpGate), `src/lib/widebeam/projector/` (init, car, signup, lift), `src/styles/widebeam/projector/`, the
+  `projector` words block in `src/data/widebeam.ts`, `src/assets/widebeam/title.webp`, real Gelasio
+  `public/fonts/widebeam/Gelasio-Regular.wbp-v1.woff2` (OFL text already there). The old Wb* components and
+  `src/lib/widebeam/*.ts` are untouched, only no longer imported (going back = revert `src/pages/widebeam.astro`).
+  - signup.ts = capture.ts's requests, bodies and order (register, then form-once, then the conversion), binding every
+    gate; a second submit of the same address sends nothing. The consent line + Privacy sits right under the key on
+    every gate and is kept clear of the cookie banner (lift.ts). formatsLine() is printed under the gate.
+  - Checks (headless Chromium + WebKit, worker and Paddle stubbed): contract suite 132/132; repo specs 73 passed,
+    8 skipped (fixme: #manual, letter keys, music-on-Tab and the SOUND key, back in steps 2/3), 1 failed = the /drift
+    mobile-safari console-noise test that fails on the untouched baseline too; G11 first view 1.74 MiB at L1141 / L1440
+    (bar 1.9), 0.84 MiB at P390 (bar 1.0); axe 0 violations. The robots test is fixed (it waited 30 s for a noindex
+    that `listed: true` no longer prints). Headed real Chrome at 1312x734 seen by the orchestrator: film, blur, keys OK.
+  - Known, for steps 2/3: "Scroll for the film ↓" points at nothing yet; G11's face / hand-off rows and G0's `.wb-buy`
+    selectors still name the old page; the OG card still shows the dash.
+
+## 2026-11-24 — Home page on phones: "Goes with every vehicle" (the DAW strip) a lot smaller (Claude Code `Garage phone port [6d2512]`, Dan's Mac) — branch `feat/home-phone-sections` (worktree `.claude/worktrees/daw-small`, rebased onto main `9701578` on 2026-11-26); on GitHub, NOT on main
+
+Claim: CLOSED 2026-11-29 at the merge to main (Dan: "yes, merge home-phone-sections"), by the `Rebase RevAudio` session; opened 2026-11-24 by `Garage phone port [6d2512]`. Files: `src/components/DAWStrip.astro` (one phone block), `src/components/EmailCapture.astro`, this entry. (Branch renamed from `feat/daw-strip-phone-small`.)
+Dan 2026-11-24, on the section in the Simulator: "make this smaller alot smaller".
+- Phones (<= 860 px) only: the section's padding, heading, formats line and note smaller; the seven plates are small chips,
+  mark and name side by side (wordmarks 62x16). Laptops keep the stage as it is.
+- Measured (Chrome phone emulation, the section's height): 390 px wide 555 -> 202 px (2 rows of chips), 402 and 430: 202,
+  360: 254 (3 rows), 860: 164 (1 row); no chip past the edge at any of them; 1312x734 unchanged (338 px, chips 139x68).
+  iOS Safari in the Simulator (402 wide): 199 px, 2 rows.
+- **Then "Join the pit crew" (EmailCapture), phones only** (Dan, same day: "need to be redesigned as well. It's supposed to
+  be like way polished composition"). Three compositions, same words and form, on dev-only buttons over the section
+  (`?pit=today|a|b|c`; never in a build): A Clipboard (DESIGN.md's map: the pit-crew clipboard; a board with a brass clip,
+  words set left), B Sign (centred, the title between brass rules), C Ledger (left, the title big on two lines over a brass
+  bar). All three: a mono kicker "Newsletter", the field and the key as one part (48 px, the key's corner), "Unsubscribe
+  anytime." as fine print under it. Section height on a 390 phone: today 453, A 378, B 311, C 452 px; no part past the
+  edge at 360, 390, 402 (WebKit). Laptops unchanged (checked at 1312: kicker and fine print hidden, centred as before).
+  **Dan picked B, the sign** (2026-11-24: "B"): it is now the phone layout; A, C and the dev buttons are gone. Checked: 311 px
+  at 360, 390 and 402 (WebKit), the same picture as B on the pick buttons; laptop 1312 unchanged, no buttons.
+- **State (2026-11-26):** Dan: "lets rebase first" (after the merge-main-in plan was shown). Rebased onto main `d619810`
+  (0 behind, 4 commits ahead + this note); only `tasks/handoff.md` clashed (both sides added an entry at the top: this
+  entry, then main's file untouched). Code identical to the old tip in `src/` (per-commit diff checked). `astro build`
+  green (37 pages, no warnings). Rechecked on the dev server: DAW strip 254 / 202 / 202 px at 360 / 390 / 402 (WebKit),
+  pit crew 311 at all three, laptop 1312x734 DAW 338 / pit crew 403; no sideways scroll, no page errors, the same with
+  `?sale=bf` (main's sale strip on phones). `astro check` still not run.
+  Main then took Yoni's opening-screen fix (`d28d19c`, `TempHero.astro`): rebased again onto `9701578`, same clash, same
+  fix; build green again, the sizes above re-measured identical. Dan: "push the branch": force-pushed with lease over the
+  old `2648e76` (pushed 2026-11-25 13:26, not in this session's transcript) -> `b19a582`, 2026-11-26 23:39.
+- To ship: Dan's push word for main (a live deploy); a fast-forward of main to this branch while main is still `9701578`.
+- **Merged to main 2026-11-29** on Dan's word ("yes, merge home-phone-sections"; the merge is a live deploy). Rebased in a
+  separate worktree (`.claude/worktrees/ship-hps`, branch `ship/home-phone-sections`) onto main `e59f4d3`: only this file
+  clashed (main's file kept, this entry put back on top); the two components are byte-identical to `976a063`, the three
+  docs commits dropped as empty. `npm ci` + `astro build` green (37 pages, no warnings). On `astro preview` (Chrome,
+  phone emulation): DAW strip 254 / 202 / 202 px at 360 / 390 / 402, pit crew 311 at all three, laptop 1312x734 338 / 403
+  (= live); no sideways scroll, no page errors. Live before the merge: 555 / 453 on phones.
+  `feat/home-phone-sections` (worktree `daw-small`) is left as it was; it can be deleted once the deploy is seen live.
+
+
+## 2026-11-04 — revaudio.net/gas2 opens on every phone and laptop; capitals find their page (Claude Code `revaudio-99 [402866]`, Yoni's laptop 2) — PUSHED TO MAIN 2026-11-04 on Yoni's word "push" (`e068e44`)
+
+Claim: CLOSED 2026-11-04 `revaudio-99`. Files: `tools/gas2page/integration.mjs`, `src/pages/404.astro` (new), this entry.
+- Yoni: "/gas2 in the phone is not loading ... I need to publish the address as revaudio.net/gas2", both desktop and
+  phone, the postcards switch automatic.
+- Found: a phone upright already reached the postcards. Broken: `/GAS2` and `/Gas2` = GitHub's bare 404 (Pages paths
+  are case-sensitive), and a phone sideways (844 px) or in "desktop site" mode (980 px) got the laptop scene.
+- Built: the phone hop tests the device (`PHONE` in the integration): under 760 px OR `pointer: coarse` with a screen
+  short side <= 560 px; tablets keep the laptop page. `postcards.html` runs the same test the other way (a shared
+  postcards link opens the scene on a laptop; one test, so no bounce). New `src/pages/404.astro` ("Wrong turn."): a path
+  with capitals goes once to its lowercase twin; an all-lowercase miss stays (no loop). Not in the sitemap.
+- Checks on LIVE revaudio.net after deploy run 41868859070 (success): WebKit + Chromium, 10 cases ALL PASS (iPhone
+  portrait / landscape / `/GAS2`, Android portrait / desktop mode, Safari + Chrome desktop, postcards link on desktop,
+  `/Gas2` desktop, `/nope` stays). Not checked: a real phone. The local `astro preview` on Windows can't show the
+  capitals case (case-insensitive disk); only the live site proves it.
+- Smoke run 41868859291 failed on the same `/store` test as before this push (see the LCD-polish entry below), not
+  this entry's files.
+
 ## 2026-11-29 — Site watch: the live site checked by a robot, mail with pictures + fix prompts, a fixer session (Claude Code "שומר האתר RevAudio", Dan's Mac) — branch `feat/site-watch` (worktree `.claude/worktrees/site-watch`, from main `3d30832`)
 
-Claim: OPEN (Claude Code "שומר האתר RevAudio", Dan's Mac). Files: `site-watch/**`, `.github/workflows/live-check.yml`, `.github/workflows/test.yml`
+Claim: MOVED 2026-12-06 to Yoni / Claude Code `revaudio-4f` (laptop 2), see the 2026-12-06 site-watch entry; was OPEN (Claude Code "שומר האתר RevAudio", Dan's Mac). Files: `site-watch/**`, `.github/workflows/live-check.yml`, `.github/workflows/test.yml`
 (a TEMP branch trigger), `playwright.config.ts` (webServer timeout), `tests/pages.ts` (new: the one page list), `tests/smoke.spec.ts` (imports it;
 Mac WebKit noise filter), `tests/widebeam.spec.ts` (the robots test), `.gitignore` (`site-watch/out/`), this entry.
 - Dan asked for an automation; he picked "site watch" (the content machine is another session's). Then: the mail must carry short fix prompts,
@@ -4623,3 +4892,102 @@ showcase→coverflow on phones, DAW strip brass logo marks + CSS 3D floor, crane
 - Touched partner motion files (mobile-scoped, Dan-directed): lib/reveal.ts (force-reveal
   2.5s failsafe), lib/walkthrough.ts (carousel arrow wiring). Desktop paths unchanged.
 - Merge to main = live deploy → waits for Dan's explicit OK after a real-iPhone pass.
+
+## Rescued close notes from finished deploy worktrees (laptop 2, October 2026; added 2026-11-29 by `revaudio-f6`)
+
+These close notes sat uncommitted in three finished deploy worktrees on laptop 2 (their branches are fully merged
+into main). Verbatim, so their open items and cleanup warnings are not lost. Warning from the toy worktree: those
+worktrees hold junctions (`bench\assets`, `node_modules`) into the main clone; remove the junctions with `rmdir`
+first, never a recursive delete.
+
+### From worktree `revaudio-website-dpl` (branch `drift-player`, finished and merged)
+
+## 2026-10-19 — Claude Code `revaudio-d2` (Yoni's laptop) — DRIFT #hear player LIVE + two follow-up fixes + gentler FX crane — ALL PUSHED TO MAIN = LIVE (Yoni: "push", "commit deploy")
+
+Claim: CLOSED 2026-10-19. Worktree `../revaudio-website-dpl`, branch `drift-player` (= origin/main `d0168a6`, 0/0, clean).
+
+### State at session end
+
+- `c4587e5` (with 24 commits before it): the saved 10-15 DRIFT #hear player ("LET'S DRIFT.") rebased clean onto origin/main and pushed. Pre-rebase tag `drift-player-prerebase-2026-10-19` (local only).
+- `ea323e0` #hear fixes (Yoni's screenshot): step 1's key on the title's line (`.d-hear-title1` flex nowrap); the WHERE IT
+  SITS pan bar, the closing line ("Turn it up...") and the wave's L/R letters removed; the panel gets 24 px bottom
+  padding (14 px phone) since the note no longer fills it (the 10-15 `padding-bottom: 0` rule deleted). The PAN readout
+  in the LCD stays (not asked).
+- `d0168a6` FX crane (`src/lib/drift/crane.ts`), Yoni: "a bit intrusive and aggressive - make it more gentle and
+  elegant": the full-height winch drop + pendulum sway replaced by a ~100 px (16 % of H, 56-132 px) sine-eased glide,
+  scale .985 -> 1, staggered dissolve (#drive panel out over 0-45 % of the glide, FX in over 20-65 %). Pin, DWELL/HOLD,
+  inert/visibility swap, `drift:covered` (rack power-on at landing) and `land()` unchanged. Old crane = git history
+  before `d0168a6` (Dan's 10-04 pick A).
+- Every push: build green, Pages deploy + Smoke test green, CF cache purged; live checked (#hear markup / new crane code
+  in the live bundle, 0 console errors on /drift).
+- Main checkout `../revaudio-website` is untouched by this session: its 18 unpushed commits (GAS mixer / Station Mixer /
+  toy redesign) are another thread and were NOT pushed.
+
+### Unverified
+
+- The new crane was checked only by headless screenshots at 10/20/35/80 % of the pin, never with a real trackpad scroll. Yoni has not seen it live yet.
+- #hear still never tested on a real iPhone / Safari / Firefox (as in the 10-15 entry below).
+- Dan has not been told the crane changed (it was his 10-04 pick).
+
+### Things the next session needs to decide
+
+1. **Crane feel** — if Yoni or Dan want it different: knobs are the constants at the top of `crane.ts` (TRAVEL, SCALE0, OUT0/OUT1/IN0/IN1, DWELL/DROP). Revert = `git revert d0168a6`.
+
+(Follow-ups same day: `ea323e0` + `d0168a6`, see the 2026-10-19 `revaudio-d2` entry at the top.)
+
+### From worktree `revaudio-website-dto` (branch `drift-trial-open`, finished and merged)
+
+## 2026-10-10 — Claude Code `revaudio-fe` (Yoni's laptop) — DRIFT trial LIVE on the site + store row — PUSHED `d32bc99` (Yoni: "push deploy")
+
+Claim closed 2026-10-11. Nothing in flight.
+
+### State at session end
+
+- Yoni: "all the links to the get it trial of drift ... i dont get an email". Cause: `/drift` was still `phase: 'preopen'`, so the 5
+  sign-up forms only posted to `/form-once` (newsletter list, Formspree) and nothing was mailed. The worker side was ready
+  (RevLimiter `148cded` / `394de21`: `DL_PLUGINS.drift`, drift-win + drift-mac).
+- Pushed to origin/main (GitHub Pages deploy run 38086067268 = success, live checked with curl):
+  - `0976d49` DRIFT trial live: `drift.ts` phase `'open'`, `gateWired` + `feedbackFormLive` true; open CTA stays the inline form
+    (no TrialGateModal swap: init.ts jump focuses `#try .d-capture-form`); new `registerUrlFor()`; `capture.ts` posts
+    `{email, plugin:'drift', marketing:true}` to `/download/register` (the form says "You join our list"), then `/form-once` in
+    the background. "Oct 10" removed: lap START reads "Now", meta description has no date (Yoni: "ditch the october 10 thing").
+  - `d32bc99` Store: new `Plugin.trialOpen` (DRIFT) puts DRIFT in the main store row, card "30 DAYS FREE" / "Try it free". Home
+    carousel + support page still read `status` (DRIFT stays `in-development` there) on purpose: only the store was asked.
+- `f6b5414` (2026-10-11, pushed + live): store-only `STORE_ORDER` puts DRIFT in GAS's first-row slot (RevLimiter, Radio Roulette,
+  DRIFT, then GAS); catalog order in plugins.ts untouched.
+- Worked in worktree `../revaudio-website-dto`, branch `drift-trial-open` (= origin/main `d32bc99`). This main clone was NOT
+  pulled: another session's uncommitted `tasks/handoff.md` + `tasks/pagespeed-plan-2026-10.md` were here (17 ahead / 99 behind).
+- Verified: local build, real sign-up with info@revaudio.net -> register 200 `{ok,sent}`; Yoni: "doqwnload works".
+
+### Things the next session needs to decide
+
+1. **Old pre-open sign-ups** — Yoni: "leave the old submissions. it was only team testing." Nothing to send.
+2. **Home carousel / support page** — DRIFT still hidden there (status `in-development`). Flip only if Yoni/Dan ask.
+
+### Cleanup TODOs
+
+- Worktree `../revaudio-website-dto` can go (`git worktree remove ../revaudio-website-dto`; it holds a `node_modules` junction
+  into this clone: remove the junction first, never its target). This handoff entry is uncommitted there.
+- `src/data/drift.ts` still types/handles `action: 'gate'` (DriftGetIn branch) though nothing returns it now; harmless.
+
+### From worktree `revaudio-website-toy` (branch `players-toy-deploy`, finished and merged)
+
+### State at session end
+
+- Pushed `b9ae40d` (Yoni: "push"). Pages deploy + Cloudflare purge green. Live check after the purge (headless Edge,
+  https://revaudio.net, 1440 + 390): /radio-roulette/ and /gas/ both play and step to STATION 1 / GAS 6 after
+  2 bars, no page errors, no 4xx. The edge served the old JS for ~1 min after the workflow went green.
+- Worktree `../revaudio-website-toy` is clean and level with origin/main. No background processes left.
+
+### Things the next session needs to decide
+
+1. **Pedal A or B** on the live GAS toy: Yoni never picked; A shipped as the default. B = put back
+   `accel-pedal-b.png` in the bench, add it to `IMGS`, re-export, push.
+
+### Cleanup TODOs
+
+- Remove the worktree `../revaudio-website-toy`: FIRST `cmd /c rmdir benchssets` and `cmd /c rmdir node_modules`
+  inside it (junctions into the main clone; a recursive delete through them wipes the real gitignored art), then
+  `git worktree remove ../revaudio-website-toy` + delete branch `players-toy-deploy`.
+- The main clone's `tasks/handoff.md` (uncommitted, not mine) still shows `revaudio-c7`'s claim as OPEN; this entry
+  closes it.

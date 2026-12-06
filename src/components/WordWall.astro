@@ -54,6 +54,9 @@ import { tvPlugins, tvCats, catsOf, tvName, priceLine, tryAction, cartAction, ty
 import type { LibraryWord } from '../data/plugins';
 import { saleBundle, salePhases } from '../data/sale';
 import bundleThumbImg from '../assets/sale/bundle-thumb.png';
+// the bundle page's on-screen frame (Higgsfield gpt_image_2_6, light on black turned to alpha; CM = its hue turned green)
+import bundleFrameBf from '../assets/sale/bundle-frame-bf.webp';
+import bundleFrameCm from '../assets/sale/bundle-frame-cm.webp';
 
 /* What the whole wall is: the garage wood, or one TV every plugin plays on
    (Dan 2026-10-14). Lives on .ww. The bench can flip it. */
@@ -191,8 +194,9 @@ const first = items[0]?.slug ?? '';
    vibe"; his pick A of three, Channel 00, with "just the html not the frame"). Its tab (BUNDLES, first), its channel
    (first in the strip) and its page are in the markup always, marked data-ww-sale: CSS shows them only under
    html[data-sale] (the sale's own dates, BaseLayout's head gate), and the script takes them out otherwise, so off the
-   sale the TV is exactly as before. Its picture = every plugin in it at once, bare on the glass, each name in its
-   own channel's colour. Black Friday plays it in warm white, Cyber Monday in the scan tool's green. */
+   sale the TV is exactly as before. Its picture = every plugin in it, in one photographed box frame, the names in
+   one ink (Yoni 2026-11-29: a showcase, not a place to press). Black Friday plays it in warm white, Cyber Monday in
+   the scan tool's green. */
 const saleBf = salePhases.find((p) => p.id === 'bf')!;
 const saleCm = salePhases.find((p) => p.id === 'cm')!;
 const bundleIn = saleBundle.slugs.flatMap((slug) => {
@@ -283,18 +287,24 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
 
-    {/* the sale bundle's page: its picture is every plugin in it, bare on the glass (role img: one picture, one label) */}
+    {/* the sale bundle's page: its picture is every plugin in it inside one box frame (role img: one picture, one
+        label), with a line over it saying where to press (Yoni 2026-11-29: eight pictures each named in its own colour
+        read as eight buttons that did nothing, and the eye never went up to the channels). The frame is light on the
+        screen (Higgsfield, gpt_image_2_6), drawn round the box as a border-image: its corners never stretch. */}
     <article class="ww-panel" style="--ww-ar:1.75" id="ww-ch-bundle" data-ww-panel="bundle" data-ww-sale aria-labelledby="ww-pn-bundle" aria-hidden="true">
       <button type="button" class="ww-back" data-ww-back>All plugins</button>
-      <figure class="ww-ui">
-        <ul class="ww-mv" role="img" aria-label={`The ${bundleIn.length} plugins in the bundle: ${bundleIn.map((b) => b.name).join(', ')}`}>
-          {bundleIn.map((b) => (
-            <li class="ww-mv-i" data-mv={b.slug} style={`--h:var(--ww-ch-${b.slug}-h);--s:var(--ww-ch-${b.slug}-s)`}>
-              <span class="ww-mv-pic"><Image src={b.img} alt="" width={480} widths={[240, 480]} sizes="(max-width: 860px) 22vw, 12vw" format="webp" quality={80} loading="lazy" /></span>
-              <span class="ww-mv-name">{b.name}</span>
-            </li>
-          ))}
-        </ul>
+      <figure class="ww-ui" data-ww-showcase>
+        <p class="ww-sc-hint"><i aria-hidden="true">▲</i> <span class="ww-sc-lap">To try one, pick its channel above</span><span class="ww-sc-tap">To try one, open All plugins</span></p>
+        <div class="ww-sc" style={`--ww-sc-bf:url(${bundleFrameBf.src});--ww-sc-cm:url(${bundleFrameCm.src})`} role="img" aria-label={`The ${bundleIn.length} plugins in the bundle: ${bundleIn.map((b) => b.name).join(', ')}`}>
+          <ul class="ww-sc-load">
+            {bundleIn.map((b) => (
+              <li data-mv={b.slug}>
+                <span class="ww-sc-pic"><Image src={b.img} alt="" width={480} widths={[240, 480]} sizes="(max-width: 860px) 22vw, 12vw" format="webp" quality={80} loading="lazy" /></span>
+                <span class="ww-sc-name">{b.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </figure>
       <div class="ww-info">
         <div class="ww-phead">
@@ -508,7 +518,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
        (the list, or the lit plugin's panel). The links become tabs: one
        tabbable at a time, arrows / Home / End move and light, a plain click
        lights instead of leaving (a modified click still opens the page). */
-    const CAT0 = onSale ? 'bundles' : 'all'; // the category the TV opens on: BUNDLES while the sale is on
+    const CAT0 = 'all'; // the category the TV opens on: ALL, sale or not (Yoni 2026-11-30; BUNDLES is one click away)
     let cat = CAT0;
     let lit = panels.find((p) => p.classList.contains('is-active'))?.dataset.wwPanel ?? slugOf(panels[0] ?? wall);
     const catLabel = (c: string) => catBtns.find((b) => b.dataset.wwCat === c)?.getAttribute('aria-label') ?? c;
@@ -607,8 +617,10 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     const glowEl = wall.querySelector<HTMLElement>('.ww-screen-glow');
     const wasEl = wall.querySelector<HTMLElement>('.ww-screen-was');
     const panelOf = (s: string) => panels.find((p) => slugOf(p) === s) ?? null;
-    const mediaOf = (p: HTMLElement) => p.querySelector<HTMLElement>('.ww-ui img, .ww-ui video');
-    const textOf = (p: HTMLElement) => Array.from(p.querySelectorAll<HTMLElement>('.ww-phead, .ww-blurb, .ww-pwords, .ww-buy'));
+    // a panel's picture: its window, or the bundle's whole framed box (one picture, eight plugins in it)
+    const mediaOf = (p: HTMLElement) => p.querySelector<HTMLElement>('.ww-sc, .ww-ui img, .ww-ui video');
+    const picsOf = (p: HTMLElement) => Array.from(p.querySelectorAll<HTMLImageElement>('.ww-ui img'));
+    const textOf = (p: HTMLElement) => Array.from(p.querySelectorAll<HTMLElement>('.ww-sc-hint, .ww-phead, .ww-blurb, .ww-pwords, .ww-buy'));
     const listParts = () => [osdEl, list].filter((el): el is HTMLElement => !!el);
     // what a scene moves: its panel (an exit moves it whole) and the parts an entrance moves one by one
     const movedOf = (s: string): HTMLElement[] => {
@@ -812,10 +824,10 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       if (sceneWant() === onGlass) { back(); return; }
       // the newcomer's window decoded first (a moment at most): a picture never comes on half painted
       const np = sceneWant() === LIST ? null : panelOf(lit);
-      const img = np ? mediaOf(np) : null;
-      if (img instanceof HTMLImageElement) {
-        img.loading = 'eager';
-        await Promise.race([img.decode().catch(() => {}), new Promise((r) => window.setTimeout(r, 150))]);
+      const pics = np ? picsOf(np) : [];
+      if (pics.length) {
+        pics.forEach((img) => { img.loading = 'eager'; });
+        await Promise.race([Promise.all(pics.map((img) => img.decode().catch(() => {}))), new Promise((r) => window.setTimeout(r, 150))]);
         if (t !== ticket || stage !== 'gap') return; // a newer pick took over meanwhile
       }
       enter();
@@ -902,12 +914,10 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       panels
         .map((p) => ({ p, d: Math.abs(s.indexOf(slugOf(p)) - k) }))
         .sort((a, b) => a.d - b.d)
-        .forEach(({ p }) => {
-          const img = mediaOf(p);
-          if (!(img instanceof HTMLImageElement)) return;
+        .forEach(({ p }) => picsOf(p).forEach((img) => {
           img.loading = 'eager';
           img.decode().catch(() => {});
-        });
+        }));
     };
     // an arrow let go (or the window left): the glass may land the last pick
     const release = () => {
@@ -1163,8 +1173,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
         a.tabIndex = on ? 0 : -1;
       });
       if (slug === was) return;
-      const img = mediaOf(next);
-      if (img instanceof HTMLImageElement) img.loading = 'eager'; // its window on its way while the old one leaves
+      picsOf(next).forEach((img) => { img.loading = 'eager'; }); // its window on its way while the old one leaves
       lastPick = performance.now();
       go(move);
     };
@@ -1292,17 +1301,11 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       const mv = move && (!phone.matches || backKey); // a phone moves on its own Back key only (the rest cuts)
       backKey = false;
       setCat(q.get(P_CAT) ?? CAT0, nav, mv);
-      const want = q.get(P_PLUGIN) ?? (onSale ? 'bundle' : null); // the sale: the bundle is the TV's front page
+      const want = q.get(P_PLUGIN);
       if (want && shown().includes(want)) light(want, mv);
       go(mv);
     };
     fromUrl(false);
-    // the sale on a phone, nothing asked for: the TV opens on the bundle's own page. No history entry, so the browser's
-    // Back still leaves the page; the pane's own "All plugins" goes to the list, as from any plugin.
-    if (onSale && phone.matches && lit === 'bundle' && !new URLSearchParams(location.search).has(P_PLUGIN) && history.state?.wwView !== 'panel') {
-      viewWant = 'panel';
-      go(false);
-    }
     // the sale ends with the page open (the strip clears html[data-sale] on the stroke): the bundle's tab, channel and
     // page hide with it, so the TV steps over to ALL and its first plugin instead of showing an empty glass
     if (onSale) new MutationObserver((_, mo) => {
@@ -1310,14 +1313,36 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       mo.disconnect();
       if (cat === 'bundles') { setCat('all', false, false); go(false); }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-sale'] });
+    // the bundle's framed box is a showcase, not eight buttons (Yoni 2026-11-29): a click on it makes the place its line
+    // names answer once (the CSS's .is-nudge: the strip's shown channels lift in turn, or a phone's "All plugins")
+    let nudgeT = 0;
+    wall.querySelector('[data-ww-showcase]')?.addEventListener('click', () => {
+      items.filter((li) => li.dataset.wwItem !== 'bundle' && li.getClientRects().length)
+        .forEach((li, k) => li.style.setProperty('--k', String(k)));
+      wall.classList.remove('is-nudge');
+      void wall.offsetWidth; // a second click replays it
+      wall.classList.add('is-nudge');
+      clearTimeout(nudgeT);
+      nudgeT = window.setTimeout(() => wall.classList.remove('is-nudge'), 1200);
+    });
     // a browser that already animated the Back (an iOS swipe) gets a cut
     window.addEventListener('popstate', (e) => fromUrl(true, !(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition));
 
     catBtns.forEach((b) => b.addEventListener('click', () => {
       const c = b.dataset.wwCat ?? 'all';
-      if (c === cat) return;
+      // BUNDLES always shows the bundle's own page, even with one of its plugins lit (Yoni 2026-11-30); a phone opens
+      // it as a tap on its channel would
+      const bundle = c === 'bundles' && lit !== 'bundle';
+      if (c === cat && !bundle) return;
       setCat(c);
+      if (bundle) light('bundle');
       writeUrl('push');
+      if (bundle && phone.matches) {
+        viewWant = 'panel';
+        focusView = true;
+        writeUrl('push', 'panel');
+        go(true);
+      }
     }));
 
     list?.addEventListener('click', (e) => {
@@ -1725,7 +1750,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   .ww-cats {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 0.4rem;
+    gap: 0.45rem 0.4rem; /* both wider than BUNDLES' outline (4 px out): it never reaches another key's letters */
   }
   .ww:not([data-ww-lib='on']) .ww-cats { display: none; } /* buttons that do nothing without the script */
   .ww-cat {
@@ -1762,7 +1787,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     background: var(--ww-ink-hot);
     color: var(--ww-ink-on);
     text-shadow: none;
-    box-shadow: 0 0 24px var(--ww-glow-hot);
+    box-shadow: 0 0 10px var(--ww-glow-hot); /* kept inside the gap: never over a neighbour's letters */
   }
   .ww-cat:focus-visible,
   .ww-row:focus-visible,
@@ -2683,28 +2708,103 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   .ww[data-ww-power='on'] .ww-cat-bundles { animation: ww-bundles 1s steps(1, end) 5; }
   @keyframes ww-bundles { 50% { background: transparent; color: var(--ww-ink-hot); box-shadow: none; } }
   @media (prefers-reduced-motion: reduce) { .ww[data-ww-power='on'] .ww-cat-bundles { animation: none; } }
-  /* its picture: every plugin in it at once, bare on the glass (Dan: "just the html not the frame", so no box round
-     any), standing on one line in two rows, each name under it in its own channel's colour (the scan tool's green
-     on Cyber Monday). The figure is its own size container, so the rows split its height. */
-  .ww-panel[data-ww-panel='bundle'] .ww-ui { container-type: size; width: 100%; height: clamp(13rem, 58vw, 22rem); }
-  .ww-mv { list-style: none; margin: 0; padding: 0; width: 100cqw; height: 100cqh; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: clamp(0.5rem, 4cqh, 1.6rem) clamp(0.4rem, 2cqw, 1.4rem); }
-  .ww-mv-i { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: clamp(0.25rem, 1.6cqh, 0.55rem); }
-  .ww-mv-pic { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
-  .ww-ui .ww-mv :global(img) { width: auto; height: auto; max-width: 100%; max-height: min(100%, calc((50cqh - 2.4rem) * var(--mv-k, 1))); aspect-ratio: auto; border-radius: 0; box-shadow: none; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
-  /* GAS is tall and wide at once: at full height it towered over its row and reached the strip (Dan 2026-11-25) */
-  .ww-mv-i[data-mv='gas'] { --mv-k: 0.72; }
-  .ww-mv-name {
+  /* its picture: every plugin in it inside ONE on-screen frame (Yoni 2026-11-29: "make it distinct that this is not a
+     place to press, just a showcase of the bundle"; a CSS-drawn car hauler first, then "a box frame ... tight ... with
+     higgsfield not css", then "make it more digital - its inside a lcd screen"). The old picture, eight plugins each
+     named in its own channel's colour, read as eight links that did nothing, and the eye never went up to the
+     channels. Now the plugins stand bare (still no box round any: Dan's "just the html not the frame") inside one
+     frame of light the TV draws, the way its menu would: a glowing outline, corner brackets, a dashed inner line,
+     scanlines in the glow. It is a Higgsfield picture (light on black, turned to alpha), laid on as a border-image:
+     its corners keep their shape at any size; nothing draws it in CSS. Warm white on Black Friday, the scan tool's
+     green on Cyber Monday (the same picture, its hue turned). The names in ONE ink under the plugins (a caption,
+     never a link's colour). Nothing in it answers the hand like a button (arrow cursor, no hover, no select); the line
+     over it says where to press, and a click on it makes that place answer once (.is-nudge below). The figure is its
+     own size container. */
+  .ww-panel[data-ww-panel='bundle'] .ww-ui { container-type: size; width: 100%; height: clamp(13rem, 58vw, 22rem); display: flex; flex-direction: column; cursor: default; user-select: none; -webkit-user-select: none; }
+  .ww-sc-hint {
+    flex: none;
+    max-width: none;
+    margin: 0 0 clamp(0.35rem, 3cqh, 0.9rem);
     font-family: var(--font-display);
-    font-size: clamp(0.66rem, 3.2cqh, 1rem);
+    font-size: clamp(0.78rem, 4.8cqh, 1.2rem);
     line-height: 1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    text-align: center;
     white-space: nowrap;
-    color: hsl(var(--h, 38) min(100%, calc(var(--s, 28) * 1% + 30%)) 76%);
-    text-shadow: 0 0 8px hsl(var(--h, 38) min(100%, calc(var(--s, 28) * 1%)) 58% / 0.55);
+    color: var(--ww-ink-text);
+    text-shadow: 0 0 10px var(--ww-glow);
   }
-  :global(html[data-sale='cm']) .ww-mv-i { --h: 150 !important; --s: 70 !important; }
-  :global(html.hc) .ww-mv-name { color: var(--fg); text-shadow: none; }
+  .ww-sc-hint i { font-style: normal; display: inline-block; color: var(--ww-ink-hot); }
+  .ww-sc-tap { display: none; }
+  @media (max-width: 860px) {
+    .ww-sc-lap { display: none; }
+    .ww-sc-tap { display: inline; }
+  }
+  .ww-sc {
+    --sc-bw: clamp(0.4rem, 1.7cqw, 0.95rem); /* the light's band on screen: 26 of the picture's 1100 px, so by width */
+    --sc-a: 0.4; /* the frame is a hint, not a feature (Yoni 2026-11-29: "make it much more subtle") */
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    border: var(--sc-bw) solid transparent;
+    padding: clamp(0.3rem, 2.4cqh, 0.8rem) clamp(0.4rem, 2cqw, 1rem) clamp(0.2rem, 1.6cqh, 0.5rem);
+  }
+  /* the frame on its own layer over the border, so it dims alone. The light, the dashed line and its glow end 21-24 px
+     in from each edge of the 1100 px picture; nothing past */
+  .ww-sc::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--sc-bw));
+    pointer-events: none;
+    border: var(--sc-bw) solid transparent;
+    border-image: var(--ww-sc-bf) 26 / var(--sc-bw) stretch;
+    opacity: var(--sc-a);
+  }
+  .ww-sc-load {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* the upper row's plugins are the low, wide ones: a shorter row, so the frame hugs them with no empty band */
+    grid-template-rows: minmax(0, 0.78fr) minmax(0, 1fr);
+    gap: clamp(0.3rem, 2.6cqh, 0.9rem) clamp(0.4rem, 2cqw, 1.4rem);
+  }
+  .ww-sc-load li { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(0.2rem, 1.4cqh, 0.45rem); }
+  .ww-sc-pic { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+  .ww-ui .ww-sc :global(img) { width: auto; height: auto; min-width: 0; min-height: 0; max-width: 100%; max-height: calc(100% * var(--mv-k, 1)); aspect-ratio: auto; border-radius: 0; box-shadow: none; filter: drop-shadow(0 6px 8px rgba(12, 9, 6, 0.65)); }
+  /* bare on the glass on phones too: the screen's phosphor ring round a plugin's window (above) is not for these */
+  :global(html:not(.hc)) .ww[data-ww-bg='screen'] > .ww-panel .ww-ui .ww-sc :global(img) { box-shadow: none; }
+  /* GAS is tall and wide at once: at full height it towered over its row and reached the strip (Dan 2026-11-25) */
+  .ww-sc-load li[data-mv='gas'] { --mv-k: 0.72; }
+  .ww-sc-name {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: clamp(0.62rem, 3.6cqh, 0.95rem);
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ww-ink-text);
+    opacity: 0.72;
+  }
+  :global(html[data-sale='cm']) .ww-sc::before { border-image-source: var(--ww-sc-cm); }
+  :global(html.hc) .ww-sc { border: 2px solid var(--fg); }
+  :global(html.hc) .ww-sc::before { content: none; }
+  :global(html.hc) :is(.ww-sc-hint, .ww-sc-name) { color: var(--fg); text-shadow: none; opacity: 1; }
+  /* a click on the box: the place its line names answers once. On a laptop the strip's channels lift in turn, lit,
+     left to right; on a phone "All plugins" does; the ▲ blinks. Feedback for a click, so once per click. */
+  .ww.is-nudge .ww-sc-hint { color: var(--ww-ink-hot); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ww.is-nudge .ww-item:not([data-ww-item='bundle']) .ww-thumb { animation: ww-nudge 420ms cubic-bezier(0.2, 0.9, 0.25, 1.25) calc(var(--k, 0) * 45ms) backwards; }
+    .ww.is-nudge .ww-back { animation: ww-nudge 420ms cubic-bezier(0.2, 0.9, 0.25, 1.25); }
+    .ww.is-nudge .ww-sc-hint i { animation: ww-blink 0.36s steps(1, end) 3; }
+  }
+  @keyframes ww-nudge { 45% { transform: translateY(-6px); opacity: 1; filter: brightness(1.45); } }
 </style>
 
 <style is:global>
@@ -2722,7 +2822,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] { --ww-mv-text-px: 0 !important; --ww-mv-out-px: 0 !important; }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-osd { flex-wrap: nowrap; gap: .4rem 1.1rem; }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'][data-ww-lib='on'] .ww-tag-ask { font-size: clamp(1.25rem, 1.9vw, 1.6rem); }
-html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cats { flex-wrap: nowrap; gap: .1rem .15rem; }
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cats { flex-wrap: wrap; gap: .45rem .5rem; } /* gaps wider than BUNDLES' outline (4 px out): no lit block or outline touches a neighbour's letters; a second row when they don't fit (the sale's BUNDLES cut REVERB + FREE off at 900 px) (Yoni 2026-11-30) */
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cat { font-size: clamp(1.1rem, 1.75vw, 1.5rem); padding: .28rem .5rem .14rem; }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel { align-content: stretch; align-items: stretch; align-self: start; grid-template-rows: minmax(0, 1fr); }
 html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-ui { grid-area: ui; container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; height: 100%; }
@@ -2821,9 +2921,11 @@ html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel {
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-price { font-size: 3rem; }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-price.is-long { font-size: 2.15rem; }
 }
-/* the sale bundle's picture (WordWall's scoped CSS): its plugins keep their own shapes, not the window rule above */
-html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-ui .ww-mv img {
-  width: auto !important; height: auto !important; max-width: 100% !important; max-height: min(100%, calc((50cqh - 2.4rem) * var(--mv-k, 1))) !important;
+/* the sale bundle's picture, the framed box (WordWall's scoped CSS): a column (the line, the box), not the window's
+   centred cell, and its plugins keep their own shapes, not the window rule above */
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel[data-ww-panel='bundle'] .ww-ui { display: flex; align-items: stretch; }
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-ui .ww-sc img {
+  width: auto !important; height: auto !important; max-width: 100% !important; max-height: calc(100% * var(--mv-k, 1)) !important;
   aspect-ratio: auto !important; border-radius: 0 !important; box-shadow: none !important;
 }
 /* the menu and the page (Dan 2026-11-25: "a dividing line ... a section a bit darker so you feel the difference between

@@ -152,12 +152,29 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
     stay the button family (D9, the user 2026-11-01): Try = brass (honey when free), Product page = small ghost. GAS's tall panel
     stands beside its text (at least `--ww-side-min` 16rem wide, 17 on a small laptop).
   - The sale bundle on the TV (Dan 2026-11-25, pick A "Channel 00" of three; `src/data/sale.ts`): while a sale is on
-    (html[data-sale]) a BUNDLES tab comes first, outlined, blinking five times when the tube comes on, then lit; the TV
-    opens on it with the bundle's channel lit (first in the strip, "All 8"); BUNDLES = the bundle, then the plugins in
-    it; ALL = the plugins. Its picture = every plugin at once, bare on the glass ("just the html not the frame": no box
-    round any), standing on one line in two rows, each name in its own channel's colour. Black Friday plays it in warm
-    white, Cyber Monday in the scan tool's green. Its key = the cart's add ("Add all 8 to cart", $69 in the price
-    spot). A phone with nothing asked for opens on the bundle's page (no history entry). Off the sale the script takes
+    (html[data-sale]) a BUNDLES tab comes first, outlined, blinking five times when the tube comes on, then lit (no lit key,
+    outline or glow ever reaches another key's letters: gaps wider than the outline's 4 px, glow 10 px, a second row of
+    keys before one is cut off; Yoni 2026-11-30, "not overpassing other letters"); the TV
+    still opens on ALL (Yoni 2026-11-30; it opened on BUNDLES until then); a click on BUNDLES shows the bundle's own page (a phone opens it), its channel first ("All 8"); BUNDLES = the bundle, then the plugins in
+    it; ALL = the plugins. Its picture = every plugin inside ONE on-screen frame (Yoni 2026-11-29): the old picture,
+    eight plugins in two rows each named in its own channel's colour, read as eight buttons that did nothing, and the
+    eye never went up to the channels. Two rounds went first: a CSS-drawn car hauler ("doesn't look good, ditch it
+    ... a box frame ... tight ... with higgsfield not css") and a photographed steel box frame ("make it more digital
+    - its inside a lcd screen remember"). So: what sits INSIDE the TV is light the screen draws, never a physical
+    object, and it is a generated picture, never CSS gradients. The frame is a Higgsfield gpt_image_2_6 picture of an
+    old TV's on-screen frame (a glowing outline, corner brackets, a dashed inner line, scanlines in the bloom), made on
+    black and turned to alpha (alpha = the brightest channel), laid round the box as a `border-image` (slice 26 of
+    1100 px: the corners never stretch), kept quiet on its own layer: 1.7 % of the box's width, 40 % opacity (Yoni:
+    "make it much more subtle"; the plugins carry the screen, the frame only holds them). Warm white on Black Friday; Cyber Monday's
+    green is the same picture with its hue turned (same geometry, same slice). The plugins stand bare inside (still no
+    box, no phosphor ring round any),
+    the upper row shorter (its plugins are the low, wide ones) so the frame hugs them, the names in ONE ink under them
+    (a caption, never a link's colour). Nothing in it answers the hand (arrow cursor, no hover, no select). A line over
+    it says where to press ("▲ To try one, pick its channel above", on a phone "open All plugins"), and a click on the
+    box makes that place answer once: the strip's channels lift 6 px in turn, lit, 45 ms apart (a phone: "All
+    plugins"), the ▲ blinks; reduced motion: the line only turns hot. Black Friday plays it in warm white, Cyber
+    Monday in the scan tool's green. Its key = the cart's add ("Add all 8 to cart", $69 in the price
+    spot). Off the sale the script takes
     it all out: the TV is exactly as before. The sale's pop-up (SaleIntro) is off: the TV carries the offer. GAS
     stands at 72% in that picture (tall and wide at once, it towered over its row and reached the strip; Dan's note).
   - Laptop layout B, "the channel strip" (Dan 2026-11-23, picked on `/__wwlayout` over two others; branch

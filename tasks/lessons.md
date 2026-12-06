@@ -589,3 +589,38 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   fresh context per state; a normal day = `page.clock.setSystemTime` after the sale, before the first load.
 - Hiding a `.rv-btn--stack` key's sub line did not make it shorter: `.rv-btn` has `min-height: var(--rb-h)` (56 px).
   To slim one key, set `--rb-h` on it (the OBDTUNE sale key: 44 px under 600 px tall).
+
+## 2026-11-29 — a showcase that looks like a menu gets clicked: group it, one ink, say where to press (`revaudio-99`)
+- Yoni: the TV's bundle page (8 plugin pictures, each name in its own channel colour, a 4x2 grid) read as "pick one";
+  visitors clicked them, nothing happened, and they never looked up at the channel strip.
+- Rule: a picture of several things that is NOT a control needs three cues at once: (1) one object holding them all
+  (here one box frame), (2) one ink for every caption (per-item colours read as links), (3) a line naming where to
+  press instead, plus a click on the picture that makes that place answer once (a dead click teaches nothing).
+- Yoni sent two objects back. A car hauler drawn in CSS gradients: "doesn't look good ... with higgsfield not css".
+  Then a photographed steel box frame: "make it more digital - its inside a lcd screen remember". Rules: (a) anything
+  drawn ON the TV's glass is light the screen makes (OSD lines, brackets, glow), never a physical object sitting in
+  the picture; (b) such a part is a generated picture, never CSS gradients.
+- Recipe that worked first time for a glowing frame: gpt_image_2_6, `background: opaque`, "pure black background",
+  "fills the entire image edge to edge, square-on"; then alpha = the brightest channel, colour = colour / alpha (the
+  inverse of a screen blend), crop to the light's box, measure the band per side with the MAX across the whole edge
+  (a dashed line has gaps: sampling a few columns put the slice through it), `border-image` with that slice. A second
+  colour (Cyber Monday green) = the same file with its hue turned in PIL: same geometry, same slice.
+- WebKit traps, found only by measuring in WebKit (Chromium looked right): an `<img>` flex item with `max-width: 100%`
+  overflowed its slot (86 px in 73) until it got `min-width: 0`; and layout B's `.ww-ui` rule `place-items: center`
+  shrink-wrapped a flex column to 469 of 651 px until the bundle's figure got `align-items: stretch`.
+- A `<p>` used as a layout strip inherits the site's `p { max-width: 64ch }`: the deck stopped 120 px short. Give such
+  strips `max-width: none`.
+- The Playwright MCP window can sit with its animation clock frozen (every CSS animation `currentTime` 0): check a
+  keyframe by pausing the Animation and setting `currentTime`, not by waiting.
+
+## 2026-11-29 — a big page's go-live: get the Smoke test on Linux before the push (`Wide Beam projector page build [2a7fb9]`)
+
+- The WIDE BEAM page went live with 130/130 green locally, and main's Smoke test turned red on its first run: two
+  mobile-safari checks saw `manual-film-480.mp4` requested on load. The `<source>`s sat behind `preload="none"`: Mac
+  WebKit (the local runs) keeps it, while the CI's Linux WebKit fetches anyway. `test.yml` runs only on pushes to main and
+  on pull requests, so the feature branch's pushes never ran it, and the first Linux run was the live one.
+- Rule: before a go-live push of a page with its own spec, open a draft PR from the branch and wait for Smoke. A local
+  WebKit pass does not cover Linux WebKit, above all for "nothing is fetched before X" checks.
+- Rule: deferred media gets no real `src` in the HTML, `<source>` included. `preload="none"` is a hint each engine reads
+  its own way. A `<video>`'s `<source>`s wait in an inert `<template>` inside it and are moved in on the first play
+  (`ab3380e`). Don't use src-less `<source data-src>`: a `<source>` without src fires its own error event.
