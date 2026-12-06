@@ -1,7 +1,9 @@
 // G11 Weight and speed (plan §4 G11).
 // Non-timing (run-gates.sh): no face-art request before the dash nears or the hand-off, and the art DOES load once near; the tutorial costs 0 bytes until
 //   near and only the poster before a tap (nothing from YouTube); CLS <= 0.01 over a load + a full scroll; and, on a PRODUCTION build (--prod, astro
-//   preview; a dev server's bytes mean nothing): first view <= 1.9 MB laptop / <= 1.0 MB phone, full visit <= 3.3 MB laptop up to 1440 / <= 1.8 MB phone (<= 2.7 MB with the deck).
+//   preview; a dev server's bytes mean nothing): first view <= 1.9 MB laptop / <= 1.0 MB phone, full visit <= 6.0 MB laptop up to 1440 / <= 3.0 MB phone (<= 3.9 MB with the deck).
+//   The full-visit bars were 3.3 / 1.8 (2.7) until 2026-12-06: Dan picked A, the Owner's Manual film in 1080 on a laptop
+//   and 720 on a phone ("the video is not in the highest quality"; his page's choice A: about 6 and 3 MB), then "push".
 //   The non-timing rows run with NO navigator.connection (what Safari and Firefox give every visitor, and what a fast line gives in Chrome):
 //   headless Chrome on localhost reports a downlink of about 1.5, which intro.ts reads as a slow line and drops the data-wb-tier="hi" film,
 //   so without this the weight rows measured the 720 file. Each weight row prints the film it measured and FAILs if the page still saw a slow line.
@@ -142,9 +144,9 @@ G.main(async () => {
         for (let i = 0; i < 400; i++) { const done = await page.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2); if (done) break; if (touch) await page.evaluate(() => window.scrollBy(0, 500)); else { await page.mouse.move(500, 300); await page.mouse.wheel(0, 500); } await G.sleep(140); }
         await G.sleep(4000);
         const full = visit(list()).reduce((s, r) => s + wire(r), 0); const deck = await page.evaluate(() => document.querySelectorAll('#wb-drive input[type=range]').length >= 4);
-        // the plan's bars: first view 1.9 MB on a laptop / 1.0 MB on a phone; full visit 3.3 MB on a laptop up to 1440 / 1.8 MB on a phone (2.7 MB with the deck)
+        // the plan's bars: first view 1.9 MB on a laptop / 1.0 MB on a phone; full visit 6.0 MB on a laptop up to 1440 / 3.0 MB on a phone (3.9 MB with the deck; Dan's pick A, 2026-12-06)
         const capFv = kind === 'tablet' ? null : laptop ? 1.9 * 1048576 : 1.0 * 1048576;
-        const capFull = kind === 'laptop' ? 3.3 * 1048576 : kind === 'phone' ? (deck ? 2.7 : 1.8) * 1048576 : null;
+        const capFull = kind === 'laptop' ? 6.0 * 1048576 : kind === 'phone' ? (deck ? 3.9 : 3.0) * 1048576 : null;
         const filmTxt = `film ${f.src}${f.dl == null ? ', no navigator.connection' : ', downlink ' + f.dl}`;
         const probs = []; if (slowSeen(f)) probs.push(`the page saw a slow line (downlink ${f.dl}), so this measured the light film, not the one a fast visitor gets`);
         if (capFv != null && fv > capFv) probs.push(`first view ${mb(fv)} > ${mb(capFv)}`); if (capFull != null && full > capFull) probs.push(`full visit ${mb(full)} > ${mb(capFull)}`);

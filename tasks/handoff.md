@@ -11,6 +11,30 @@ Claim: OPEN (Yoni / Claude Code `revaudio-4f`), moved from Dan's Mac session "ש
 - Next: key pasted → push → the TEMP push run mails one red control report = mail proof → remove the TEMP lines → PR → merge on Yoni's or
   Dan's word (live deploy) → remove the environment's `feat/site-watch` branch rule → first `live-check` run on main = success → FIXES.md done.
 
+## 2026-12-06 — WIDE BEAM: the Owner's Manual film, cut 5 in 1080 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` → main on Dan's "push" + "marge to main"
+
+Claim: CLOSED at the push, 2026-12-06. Files: `public/widebeam/manual-film-1080.mp4` (new), `manual-film-720.mp4`,
+`manual-voice.mp4`, `manual-film-480.mp4` (removed), `src/assets/widebeam/manual-film-poster.jpg`, `manual-film-end.jpg`,
+`src/data/widebeam.ts` (projector.film.cues), `src/components/widebeam/projector/WbpFilm.astro` (the sources),
+`src/lib/widebeam/projector/film.ts` (the slow-line rule), `tests/widebeam.spec.ts` (the phone fallback test),
+`tools/widebeam-gates/G11.cjs` (the full-visit bars), this entry.
+- Dan after it went live: "the video is not in the highest quality" (it played 720 at 0.21 Mbit/s, and a laptop got the
+  480 on 1 fresh load in 4: Chrome's first line guess, ~1.6 Mbit/s, was under the 3 Mbit/s cut), "remove the guitar
+  ... only keep the background music and the vocal", "everything should be black and white", then on his bench
+  (revaudio-films `jobs/widebeam-manual/bench/`): CRUISE out, HIGH BEAM and REACH closer, "make the wide beam in color",
+  "give a bit more room" to the titles. Cut 5: 38.35 s, five chapters, the plugin in colour and the rest black and white.
+  He picked A on his page (1080 on a laptop, 720 on a phone), then "push", "marge to main".
+- The film: 1080 crf 30 3.56 MB (laptop), 720 crf 31 1.56 MB (phone, and the laptop's fallback); the 480 is gone. The
+  sound: music and voice only, 0.47 MB, still loaded only on a tap. Captions: cut 5's lines (revaudio-films
+  `film/data-cues.json` pageCues).
+- `film.ts`: a phone drops the 1080 at load; a slow line drops it at the first play, below 1.5 Mbit/s (was: at load,
+  below 3, which caught Chrome's first guess on fast lines). Real headed Chrome 1312x734: the 1080 on 4 of 4 fresh loads
+  (downlink 1.5-1.75 at play); voice minus picture a steady -113 ms after the tap (the page re-syncs past 200).
+- G11's full-visit bars raised on Dan's pick A: 6.0 MB laptop (was 3.3), 3.0 phone (was 1.8; 3.9 with the deck, was 2.7);
+  first-view bars unchanged. Production build (astro preview): L1141 5.31 / 6.00, L1440 5.51 / 6.00, P390 2.68 / 3.00,
+  first view 1.70 / 1.90 and 0.87 / 1.00. The face-art and CLS 0.0975 rows fail as they did on main before this.
+- Tests: `tests/widebeam.spec.ts` 80 passed, 6 skipped (Chrome + iPhone Safari), on the build of this commit.
+
 ## 2026-12-06 — WIDE BEAM: the Owner's Manual film replaces the stand-in in section 2 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` (worktree `.claude/worktrees/widebeam-manual-film`) — ON MAIN + LIVE 2026-12-06 on Dan's "push" (`e8e15a4`, fast-forward from `32af882`; deploy 47638161462 and smoke 47638161352 green)
 
 Claim: CLOSED 2026-12-06, "Wide Beam manual film". Live check (cache-busted, 2026-12-06 ~12:27 IST): /widebeam/ serves

@@ -127,7 +127,8 @@ export const projector = {
     again: 'Watch again',
     /** the same key while the film it asked for is still on its way (the card stays up until the film really plays) */
     wait: 'Loading the film',
-    /** the film's spoken words, on its clock: [from s, to s, lines] (the take's own word times + its 1 s offset) */
+    /** the film's spoken words, on its clock: [from s, to s, lines] (the take's own word times + its 1 s offset; cut 5
+     *  drops the CRUISE lines, Dan's bench 2026-12-06: revaudio-films jobs/widebeam-manual/film/data-cues.json pageCues) */
     cues: [
       [1.0, 3.78, ['This is your WIDE BEAM, in one minute.']],
       [3.78, 4.6, ['WIDTH.']],
@@ -141,14 +142,12 @@ export const projector = {
       [20.06, 21.96, ['REACH sets how far.']],
       [21.96, 22.67, ['TILT.']],
       [22.67, 24.81, ['Roll it up to widen the highs.']],
-      [24.81, 26.67, ['Roll it down, the lows.']],
-      [26.67, 28.66, ['CRUISE is always on.']],
-      [28.66, 30.4, ['Wider, not louder.']],
-      [30.4, 31.4, ['Now check it.']],
-      [31.4, 34.49, ['MONO plays it the way one small speaker hears it.']],
-      [34.49, 37.07, ['Keep the needle right of zero, and it holds.']],
-      [37.07, 38.24, ['WIDE BEAM.']],
-      [38.24, 39.4, ['Open the road.']],
+      [24.81, 26.75, ['Roll it down, the lows.']],
+      [26.75, 27.75, ['Now check it.']],
+      [27.75, 30.84, ['MONO plays it the way one small speaker hears it.']],
+      [30.84, 33.42, ['Keep the needle right of zero, and it holds.']],
+      [33.42, 34.59, ['WIDE BEAM.']],
+      [34.59, 35.75, ['Open the road.']],
     ] as [number, number, string[]][],
     /** 'below': the film carries its own words on screen (the Showroom reels' style), so the page draws its captions
      *  only when the picture is letterboxed (a phone: they sit in the band under it, too small in the film there) and

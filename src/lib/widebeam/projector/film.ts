@@ -93,12 +93,11 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
   for (const ev of ['focusin', 'input', 'click']) card.querySelector('[data-wbp-ask]')?.addEventListener(ev, () => { if (pending) cardFirst(); });
 
   // the <source>s wait in the video's inert <template> (WbpFilm): nothing can be fetched until the first play() moves
-  // them in. A slow line drops the hi tier there first; so does a phone (the 480's screens): when its 480 fails, the
-  // source walk must end on the card, not on the 720.
+  // them in. A phone (the 720's screens) drops the hi tier here: when its 720 fails, the source walk must end on the
+  // card, not on the 1080. A slow line drops it at the first play (below), not at load.
   const pool = film.querySelector<HTMLTemplateElement>('template[data-wbp-sources]')?.content;
-  const downlink = typeof conn?.downlink === 'number' ? conn.downlink : 0;
   const small = !!film.dataset.small && matchMedia(film.dataset.small).matches;
-  const drop = [...(pool?.querySelectorAll<HTMLSourceElement>('source') ?? [])].filter((s) => s.dataset.wbpTier === 'hi' && (small || (downlink > 0 && downlink < 3)));
+  const drop = [...(pool?.querySelectorAll<HTMLSourceElement>('source') ?? [])].filter((s) => s.dataset.wbpTier === 'hi' && small);
   drop.forEach((s) => s.remove());
   const kept = [...(pool?.querySelectorAll<HTMLSourceElement>('source') ?? [])];
   // every source failed (or the file broke): the card, and the next press loads the sources again (an element with no
@@ -155,7 +154,11 @@ export function initFilm(s2: HTMLElement, page: HTMLElement) {
       // preload first, then the sources go in: inserting a <source> into an empty video starts its one source walk, so
       // no load() here (a second one while that walk is loading fetched the file twice, car.ts)
       film.preload = 'auto';
-      film.append(...kept);
+      // a slow line keeps to the light file. Read now, at the first play: at load, Chrome's first guess of the line is
+      // low (about 1.6 Mbit/s in a fresh window) and handed a laptop on a fast line the phone's file, 1 load in 4
+      // (2026-12-06). The 1080 runs at about 0.8 Mbit/s, so the cut is 1.5, not the car film's 3 (car.ts, 1.5 Mbit/s).
+      const dl = typeof conn?.downlink === 'number' ? conn.downlink : 0;
+      film.append(...kept.filter((s) => !(s.dataset.wbpTier === 'hi' && dl > 0 && dl < 1.5)));
     } else if (failed) film.load();
     failed = false;
     started = true;

@@ -590,15 +590,15 @@ test.describe('/widebeam section 2: the film and its title card', () => {
   test.describe('on a phone', () => {
     const { defaultBrowserType: _b, ...iphone } = devices['iPhone 14 Pro'];
     test.use(iphone);
-    test('a failed 480 never falls through to the 720: the card, with Play the film', async ({ page }) => {
+    test('a failed 720 never falls through to the 1080: the card, with Play the film', async ({ page }) => {
       test.setTimeout(60_000);
-      await page.route(/manual-film-480\.mp4/, (r) => r.abort('failed'));
+      await page.route(/manual-film-720\.mp4/, (r) => r.abort('failed'));
       const seen = await watch(page);
       await page.goto('/widebeam/', { waitUntil: 'domcontentloaded' });
       await page.evaluate(() => document.getElementById('manual')?.scrollIntoView());
       await expect.poll(() => cardShown(page), { timeout: 20_000 }).toBe(true);
       await expect(filmKey(page)).toHaveText(projector.film.play);
-      expect(seen.filter((u) => /manual-film-720/.test(u)), 'the 720 on a phone').toEqual([]);
+      expect(seen.filter((u) => /manual-film-1080/.test(u)), 'the 1080 on a phone').toEqual([]);
     });
   });
 
