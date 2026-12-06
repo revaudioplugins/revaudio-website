@@ -4,6 +4,9 @@ Patterns from user corrections. Read at session start before website work.
 
 ## 2026-09-06 - never push until Dan says push clearly
 
+**Superseded 2026-12-06** (Dan, for every partner): a push to main deploys without anyone's word now
+(`revaudio-shared/collaboration/PROTOCOL.md`). Kept as history.
+
 The garage homepage pass went to origin/main as a noindex /garage preview before Dan had
 reviewed it. Dan: "never push until i say to push clearly."
 

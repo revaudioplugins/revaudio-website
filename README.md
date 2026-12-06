@@ -51,6 +51,6 @@ Where a file goes (`src/assets/` or `public/`), the URLs that must never change,
 
 **GitHub Pages**, via `.github/workflows/deploy.yml` (`public/CNAME` = revaudio.net). NOT Vercel: the `vercel.json` still in the repo is stale (wiki `website-update.md`).
 
-A push to `main` is a live deploy, so it follows the team push rule: commit only your own files (`git add -- <paths>`, never `git add .`), and push only when Dan says "push" in the chat. Right before that push: `git pull --rebase`, then `git log origin/main..HEAD`.
+A push to `main` is a live deploy, so it follows the team push rule: commit only your own files (`git add -- <paths>`, never `git add .`), then push once the change is verified; since 2026-12-06 a deploy needs no one's word (`revaudio-shared/collaboration/PROTOCOL.md`). Right before that push: `git pull --rebase`, then `git log origin/main..HEAD`.
 
 Checkout = Paddle Billing, the only store (`site.paddle` in `src/data/site.ts`, price ids in `src/data/plugins.ts`). See wiki `store` (`shared/wiki/pages/store-paddle.md`).
