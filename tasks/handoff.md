@@ -3,8 +3,8 @@
 Claim: CLOSED 2026-12-06, "Wide Beam manual film". Live check (cache-busted, 2026-12-06 ~12:27 IST): /widebeam/ serves
 `data-wbp-capmode="below"` and the new words; manual-film-720 1,141,598 bytes, -480 569,987, manual-voice 520,841, the
 same files the checks ran on. Dan, the same day: "Record under my Splice plan, push and file it": the Splice sounds are
-recorded in revaudio-films `jobs/widebeam-manual/licences.json`; the film is on Drive (WIDE BEAM / "WIDE BEAM - Manual -
-No. 1 Owner's Manual (16x9)" + thumbnail). Files: `public/widebeam/manual-film-480.mp4`, `manual-film-720.mp4`, `manual-voice.mp4`,
+recorded in revaudio-films `jobs/widebeam-manual/licences.json`; the film is on Drive (WIDE BEAM / "WIDE BEAM - Tutorial -
+No. 1 Owner's Manual (16x9)", renamed from "Manual" the same day: Tutorial is the house purpose + thumbnail). Files: `public/widebeam/manual-film-480.mp4`, `manual-film-720.mp4`, `manual-voice.mp4`,
 `src/assets/widebeam/manual-film-poster.jpg`, `manual-film-end.jpg`, `src/data/widebeam.ts` (projector.film: cues, captions),
 `src/components/widebeam/projector/WbpFilm.astro` (data-wbp-capmode, the header note), `src/styles/widebeam/projector/s2.css`
 (one rule), this entry.
