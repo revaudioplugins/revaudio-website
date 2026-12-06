@@ -10,12 +10,19 @@ Claim: OPEN, "Wide Beam manual film". Files: `public/widebeam/manual-film-480.mp
 - The film carries its own words, so `film.captions: 'below'`: the page draws captions only in a phone's letterbox band
   under the picture, never over it (a laptop shows the film's own words). The cues are the take's sentences on the film
   clock and still make the screen-reader transcript.
-- Weight (crf 32): 720 1.62 MB (was 0.73), 480 0.90 MB (was 0.35), voice 0.52 MB (was 0.085; stereo, the width demos
-  need it). The page plan's whole-visit bars (3.3 MB laptop, 1.8 MB phone) were set with the 13 s stand-in.
-- Checks: `tests/widebeam.spec.ts` chromium 42 passed / 1 skipped, mobile-safari 38 passed / 5 skipped (this branch,
-  local build + preview). Local dev at 1312x734 and 390x844: the film plays (480 picked by headless Chrome), no caption
-  over the picture on the laptop, the caption in the band on the phone, no page errors. Not checked: a real iPhone, the
-  720 path in a real browser on a fast line, the sound by ear.
+- Weight: 720 1.14 MB (crf 36; was 0.73), 480 0.57 MB (crf 37; was 0.35), voice 0.52 MB (was 0.085; stereo, the width
+  demos need it; loaded only on a tap). G11 on a production build (astro preview): full visit 3.20 MB / bar 3.30 (L1141,
+  L1440), 1.73 MB / bar 1.80 (P390), first view unchanged; main with the stand-in: 2.80 / 1.50 (same gate, same day).
+  At crf 32/35 the branch failed (3.65 MB, then exactly 3.30). G11's other rows (CLS 0.097 at L1141, the face-art and
+  tutorial rows written for the old page) fail on main too.
+- Dan watched the cut (2026-12-06: "It's good, run the checks"). Checks on the production build: real headed Chrome at
+  1312x734, no navigator.connection (a fast line; localhost makes Chrome guess a slow one): the 720 plays to the end;
+  "Tap for sound" restarts the film with the sound (the page's design) and the sound runs a steady 90-110 ms behind the
+  picture for the whole film (the start latency, never drifting; film.ts re-syncs past 200 ms). Tests: chromium +
+  mobile-safari 80 passed / 6 skipped. Poster = the film at 2.95 s (title and first line complete).
+- Still open before live: the Splice licence ids of the film's whoosh, click and switch (Dan's call, house-wide).
+- Local dev at 1312x734 and 390x844: no caption over the picture on the laptop, the caption in the band on the phone,
+  no page errors. Not checked: a real iPhone.
 - Goes to main and live only on Dan's word (a push to main is a deploy).
 
 ## 2026-11-30 — BUNDLES shows the bundle's page; category keys never cover each other's letters (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the deploy word)
