@@ -6,8 +6,6 @@ name: Site watch (live)
 # Details and the off switch: site-watch/README.md.
 
 on:
-  push: # TEMP (branch proof run, a red control mail): remove before the merge to main
-    branches: [feat/site-watch]
   workflow_run:
     workflows: ["Deploy to GitHub Pages"]
     types: [completed]
@@ -44,7 +42,7 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # the two secrets live in this environment, which only main (and, while it exists, feat/site-watch) may use:
+    # the two secrets live in this environment, which only main may use:
     # a workflow pushed on any other branch (a fixer's claude/* branch included) cannot read them
     environment: site-watch
     env:
@@ -58,7 +56,7 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'push' && 'feat/site-watch' || 'main' }} # TEMP: just `main` after the merge
+          ref: main
           persist-credentials: false
 
       - name: Setup Node

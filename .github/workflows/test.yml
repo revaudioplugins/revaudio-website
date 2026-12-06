@@ -3,7 +3,7 @@ name: Smoke test
 on:
   pull_request:
   push:
-    branches: [main, feat/site-watch] # TEMP feat/site-watch: prove the smoke fix on GitHub's runner; remove before the merge
+    branches: [main]
 
 jobs:
   smoke:
