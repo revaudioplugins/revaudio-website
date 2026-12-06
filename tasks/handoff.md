@@ -1,6 +1,10 @@
-## 2026-12-06 — WIDE BEAM: the Owner's Manual film replaces the stand-in in section 2 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` (worktree `.claude/worktrees/widebeam-manual-film`), pushed, NOT on main, NOT live
+## 2026-12-06 — WIDE BEAM: the Owner's Manual film replaces the stand-in in section 2 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` (worktree `.claude/worktrees/widebeam-manual-film`) — ON MAIN + LIVE 2026-12-06 on Dan's "push" (`e8e15a4`, fast-forward from `32af882`; deploy 47638161462 and smoke 47638161352 green)
 
-Claim: OPEN, "Wide Beam manual film". Files: `public/widebeam/manual-film-480.mp4`, `manual-film-720.mp4`, `manual-voice.mp4`,
+Claim: CLOSED 2026-12-06, "Wide Beam manual film". Live check (cache-busted, 2026-12-06 ~12:27 IST): /widebeam/ serves
+`data-wbp-capmode="below"` and the new words; manual-film-720 1,141,598 bytes, -480 569,987, manual-voice 520,841, the
+same files the checks ran on. Dan, the same day: "Record under my Splice plan, push and file it": the Splice sounds are
+recorded in revaudio-films `jobs/widebeam-manual/licences.json`; the film is on Drive (WIDE BEAM / "WIDE BEAM - Manual -
+No. 1 Owner's Manual (16x9)" + thumbnail). Files: `public/widebeam/manual-film-480.mp4`, `manual-film-720.mp4`, `manual-voice.mp4`,
 `src/assets/widebeam/manual-film-poster.jpg`, `manual-film-end.jpg`, `src/data/widebeam.ts` (projector.film: cues, captions),
 `src/components/widebeam/projector/WbpFilm.astro` (data-wbp-capmode, the header note), `src/styles/widebeam/projector/s2.css`
 (one rule), this entry.
@@ -20,10 +24,9 @@ Claim: OPEN, "Wide Beam manual film". Files: `public/widebeam/manual-film-480.mp
   "Tap for sound" restarts the film with the sound (the page's design) and the sound runs a steady 90-110 ms behind the
   picture for the whole film (the start latency, never drifting; film.ts re-syncs past 200 ms). Tests: chromium +
   mobile-safari 80 passed / 6 skipped. Poster = the film at 2.95 s (title and first line complete).
-- Still open before live: the Splice licence ids of the film's whoosh, click and switch (Dan's call, house-wide).
+- Still open: the plugin's MANUAL button opens the product page, not `#manual` (WideBeam `Source/ui/info.js` MANUAL_URL, a plugin build).
 - Local dev at 1312x734 and 390x844: no caption over the picture on the laptop, the caption in the band on the phone,
   no page errors. Not checked: a real iPhone.
-- Goes to main and live only on Dan's word (a push to main is a deploy).
 
 ## 2026-11-30 — BUNDLES shows the bundle's page; category keys never cover each other's letters (Claude Code `revaudio-14 [c95bb5]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the deploy word)
 
