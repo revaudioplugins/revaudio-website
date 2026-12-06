@@ -34,6 +34,10 @@ Claim: CLOSED at the push, 2026-12-06. Files: `public/widebeam/manual-film-1080.
   first-view bars unchanged. Production build (astro preview): L1141 5.31 / 6.00, L1440 5.51 / 6.00, P390 2.68 / 3.00,
   first view 1.70 / 1.90 and 0.87 / 1.00. The face-art and CLS 0.0975 rows fail as they did on main before this.
 - Tests: `tests/widebeam.spec.ts` 80 passed, 6 skipped (Chrome + iPhone Safari), on the build of this commit.
+- Then the captions (Dan: "very far back and blurry", then of five looks on his bench: "glow", "push"): the film's
+  captions are drawn above its film print with a soft dark glow. The 1080 (3.52 MB) and 720 (1.56 MB) and the poster
+  re-encoded from that cut; the voice and the page cues unchanged. Tests 80 passed again; both files are lighter than
+  the ones G11 measured, so its rows stand.
 
 ## 2026-12-06 — WIDE BEAM: the Owner's Manual film replaces the stand-in in section 2 (Claude Code "Wide Beam manual film", Dan's Mac, Opus 5.5) — branch `feat/widebeam-manual-film` (worktree `.claude/worktrees/widebeam-manual-film`) — ON MAIN + LIVE 2026-12-06 on Dan's "push" (`e8e15a4`, fast-forward from `32af882`; deploy 47638161462 and smoke 47638161352 green)
 
