@@ -10,7 +10,7 @@ page also serves /the-ac and every other plugin page), this entry. Pages: /revli
 
 ## 2026-12-07 — The crane door: it slams in now, and its buy area moved onto a card in the window (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
-Claim: CLOSED 2026-12-07 — on main `8cfadbd`, LIVE (Deploy 47835012817 + Smoke 47835012756 green; both pages serve the card). Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
+Claim: OPEN again 2026-12-07 (same session): Dan asked for "3 wacky designs for the door" on top of this one; options first, the drop stays. Before that: CLOSED — on main `8cfadbd`, LIVE (Deploy 47835012817 + Smoke 47835012756 green; both pages serve the card). Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
 area), `src/components/CraneDropZone.astro` (its door clone, parity rule), `src/assets/plugins/revlimiter-buy-patch-solid.png`
 (new: the patch outline with its stains filled, the opaque paper's mask), `DESIGN.md` §6, this entry. Pages: /revlimiter,
 /radio-roulette (the one component).
