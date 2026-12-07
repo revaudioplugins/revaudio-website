@@ -638,3 +638,16 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   product page like a reader.
 - On Dan's Mac only `webkit-2336` is installed, which the repo's own `node_modules` Playwright asks for; the npx
   copies want 2388 / 2395. Rule: run phone checks with `NODE_PATH=<repo>/node_modules` (no `playwright install`).
+
+## 2026-12-07 — Crane door rounds: a bench apply ships the bench; masks, not filters, for wear
+- **"Apply bench" = exactly the bench.** Dan's door-bench layout put BUY NOW under the first screen; I asked, he picked
+  my recommended fix (BUY NOW above the number, smaller), and on the live page said "it's not what I did in the bench".
+  Rule: build what he benched. A trade-off (fold, size) gets one line with numbers; the recommendation stays his layout.
+- **Worn paint on the moving rig = CSS masks.** `filter: url(#rc-worn-buy)` drew the BUY NOW letters blurred in WebKit
+  (already live that way); a mask carries the wear sharp in both engines. A mask PNG needs an ALPHA channel: a plain
+  grayscale PNG masks nothing (the browser reads alpha). Two masks on one layer: set `mask-composite: intersect` /
+  `-webkit-mask-composite: source-in` AFTER the `mask` shorthand, which resets it.
+- **Lenis eats the wheel.** A scrollable panel on a page with Lenis (every page, `src/lib/motion.ts`) needs
+  `data-lenis-prevent`, or the wheel scrolls the page instead (the /doorlab panel, 2026-12-07).
+- **The bench's Copy CSS lists only drags.** Slider work in a bench lab panel lives in `window.__benchLab()` and the
+  page's localStorage: read it from the open tab before saying "nothing changed".
