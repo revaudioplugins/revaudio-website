@@ -2,8 +2,7 @@
 
 Claim: CLOSED 2026-12-07 at the push — main `2bce96d`, LIVE (Deploy 47917475795 green; revaudio.net serves `features--tags` on
 /radio-roulette + /revlimiter, not /the-ac; the font file 200, 52,924 bytes; both pages opened in Dan's Chrome). Smoke
-47917475743: still running at the wrap (28 min; the day's other runs took 8-21 min), the next session
-checks it: `gh run view 47917475743`. The crane session's `93aeb1d` (its window note in RevAudio Showroom) sits on top. Files `src/pages/[slug].astro` (the features section's styles only), `src/data/plugins.ts`
+47917475743: success (2026-12-07, after the wrap). The crane session's `93aeb1d` (its window note in RevAudio Showroom) sits on top. Files `src/pages/[slug].astro` (the features section's styles only), `src/data/plugins.ts`
 (a flag on RevLimiter + Radio Roulette), `src/styles/fonts.css` + `src/styles/fonts/revaudio-showroom*.woff2` and its OFL
 text, `DESIGN.md` §3 + this entry. Dan: "polish the design of the card itself, give me 5 options" -> bench
 https://claude.ai/artifact/AVYXgSmQwPiALRgdDfmoFT (A open, B lit pair, C stencil number, D walnut board, E parts tag) ->
@@ -25,6 +24,17 @@ line in Yellowtail.
 - Dan saw it live (both pages opened in his Chrome + live stills https://claude.ai/artifact/KQvxYWEDsvT8zRYPTrJTWF): "nice".
   Checklist 2e ticked (`2bce96d`) on https://claude.ai/artifact/SQH3KGQ5Jg2sN2zsupaLY8, and item 2's last box in the vault plan
   (`~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, untracked, another session's file). Item 2 done.
+- Then Dan: "its okey looks goo but iwant the light there is on the door to come from the other side on those cards".
+  Read as light from the upper right (the door's tube light per `BuyButtonCrane.astro`); built and shown locally, never
+  pushed. Dan: "not from the door side, from the left side, like the light there is on the door already". So the tags
+  are lit from the upper LEFT (the house light): the font's own 3D sides (down-right) stay, the tag's shadow now falls
+  down-right (2px / 6px), the paper is lightest top left (160deg, vignette 44% 42%). The right-lit font try is kept out of
+  the repo (`~/Pictures/project-renders/revaudio/2026-12-07-whats-inside-card-design/lit-right-tried/`).
+  **Committed, NOT pushed: Dan said "COMMIT DONT PUSH YET"** (2026-12-07). Push = his word.
+- Next (Dan, same message): "I want ... every tag will be different. Right now all the tags are the same." Three
+  directions are being built on a bench (`.../tag-variants/`: A same tag, different lives; B a box of mixed tags; C hung
+  by hand), each designed, critiqued and fixed by agents; Dan picks one, then it goes into `[slug].astro` keyed by a
+  `data-v` per card.
 
 ## 2026-12-07 — The crane door, round 7: the stripes' wear from Dan's own bench (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 

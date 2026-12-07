@@ -762,7 +762,9 @@ const altShots = hasStage
      docs/worn-paper.md, a punched end with a brass eyelet, one hung on each part. The title is in RevAudio Showroom
      (see-through caps; the manila shows through the letters via the palettes in fonts.css), the line is a note
      handwritten in Yellowtail. With motion on, a tag out of focus sits in shade and hangs a little crooked; the one in
-     focus comes into the light and hangs straight. Ink #1e140a on the paper measured >= 5:1, in shade too.
+     focus comes into the light and hangs straight. The light is the house light and the door's, from the upper left
+     (Dan, 2026-12-07): the letters' 3D sides and the tag's shadow fall down-right, the paper is lightest top left.
+     Ink #1e140a on the paper measured >= 5:1, in shade too.
      `.walk-copy` in the selectors lifts them over the motion rules above (html.motion-ok ... .walk-step.active). */
   .features--tags .walk-copy .walk-step {
     --hx: 1.6rem;
@@ -774,7 +776,7 @@ const altShots = hasStage
     border-radius: 0;
     padding: 1.5rem 1.6rem 1.35rem 3.5rem;
     margin-bottom: 1.1rem;
-    filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.45)) drop-shadow(0 7px 8px rgba(0, 0, 0, 0.28));
+    filter: drop-shadow(2px 2px 1.5px rgba(0, 0, 0, 0.45)) drop-shadow(6px 7px 8px rgba(0, 0, 0, 0.28));
     rotate: -0.8deg;
   }
   .features--tags .walk-copy .walk-step:nth-child(even) { rotate: 0.7deg; }
@@ -797,8 +799,8 @@ const altShots = hasStage
       linear-gradient(96deg, transparent 61%, rgba(255, 245, 220, 0.26) 61.3%, rgba(70, 45, 15, 0.16) 61.8%, transparent 62.6%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .1  .55 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='120' preserveAspectRatio='none'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .08' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .28  0 0 0 0 .1  .9 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0 / 100% 100%,
-      radial-gradient(ellipse at 52% 46%, transparent 50%, rgba(120, 82, 30, 0.5) 100%),
-      linear-gradient(172deg, #dcc596, #cdb07a);
+      radial-gradient(ellipse at 44% 42%, transparent 50%, rgba(120, 82, 30, 0.5) 100%),
+      linear-gradient(160deg, #dcc596, #cdb07a);
   }
   .features--tags .walk-copy .walk-step::after { background: rgba(16, 11, 6, 0.17); opacity: 0; }
   :global(html.motion-ok) .features--tags .walk-copy .walk-step { transition: rotate 0.6s var(--ease-settle); }

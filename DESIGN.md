@@ -77,6 +77,9 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   The line is a handwritten note in Yellowtail 1.6rem (phone 1.42rem), ink `#1e140a`. Focus (motion on, laptop): the
   tag out of focus sits in shade and hangs ~0.8deg crooked, the one in focus comes into the light and hangs straight;
   phones: half shade, every tag full strength. Ink on paper measured >= 5:1 in shade. `html.hc`: plain panel, Bebas + Inter.
+  The light is the house's and the crane door's, from the upper left (Dan, 2026-12-07, after a right-lit try: "not from
+  the door side, from the left side, like the light there is on the door already"): the letters' 3D sides and the tag's
+  shadow fall down-right, the paper is lightest top left.
 - Script accent: Yellowtail (retro car-badge script), `--brass-bright` with a soft amber glow, for ONE short
   line under a section title, never body copy. First use: the /gas "Hear it" line "Hit play. Give it gas."
   (2026-10-19, picked over a marker and a typewriter look: "shorter and sexier").
