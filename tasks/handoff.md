@@ -1,3 +1,14 @@
+## 2026-12-07 — "What's inside" cards become parts tags in the Showroom's fonts (site review round 1, item 2, round 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
+
+Claim: OPEN 2026-12-07 — files `src/pages/[slug].astro` (the features section's styles only), `src/data/plugins.ts`
+(a flag on RevLimiter + Radio Roulette), `src/styles/fonts.css` + `src/styles/fonts/revaudio-showroom*.woff2` and its OFL
+text, `DESIGN.md` §3 + this entry. Dan: "polish the design of the card itself, give me 5 options" -> bench
+https://claude.ai/artifact/AVYXgSmQwPiALRgdDfmoFT (A open, B lit pair, C stencil number, D walnut board, E parts tag) ->
+"okey E parts but lets use a hand right font of the showroom and the new font we made today" -> round 2 on the same
+page -> "yellow tail ... show it on the page yellow tail". So: the worn manila parts tag (`docs/worn-paper.md`), title
+in RevAudio Showroom (today's Showroom caps font, revaudio-films `toolkit/creative-team/jobs/2026-12-07-vintage-font`),
+line in Yellowtail.
+
 ## 2026-12-07 — The crane door, round 3: Dan's door bench moves (race number up and centred, BUY NOW centred under it, stripes up and thicker) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
 Claim: CLOSED 2026-12-07 — main `c684aa8` (on `d144ab4`), LIVE (Deploy 47909581037 + Smoke 47909581077 green; revaudio.net serves it,
