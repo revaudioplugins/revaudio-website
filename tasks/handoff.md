@@ -11,7 +11,9 @@ line in Yellowtail.
 
 ## 2026-12-07 — The crane door, round 4: Dan's bench layout exactly (BUY NOW back under the race number) + the race number worn (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
-Claim: OPEN. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro`, `src/assets/plugins/revlimiter-number-{wear,ink-wear,grime}.png` (new), this entry.
+Claim: CLOSED 2026-12-07 — main `76565b0`, LIVE (Deploy 47917456286 + Smoke 47917456509 green; revaudio.net serves it, checked at
+1312x734 in Chrome and in Dan's Chrome: BUY NOW 703-795 px, number 592-694 px, worn masks on; WebKit renders the worn number). Not seen:
+a real phone; Dan's look (checklist 1d). Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro`, `src/assets/plugins/revlimiter-number-{wear,ink-wear,grime}.png` (new), this entry.
 - On the live page after round 3 Dan: "But it's not what I did in the bench" -> "show me my bench exactly" -> "lets polish with what i did
   in the banch, polish the number make it a wear a bit" -> "apply door bench SHOW IT ON THE PAGE". So pick A (round 3) is undone:
   BUY NOW back at 50.11% / 85.72%, width 57% (his bench; under the first screen on laptops, his call after it was shown twice).
