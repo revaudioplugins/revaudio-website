@@ -45,6 +45,9 @@ import masterImg from '../assets/plugins/revlimiter-crane-master.png';   // door
 import hookImg from '../assets/plugins/revlimiter-crane-hook.png';       // chain strip + swivel + hook
 import ringImg from '../assets/plugins/revlimiter-door-ring.png';        // the door's lifting ring
 import paperImg from '../assets/plugins/revlimiter-buy-patch-solid.png'; // the patch's outline with its stains filled: opaque paper (BUY NOW + the window card)
+import numWearImg from '../assets/plugins/revlimiter-number-wear.png';      // race number: paint chipped to the metal (alpha mask, Dan's "light" wear, 2026-12-07)
+import numInkImg from '../assets/plugins/revlimiter-number-ink-wear.png';   // race number: the digits' black chipped and scratched (alpha mask)
+import numGrimeImg from '../assets/plugins/revlimiter-number-grime.png';    // race number: dirt in the rim (multiply)
 import chainImg from '../assets/plugins/revlimiter-chain.png';
 import wearImg from '../assets/plugins/revlimiter-wear.png';
 
@@ -68,7 +71,7 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
 <div
   class="crane-buy"
   data-crane-buy
-  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src});`}
+  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src}); --numwear-url:url(${numWearImg.src}); --numink-url:url(${numInkImg.src}); --numgrime-url:url(${numGrimeImg.src});`}
 >
   <div class="crane-stage" data-crane-stage>
     <div class="revcrane-grade">
@@ -542,6 +545,20 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
     background: #f1e9d8;
     box-shadow: inset 0 0 0 1.1cqw #f1e9d8, inset 0 0 0 1.6cqw #141110;
     -webkit-text-stroke: 0px currentColor;
+    /* worn paint (Dan, door bench 2026-12-07, "light"): chips to the metal, mostly in the
+       rim; a mask, not a filter (Safari blanks filtered layers on the moving rig) */
+    -webkit-mask: var(--numwear-url) center / 100% 100% no-repeat;
+            mask: var(--numwear-url) center / 100% 100% no-repeat;
+  }
+  .rc-price::after {                  /* dirt settled in the rim */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--numgrime-url) center / 100% 100% no-repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+    pointer-events: none;
   }
 
   .rc-now {
@@ -551,6 +568,8 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
     letter-spacing: -0.01em;
     margin-top: 1.2cqw;
     color: #141110;
+    -webkit-mask: var(--numink-url) center / 100% 100% no-repeat;     /* the digits' black chipped and scratched */
+            mask: var(--numink-url) center / 100% 100% no-repeat;
   }
 
   .rc-now::first-letter {
@@ -815,9 +834,9 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
      his pick of three "wacky" doors); the patch art no longer shows. */
   .rc-buysq {
     position: absolute;
-    left: 50.11%;                        /* centred (Dan's door bench, 2026-12-07); between the window and the race */
-    top: 59.25%;                         /* number, clear of the handle (8-27.5% wide), so it stays on the first */
-    width: 40%;                          /* screen: his pick "A" of three (his bench put it under the number, below the fold) */
+    left: 50.11%;                        /* door bench (Dan, 2026-12-07): centred, under the race number */
+    top: 85.72%;
+    width: 57%;
     aspect-ratio: 620 / 237;
     transform: translate(-50%, -50%);
     opacity: 1;

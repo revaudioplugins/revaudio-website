@@ -9,6 +9,18 @@ page -> "yellow tail ... show it on the page yellow tail". So: the worn manila p
 in RevAudio Showroom (today's Showroom caps font, revaudio-films `toolkit/creative-team/jobs/2026-12-07-vintage-font`),
 line in Yellowtail.
 
+## 2026-12-07 — The crane door, round 4: Dan's bench layout exactly (BUY NOW back under the race number) + the race number worn (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
+
+Claim: OPEN. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro`, `src/assets/plugins/revlimiter-number-{wear,ink-wear,grime}.png` (new), this entry.
+- On the live page after round 3 Dan: "But it's not what I did in the bench" -> "show me my bench exactly" -> "lets polish with what i did
+  in the banch, polish the number make it a wear a bit" -> "apply door bench SHOW IT ON THE PAGE". So pick A (round 3) is undone:
+  BUY NOW back at 50.11% / 85.72%, width 57% (his bench; under the first screen on laptops, his call after it was shown twice).
+- The worn number, picked "Light" of None/Light/Medium/Heavy on /doorlab: masks, no filters (Safari, moving rig). `.rc-price` /
+  `.dz-price` masked by `revlimiter-number-wear.png` (chips to the metal, mostly in the rim, ~2.4% of the disc); `.rc-now` / `.dz-now`
+  by `revlimiter-number-ink-wear.png` (the black chipped + 2 scratches); `::after` = `revlimiter-number-grime.png` multiplied at .5
+  (dirt in the rim). Textures generated (numpy, seeded) at 512 px, shipped at 256 px (20 / 10 / 53 KB). Generator: session scratchpad
+  `gen_numwear2.py` (not kept); candidates in git-excluded `src/assets/_doorwear/`.
+
 ## 2026-12-07 — The crane door, round 3: Dan's door bench moves (race number up and centred, BUY NOW centred under it, stripes up and thicker) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
 Claim: CLOSED 2026-12-07 — main `c684aa8` (on `d144ab4`), LIVE (Deploy 47909581037 + Smoke 47909581077 green; revaudio.net serves it,

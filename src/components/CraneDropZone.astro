@@ -30,6 +30,9 @@ import masterImg from '../assets/plugins/revlimiter-crane-master.png';
 import hookImg from '../assets/plugins/revlimiter-crane-hook.png';
 import ringImg from '../assets/plugins/revlimiter-door-ring.png';
 import paperImg from '../assets/plugins/revlimiter-buy-patch-solid.png';
+import numWearImg from '../assets/plugins/revlimiter-number-wear.png';      // race number: paint chipped to the metal (alpha mask, Dan's "light" wear, 2026-12-07)
+import numInkImg from '../assets/plugins/revlimiter-number-ink-wear.png';   // race number: the digits' black chipped and scratched (alpha mask)
+import numGrimeImg from '../assets/plugins/revlimiter-number-grime.png';    // race number: dirt in the rim (multiply)
 import chainImg from '../assets/plugins/revlimiter-chain.png';
 import wearImg from '../assets/plugins/revlimiter-wear.png';
 
@@ -49,7 +52,7 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
 <section
   class="crane-dropzone"
   data-crane-dropzone
-  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src});`}
+  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src}); --numwear-url:url(${numWearImg.src}); --numink-url:url(${numInkImg.src}); --numgrime-url:url(${numGrimeImg.src});`}
 >
   <div class="dz-stage" data-dz-stage>
     <div class="dz-shake" data-dz-shake>
@@ -322,6 +325,18 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
     gap: 1.3cqw;
     background: #f1e9d8;
     box-shadow: inset 0 0 0 1.1cqw #f1e9d8, inset 0 0 0 1.6cqw #141110;
+    -webkit-mask: var(--numwear-url) center / 100% 100% no-repeat;   /* worn paint, = .rc-price */
+            mask: var(--numwear-url) center / 100% 100% no-repeat;
+  }
+  .dz-price::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--numgrime-url) center / 100% 100% no-repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+    pointer-events: none;
   }
 
   .dz-now {
@@ -331,6 +346,8 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
     letter-spacing: -0.01em;
     margin-top: 1.2cqw;
     color: #141110;
+    -webkit-mask: var(--numink-url) center / 100% 100% no-repeat;     /* the digits' black chipped, = .rc-now */
+            mask: var(--numink-url) center / 100% 100% no-repeat;
   }
 
   .dz-now::first-letter {
@@ -403,9 +420,9 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
   /* BUY NOW square — same geometry as the top card, no light layers */
   .dz-buysq {
     position: absolute;
-    left: 50.11%;                        /* centred (Dan's door bench, 2026-12-07); between the window and the race */
-    top: 59.25%;                         /* number, clear of the handle (8-27.5% wide), so it stays on the first */
-    width: 40%;                          /* screen: his pick "A" of three (his bench put it under the number, below the fold) */
+    left: 50.11%;                        /* door bench (Dan, 2026-12-07): centred, under the race number */
+    top: 85.72%;
+    width: 57%;
     aspect-ratio: 620 / 237;
     transform: translate(-50%, -50%);
     opacity: 1;
