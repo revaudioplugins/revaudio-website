@@ -36,6 +36,8 @@ Claim: CLOSED 2026-12-07 at the push. Files: `src/assets/plugins/revlimiter-stri
   rendered by the bench's own function in headless Chrome: its data URL hashes the same as in his tab (sha256 0e3d6d3e...).
   21 KB (was 50). Also on the bench: `data-lenis-prevent` on its panel (Lenis took the wheel, the panel couldn't scroll).
 - Checks: Chrome + WebKit 1312, the page renders the same as the bench; smoke 50/50.
+- Dan: "seen" (2026-12-07, live `497ae87`): item 1 of the site review is done (checklist 1d ticked). The bench /doorlab
+  stays (git-excluded) for later rounds; its candidates sit in `src/assets/_doorwear/` (git-excluded).
 
 ## 2026-12-07 — The crane door, round 6: BUY NOW and the stripes wear a bit too (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
