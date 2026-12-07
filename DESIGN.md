@@ -67,11 +67,22 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   bench, 2026-12-07: "shorter and bolder and bigger ... punchier"): the title is the hook in Bebas 2.6rem (phone
   2.05rem; Bebas has one weight, so its weight is its size), one line under it in Inter 600 at 1.2rem (phone 1.08rem),
   36ch. The copy is cut to fit: a hook title and one or two short sentences, every claim one the card made before.
+  **Then the cards became parts tags** (plugins.ts `tagFeatures`, same two pages; Dan, 2026-12-07: "polish the design
+  of the card itself, give me 5 options", picked E of open / lit pair / stencil number / walnut board / parts tag on
+  https://claude.ai/artifact/AVYXgSmQwPiALRgdDfmoFT, then "use a hand write font of the showroom and the new font we
+  made today" and "yellow tail"): each card is the worn manila parts tag of `docs/worn-paper.md` (punched end, brass
+  eyelet, rough edge, grain), one hung on each part. Title in **RevAudio Showroom** (the Showroom's caps font, an OFL
+  build of Chicle made for Sound Lesson No. 33: see-through letters, outline ring, 3D side; `fonts.css` palettes
+  `--tag-on` / `--tag-off` paint the letter in the manila so the paper shows through), uppercase, 2.6rem (phone 2.05rem).
+  The line is a handwritten note in Yellowtail 1.6rem (phone 1.42rem), ink `#1e140a`. Focus (motion on, laptop): the
+  tag out of focus sits in shade and hangs ~0.8deg crooked, the one in focus comes into the light and hangs straight;
+  phones: half shade, every tag full strength. Ink on paper measured >= 5:1 in shade. `html.hc`: plain panel, Bebas + Inter.
 - Script accent: Yellowtail (retro car-badge script), `--brass-bright` with a soft amber glow, for ONE short
   line under a section title, never body copy. First use: the /gas "Hear it" line "Hit play. Give it gas."
   (2026-10-19, picked over a marker and a typewriter look: "shorter and sexier").
   Second use: the GAS 2 page's "Fill it up." as a signature under the hero button (§7), tilted -6deg,
-  offset right. Still ONE script line per screen. A nameplate ON a prop is not a line: the GAS 2 radio's grille
+  offset right. Still ONE script line per screen. A note written ON a prop is not a line either: the What's inside
+  parts tags carry one handwritten Yellowtail note each, in ink, no glow (above; Dan's pick 2026-12-07). A nameplate ON a prop is not a line: the GAS 2 radio's grille
   badge "Play me" (Dan 2026-10-24, picked with this rule flagged, "like a Marshall"): embroidered IN the radio photo
   itself, fine satin stitch sunk into the weave, rising to the right, click = play, no hover move. Dan 2026-10-26: CSS / SVG
   stitches "look like CSS"; texture on a photographed prop is baked into the photo asset, never drawn over it.

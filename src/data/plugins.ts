@@ -183,6 +183,10 @@ export interface Plugin {
    *  what the control does (Inter 600, 1.2rem). Dan's pick B, site review 2026-12-07 ("shorter and bolder and
    *  bigger ... punchier"); the copy was cut to fit it. Other [slug] plugins keep the plain cards. */
   boldFeatures?: boolean;
+  /** "What's inside" cards as worn manila parts tags (docs/worn-paper.md): the title in RevAudio Showroom (the
+   *  Showroom's see-through caps), the line handwritten in Yellowtail. Dan's pick E of five, then the Showroom's
+   *  fonts (site review 2026-12-07, bench https://claude.ai/artifact/AVYXgSmQwPiALRgdDfmoFT). Needs boldFeatures. */
+  tagFeatures?: boolean;
   /** Free-trial CTA target (the Downloads portal). When set, the product page
    *  mounts the trial stamp between the title and the buy card. */
   trialUrl?: string;
@@ -300,6 +304,7 @@ export const plugins: Plugin[] = [
     trialUrl: 'https://revlimiter-license.revaudio.workers.dev/download',
     craneBuy: true,
     boldFeatures: true,
+    tagFeatures: true,
     tutorialVideo: {
       title: "Driver's Manual",
       youtubeId: 'FpfADJeny2g',
@@ -393,6 +398,7 @@ export const plugins: Plugin[] = [
     trialUrl: 'https://revlimiter-license.revaudio.workers.dev/download',
     craneBuy: true,
     boldFeatures: true,
+    tagFeatures: true,
     tutorialVideo: {
       title: "Driver's Manual",
       youtubeId: 'qN0hMYFQAik',

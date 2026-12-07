@@ -473,3 +473,26 @@
   src: url(./fonts/yellowtail-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+/* RevAudio Showroom (2026-12-07): the Showroom's caps font, an OFL build of Chicle (old-poster letters) with colour
+   layers: see-through letters, an outline ring and a 3D side (revaudio-films toolkit/creative-team/jobs/
+   2026-12-07-vintage-font). This file is that build cut to capitals, digits and punctuation (pyftsubset): it only sets
+   uppercase lines, the What's inside parts tags (Dan's pick, site review 2026-12-07). Licence: fonts/RevAudioShowroom-OFL.txt.
+   Its palettes: layer 0 = the 3D side's ink edge, 1 = the 3D side, 2 = the letter in the ground's colour (that makes it
+   see-through), the ring = the text colour. --tag-on / --tag-off set them for the manila tag, lit and in shade. */
+@font-face {
+  font-family: 'RevAudio Showroom';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/revaudio-showroom-caps.woff2) format('woff2');
+}
+@font-palette-values --tag-on {
+  font-family: 'RevAudio Showroom';
+  base-palette: 0;
+  override-colors: 0 #1e140a, 1 #8c7450, 2 rgba(216, 193, 143, 0.9);
+}
+@font-palette-values --tag-off {
+  font-family: 'RevAudio Showroom';
+  base-palette: 0;
+  override-colors: 0 #1e140a, 1 #7a6545, 2 rgba(182, 162, 120, 0.9);
+}

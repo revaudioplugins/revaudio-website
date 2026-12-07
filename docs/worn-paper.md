@@ -1,6 +1,6 @@
 # Worn paper: the parts tag and the index card
 
-**Status: saved for a future site update, not on any page.** Dan, 2026-11-24, on the home TV's cart keys bench
+**Status: the parts tag is live as the "What's inside" cards on /revlimiter and /radio-roulette (Dan's pick, 2026-12-07; `[slug].astro` `.features--tags`, sized up and in the Showroom's fonts, DESIGN.md §3). The index card is still saved for later.** Dan, 2026-11-24, on the home TV's cart keys bench
 (`/__wwcart`, round 2): "I like the wearing text and the wearing tag ... make sure that you save it for future updates in
 the website." The TV took Fastext for its Product page / Add to cart keys for now (`WordWall.astro`); this look waits for
 its place. It is the garage's own paper: the cart drawer is "the parts counter", and a parts tag is what hangs on a part.
