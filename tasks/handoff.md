@@ -26,6 +26,19 @@ line in Yellowtail.
   Checklist 2e ticked (`2bce96d`) on https://claude.ai/artifact/SQH3KGQ5Jg2sN2zsupaLY8, and item 2's last box in the vault plan
   (`~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, untracked, another session's file). Item 2 done.
 
+## 2026-12-07 — The crane door, round 6: BUY NOW and the stripes wear a bit too (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
+
+Claim: CLOSED 2026-12-07 at the push. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro`,
+`src/assets/plugins/revlimiter-{buy-wear,buy-ink-wear,stripe-wear}.png` (new), this entry.
+- Dan: "BUY NOW should be wear a bit as well also the line". Same light wear as the number, masks only: the plate
+  (`::before`, its shadow and the hover wash) by `revlimiter-buy-wear.png` (chips at the plate's edge, ~3%), the letters by
+  `revlimiter-buy-ink-wear.png` (~3.4%, one soft scratch), the stripes by `revlimiter-stripe-wear.png` intersected with the
+  door outline (`mask-composite: intersect` / `-webkit-mask-composite: source-in`, set after the shorthand).
+- Found on the way: WebKit drew the BUY NOW letters BLURRED through `filter: url(#rc-worn-buy)` (already so on the live
+  site before this round; headless WebKit, 1141 and 1312 wide). The filter is off the label now; the mask carries the wear.
+  The `#rc-worn-buy` filter element stays in the SVG defs (unused). Checks: Chrome + WebKit render the same, lit and unlit;
+  smoke 50/50.
+
 ## 2026-12-07 — The crane door, round 5: the window note in the house caps font (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
 Claim: CLOSED 2026-12-07 at the push. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro` (the note only), this entry.
