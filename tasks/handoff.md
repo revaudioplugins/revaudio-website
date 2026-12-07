@@ -1,3 +1,13 @@
+## 2026-12-07 — The crane door, round 3: Dan's door bench moves (race number up and centred, BUY NOW centred under it, stripes up and thicker) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
+
+Claim: OPEN. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro` (parity rule), this entry.
+- Dan asked for a bench to move and resize the pieces inside the door: `src/pages/doorlab.astro` (git-excluded, dev only:
+  the real component frozen seated at a 480 px door, the shared bench.js harness + a lab panel for the stripes, fold lines
+  of the live door at 1312x734 / 1312x678 / Safari 1141x636). He pasted its Copy CSS; his full state (deltas + stripes)
+  is kept in `~/Pictures/project-renders/revaudio/2026-12-07-door-bench/`.
+- Baked (px at the 480 x 860.2 door -> % of the door box): price 56/74.8 -> 50.4/70.98, BUY NOW 60/60.6 -> 50.11/85.72,
+  stripes 72.2-74 + 75.6-77.4 -> 68.2-70.9 + 72.5-75.2. Same values in the `.dz-*` clone.
+
 ## 2026-12-07 — "What's inside": shorter, punchier copy in bigger, bolder type (site review round 1, item 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
 
 Claim: CLOSED 2026-12-07 at the push. Files: `src/data/plugins.ts` (`features[]` of RevLimiter and Radio Roulette only: `name`,
