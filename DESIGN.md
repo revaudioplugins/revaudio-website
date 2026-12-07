@@ -80,6 +80,16 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   The light is the house's and the crane door's, from the upper left (Dan, 2026-12-07, after a right-lit try: "not from
   the door side, from the left side, like the light there is on the door already"): the letters' 3D sides and the tag's
   shadow fall down-right, the paper is lightest top left.
+  **Every tag is different** (Dan, 2026-12-07: "I want ... every tag will be different. Right now all the tags are the
+  same", then "Less wear, it's too much wear, and give it also on the fonts"; his pick B of three directions on
+  https://claude.ai/artifact/Y6tCYi9iRUTYVQsBv3aZrj, over A "same tag, different lives" and C "hung by hand"): a box of
+  mixed tag stock, one per card by `data-v` (its place in the list; Radio Roulette uses 1-8): manila, kraft, a white
+  inventory tag with faint rules, buff with a border, grey-green, pink carbon, lemon-ivory, grey board, greasy manila,
+  dove grey, ochre, cream, olive, chipboard, each with its own cut and hole (brass, steel, a paper ring, a plain hole)
+  and light wear. Wear on paper is on the type too: a light print speckle on every title, a pen unevenness in the
+  handwriting, and a stain, fold or fade that crosses words sits above them. Each paper has its own title palettes
+  (`--tag-N-on/-off`, fonts.css). No new words on a tag, no red, no glow; line >= 4.5:1 and title >= 3:1 on every paper,
+  lit and shaded. The bench and its contrast check: `~/Pictures/project-renders/revaudio/2026-12-07-whats-inside-card-design/tag-variants/`.
 - Script accent: Yellowtail (retro car-badge script), `--brass-bright` with a soft amber glow, for ONE short
   line under a section title, never body copy. First use: the /gas "Hear it" line "Hit play. Give it gas."
   (2026-10-19, picked over a marker and a typewriter look: "shorter and sexier").

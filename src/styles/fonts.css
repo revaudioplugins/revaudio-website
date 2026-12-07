@@ -496,3 +496,33 @@
   base-palette: 0;
   override-colors: 0 #1e140a, 1 #7a6545, 2 rgba(182, 162, 120, 0.9);
 }
+/* What's inside tags, one paper per card (data-v): the title's letter fill painted in that paper's colour, lit
+   (-on) and in shade (-off); 0 = the 3D side's ink edge, 1 = the 3D side, 2 = the letter. See [slug].astro. */
+@font-palette-values --tag-1-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #8c7b5a, 2 rgba(214,189,139,.9);}
+@font-palette-values --tag-1-off {font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #77684c, 2 rgba(180,158,116,.9);}
+@font-palette-values --tag-2-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1c120a, 1 #8d6d49, 2 rgba(215,168,113,.9);}
+@font-palette-values --tag-2-off {font-family: 'RevAudio Showroom'; override-colors: 0 #1c120a, 1 #785c3d, 2 rgba(181,141,95,.9);}
+@font-palette-values --tag-3-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1a1c26, 1 #969283, 2 rgba(229,222,201,.9);}
+@font-palette-values --tag-3-off {font-family: 'RevAudio Showroom'; override-colors: 0 #1a1c26, 1 #7f7b6e, 2 rgba(193,186,168,.9);}
+@font-palette-values --tag-4-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #8f8263, 2 rgba(219,199,153,.9);}
+@font-palette-values --tag-4-off {font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #7a6e53, 2 rgba(184,167,128,.9);}
+@font-palette-values --tag-5-on{font-family: 'RevAudio Showroom'; override-colors: 0 #171d1a, 1 #808473, 2 rgba(195,202,176,.9);}
+@font-palette-values --tag-5-off {font-family: 'RevAudio Showroom'; override-colors: 0 #171d1a, 1 #6d6f60, 2 rgba(165,169,147,.9);}
+@font-palette-values --tag-6-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1d1418, 1 #8c7d75, 2 rgba(215,192,180,.9);}
+@font-palette-values --tag-6-off {font-family: 'RevAudio Showroom'; override-colors: 0 #1d1418, 1 #776a63, 2 rgba(183,163,153,.9);}
+@font-palette-values --tag-7-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1e1408, 1 #948c62, 2 rgba(227,215,150,.9);}
+@font-palette-values --tag-7-off{font-family: 'RevAudio Showroom'; override-colors: 0 #1e1408, 1 #7e7754, 2 rgba(191,181,127,.9);}
+@font-palette-values --tag-8-on{font-family: 'RevAudio Showroom'; override-colors: 0 #18130d, 1 #7a7363, 2 rgba(187,176,153,.9);}
+@font-palette-values --tag-8-off {font-family: 'RevAudio Showroom'; override-colors: 0 #18130d, 1 #686153, 2 rgba(158,148,128,.9);}
+@font-palette-values --tag-9-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #7d633e, 2 rgba(193,153,96,.9);}
+@font-palette-values --tag-9-off{font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #6a5536, 2 rgba(163,130,82,.9);}
+@font-palette-values --tag-10-on{font-family: 'RevAudio Showroom'; override-colors: 0 #15181f, 1 #818586, 2 rgba(198,204,206,.9);}
+@font-palette-values --tag-10-off{font-family: 'RevAudio Showroom'; override-colors: 0 #15181f, 1 #6d7072, 2 rgba(168,173,175,.9);}
+@font-palette-values --tag-11-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1e1209, 1 #8c6d50, 2 rgba(215,168,123,.9);}
+@font-palette-values --tag-11-off{font-family: 'RevAudio Showroom'; override-colors: 0 #1e1209, 1 #775d44, 2 rgba(183,143,105,.9);}
+@font-palette-values --tag-12-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #978a6b, 2 rgba(232,213,164,.9);}
+@font-palette-values --tag-12-off{font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #80755c, 2 rgba(195,179,139,.9);}
+@font-palette-values --tag-13-on{font-family: 'RevAudio Showroom'; override-colors: 0 #171609, 1 #7e7c5f, 2 rgba(193,191,146,.9);}
+@font-palette-values --tag-13-off {font-family: 'RevAudio Showroom'; override-colors: 0 #171609, 1 #6b6950, 2 rgba(163,160,122,.9);}
+@font-palette-values --tag-14-on{font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #87795b, 2 rgba(207,186,141,.9);}
+@font-palette-values --tag-14-off {font-family: 'RevAudio Showroom'; override-colors: 0 #1e140a, 1 #73664d, 2 rgba(174,156,118,.9);}

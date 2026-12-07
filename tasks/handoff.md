@@ -33,8 +33,15 @@ line in Yellowtail.
   **Committed, NOT pushed: Dan said "COMMIT DONT PUSH YET"** (2026-12-07). Push = his word.
 - Next (Dan, same message): "I want ... every tag will be different. Right now all the tags are the same." Three
   directions are being built on a bench (`.../tag-variants/`: A same tag, different lives; B a box of mixed tags; C hung
-  by hand), each designed, critiqued and fixed by agents; Dan picks one, then it goes into `[slug].astro` keyed by a
-  `data-v` per card.
+  by hand), each designed, critiqued and fixed by agents (workflow, 9 agents); Dan: "Less wear, it's too much wear, and
+  give it also on the fonts. If there is wear on the page ... it's supposed to be on the fonts" -> round 2 of all three
+  (9 agents; round 1 kept as `dir-X-r1`); C's titles came out grainy and pale in WebKit, so marked not ready. Dan: "B".
+- Built: dir-B's `variants.css` pasted into `[slug].astro`'s scoped style after the tag block (`html.*` wrapped in
+  `:global()`, its `--brass` / `--steel` renamed `--tag-brass` / `--tag-steel` so the site tokens are not shadowed), its 28
+  title palettes appended to `fonts.css`, `data-v={i + 1}` on each `.walk-step` when `tagFeatures`. Checked on the preview
+  (port 8912): Chrome + WebKit 1312x734 both pages: 14 / 8 different papers and palettes, page 1312 wide; WebKit iPhone 13:
+  no tag overflowing, page 390; smoke 50/50 (4321 free). Contrast measured on the bench (same CSS): 88 checks, 0 low.
+  **Committed, NOT pushed** ("COMMIT DONT PUSH YET"). Push = Dan's word.
 
 ## 2026-12-07 — The crane door, round 7: the stripes' wear from Dan's own bench (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
