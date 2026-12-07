@@ -63,6 +63,10 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
 - Display: `--font-display` Bebas Neue (fallback Oswald, Arial Narrow). Headlines are stamped
   into the wall: `text-shadow: var(--engrave)` on the garage wall, `--engrave-fine` for small caps.
 - Body: `--font-body` Inter. Readouts and specs: `--font-mono`, in object units (dB, ms, `$`, `VST3 · AU`).
+- "What's inside" cards, bold (plugins.ts `boldFeatures`, RevLimiter + Radio Roulette; Dan's pick B of three on his
+  bench, 2026-12-07: "shorter and bolder and bigger ... punchier"): the title is the hook in Bebas 2.6rem (phone
+  2.05rem; Bebas has one weight, so its weight is its size), one line under it in Inter 600 at 1.2rem (phone 1.08rem),
+  36ch. The copy is cut to fit: a hook title and one or two short sentences, every claim one the card made before.
 - Script accent: Yellowtail (retro car-badge script), `--brass-bright` with a soft amber glow, for ONE short
   line under a section title, never body copy. First use: the /gas "Hear it" line "Hit play. Give it gas."
   (2026-10-19, picked over a marker and a typewriter look: "shorter and sexier").

@@ -210,7 +210,7 @@ const altShots = hasStage
           is never transformed — no zoom/pan, ever, on .stage-zoom or its
           children — only the box animates. */}
       {plugin.features.length > 0 && (
-        <section class="features" id="features" data-walkthrough data-walk-mode={hasStage ? 'stage' : 'crossfade'}>
+        <section class:list={['features', { 'features--bold': plugin.boldFeatures }]} id="features" data-walkthrough data-walk-mode={hasStage ? 'stage' : 'crossfade'}>
           <h2 data-split>What's inside</h2>
           <div class="walk-grid" data-stage-parts={hasStage ? JSON.stringify(plugin.stage!.parts) : undefined}>
             <div class="walk-copy">
@@ -746,6 +746,16 @@ const altShots = hasStage
   }
 
   .f-desc { color: var(--fg-dim); font-size: 0.98rem; margin: 0.4rem 0 0; max-width: 44ch; }
+
+  /* Bold cards (plugins.ts `boldFeatures`; Dan's pick B, site review 2026-12-07): the title is the hook, the line
+     under it says what the control does. Bebas has one weight, so the title gets its weight from size; Inter is
+     variable, so the line is a real 600. Colours stay the motion rules' above (dim off focus, --fg in focus). */
+  .features--bold .f-name { font-size: 2.6rem; letter-spacing: 0.025em; line-height: 1; }
+  .features--bold .f-desc { font-size: 1.2rem; font-weight: 600; line-height: 1.45; margin-top: 0.5rem; max-width: 36ch; }
+  @media (max-width: 900px) {
+    .features--bold .f-name { font-size: 2.05rem; }
+    .features--bold .f-desc { font-size: 1.08rem; }
+  }
 
   .audio-demos { padding: 2rem 0 3rem; border-top: 1px solid var(--border); }
 

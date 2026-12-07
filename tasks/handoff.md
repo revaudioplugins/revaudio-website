@@ -1,12 +1,25 @@
 ## 2026-12-07 — "What's inside": shorter, punchier copy in bigger, bolder type (site review round 1, item 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
 
-Claim: OPEN 2026-12-07. Files: `src/data/plugins.ts` (`features[]` of RevLimiter and Radio Roulette only: `name`,
-`desc`; every `part` slug stays), `src/pages/[slug].astro` (the `.walk-step` / `.f-name` / `.f-desc` type only; the
-page also serves /the-ac and every other plugin page), this entry. Pages: /revlimiter, /radio-roulette.
+Claim: CLOSED 2026-12-07 at the push. Files: `src/data/plugins.ts` (`features[]` of RevLimiter and Radio Roulette only: `name`,
+`desc`; every `part` slug stays; the `boldFeatures` flag), `src/pages/[slug].astro` (the `.walk-step` / `.f-name` / `.f-desc` type only; the
+page also serves /the-ac, which keeps the old type), `DESIGN.md` §3, this entry. Pages: /revlimiter, /radio-roulette.
 - Dan (site review 12-07, screen 31): "make this shorter and bolder and bigger ... We want the text to be punchier and
   better." Scope (Dan, this session): the What's inside cards only; the rest of both pages stays as it is.
   Plan: `~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, item 2.
-- Three options on one bench page first, old beside new; only Dan's pick goes in.
+- Three options on one bench page first, old beside new; only Dan's pick goes in. Bench (private, info@):
+  https://claude.ai/artifact/6QgBeZ6D3BJJ13ygWqZMMV, source `~/Pictures/project-renders/revaudio/2026-12-07-whats-inside-copy/`
+  (`copy.json` holds today's copy and A/B/C). Dan picked **B** (title = the hook, one line = what the control does).
+- Built: B's 22 cards in `plugins.ts` (every `part` slug kept), the new flag `boldFeatures: true` on both plugins, its
+  CSS in `[slug].astro` (`.features--bold`: Bebas 2.6rem / phone 2.05rem, Inter 600 1.2rem / phone 1.08rem, 36ch),
+  `DESIGN.md` §3 (one bullet). Words on the cards: RevLimiter 313 -> 190, Radio Roulette 272 -> 137. Every line keeps
+  a claim the card made before (spot-checked in RadioRoulette `PluginProcessor.cpp` and Revlimiter's processor + UI).
+- Dropped on purpose: the Radio Roulette OS card's "House default is 2x". RadioRoulette source (main, 1.10.2) says
+  1x since v1.10.0. Not checked: which version customers have.
+- Checks: `astro build` green; the built /revlimiter (14 cards) and /radio-roulette (8) carry the class and every
+  `data-part`, /the-ac does not. Production preview, headed Chrome 1312x734, scrolled by wheel: the card in focus
+  is 535 px wide, title 41.6 px, line 19.2 px / 600 in --fg, the highlight box lit on its part, no sideways scroll.
+  WebKit iPhone 13: cards 261x216, none overflowing, page 390 wide. `tests/smoke.spec.ts` chromium 25 passed.
+  Not checked: a real phone.
 
 ## 2026-12-07 — The crane door: it slams in now, and its buy area moved onto a card in the window (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 

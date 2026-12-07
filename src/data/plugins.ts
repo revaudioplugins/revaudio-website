@@ -179,6 +179,10 @@ export interface Plugin {
    *  data (price, discount tag, promo code), so it reads correctly for any
    *  plugin. Only takes effect on a buyable product. */
   craneBuy?: boolean;
+  /** "What's inside" cards in the big, bold type: the title is the hook (Bebas 2.6rem), the line under it says
+   *  what the control does (Inter 600, 1.2rem). Dan's pick B, site review 2026-12-07 ("shorter and bolder and
+   *  bigger ... punchier"); the copy was cut to fit it. Other [slug] plugins keep the plain cards. */
+  boldFeatures?: boolean;
   /** Free-trial CTA target (the Downloads portal). When set, the product page
    *  mounts the trial stamp between the title and the buy card. */
   trialUrl?: string;
@@ -253,20 +257,20 @@ export const plugins: Plugin[] = [
     heroImage: 'revlimiter-hero.png',
     galleryImages: [],
     features: [
-      { name: 'True-peak limiting', desc: 'Hit the ceiling, never cross it. Inter-sample peak control at oversampled rate, with a base-rate hard-clip as the safety net.', part: 'ceiling' },
-      { name: 'Adaptive multi-band release', desc: 'Per-band envelope tracking. Bass holds, mids breathe, highs respond. No static release time fights your material.', part: 'bands' },
-      { name: 'Multiband glue', desc: 'One switch engages transparent multiband glue: Low, Mid and High gain density, with no tone coloring.', part: 'mb' },
-      { name: 'Visual crossover', desc: 'Open the digital crossover: a live spectrum with two draggable split points that set exactly where Low, Mid and High divide. The dashed lines are each band’s comp threshold. Drag them to set.', part: 'crossover' },
-      { name: 'Analog-modelled saturation', desc: 'Asymmetric soft-to-hard curve with DC-block. Adds density and weight before the brick wall.', part: 'saturation' },
-      { name: 'Three engine modes', desc: 'One switch, three drive characters: Cruise for gentle, transparent glue; Sport for punchy, snappy grip; NOS for loud, aggressive hard-clip muscle.', part: 'modes' },
-      { name: 'Auto gain', desc: 'Auto makeup gain recovers loudness as the threshold digs deeper. Click it off to hear the honest level, no loudness flattery. Built for fair A/B checks.', part: 'again' },
-      { name: 'Clipper ceiling', desc: 'The hard ceiling nothing gets past. Set the absolute peak limit: pull it down for safe true-peak headroom, push it up for raw loudness.', part: 'clipper' },
-      { name: 'Pro-tier metering', desc: 'Trust your eyes, not a guess: true peak, max peak, LUFS-M/S/I, LRA and per-band GR, RT-safe and audited against external mastering meters.', part: 'meters' },
-      { name: 'Live spectrum analyser', desc: 'An always-on spectrum across the bottom deck. Watch your master’s balance in real time as it hits the wall.', part: 'spectrum' },
-      { name: 'Up to 32× oversampling', desc: 'Catch the peaks between samples, selectable up to 32×, for the dense mixes that fight the ceiling and need surgical inter-sample control.', part: 'oversampling' },
-      { name: 'Visual rev gauge', desc: 'Redline = threshold. Needle = gain reduction. You know what is happening at a glance.', part: 'gauge' },
-      { name: 'Output trim', desc: 'Final volume out the tailpipe. Trim the master level after limiting: it does not change the squeeze, just how loud it leaves.', part: 'output' },
-      { name: 'A/B compare', desc: 'Two state slots. Switch instantly. Compare without leaving the plugin.', part: 'ab' },
+      { name: 'Never crosses the ceiling', desc: 'True-peak limiting, oversampled, with a hard-clip safety net.', part: 'ceiling' },
+      { name: 'Bass holds. Highs respond.', desc: 'Release adapts per band. No fixed release time to fight.', part: 'bands' },
+      { name: 'Glue in one switch', desc: 'Low, Mid and High gain density. No tone coloring.', part: 'mb' },
+      { name: 'Drag where the bands split', desc: 'Two split points on a live spectrum. Dashed lines set each band’s threshold.', part: 'crossover' },
+      { name: 'Weight before the wall', desc: 'Analog-modelled saturation, soft to hard, right before the limiter.', part: 'saturation' },
+      { name: 'Cruise. Sport. NOS.', desc: 'Gentle glue, punchy grip or loud hard-clip muscle. One switch.', part: 'modes' },
+      { name: 'Hear it honest', desc: 'Makeup gain follows the threshold. Click it off for a fair A/B.', part: 'again' },
+      { name: 'Nothing gets past', desc: 'The clipper sets the absolute peak. Down for headroom, up for raw loudness.', part: 'clipper' },
+      { name: 'Trust your eyes', desc: 'True peak, LUFS, LRA and per-band GR, audited against external mastering meters.', part: 'meters' },
+      { name: 'See the whole master', desc: 'An always-on spectrum across the bottom deck.', part: 'spectrum' },
+      { name: 'Catch what hides between samples', desc: 'Up to 32× oversampling, for dense mixes that fight the ceiling.', part: 'oversampling' },
+      { name: 'Read it at a glance', desc: 'Redline = threshold. Needle = gain reduction.', part: 'gauge' },
+      { name: 'Out the tailpipe', desc: 'Trim the level after limiting. The squeeze stays.', part: 'output' },
+      { name: 'A or B, instantly', desc: 'Two setups, one switch, inside the plugin.', part: 'ab' },
     ],
     audioDemos: [
       { label: 'RevLimiter', beforeUrl: '/audio/revlimiter/revlimiter-before.m4a', afterUrl: '/audio/revlimiter/revlimiter-after.m4a' },
@@ -295,6 +299,7 @@ export const plugins: Plugin[] = [
     },
     trialUrl: 'https://revlimiter-license.revaudio.workers.dev/download',
     craneBuy: true,
+    boldFeatures: true,
     tutorialVideo: {
       title: "Driver's Manual",
       youtubeId: 'FpfADJeny2g',
@@ -357,14 +362,14 @@ export const plugins: Plugin[] = [
     heroImage: 'radioroulette-hero.png',
     galleryImages: [],
     features: [
-      { name: 'One station, one sound', desc: 'A station is a single number from 0 to 1,000,000, and that number configures all ten stages at once. Ten effects you never have to learn.', part: 'station' },
-      { name: 'Tune it, or let it scan', desc: 'Drag TUNE to walk the dial station by station. Double-click and it sweeps like a scanner, then lands somewhere you would never have picked yourself.', part: 'tune' },
-      { name: 'Ten effects on one dial', desc: 'Filter, EQ, fuzz, pitch, chorus, delay, reverb, gate, stereo and pan. The names lit on the glass are the ones this station is running. Click a lit name to mute that stage, click again to bring it back.', part: 'chain' },
-      { name: 'Five station keys', desc: 'Click a key to recall its station, double-click to store the one you are on. The keys keep their stations on your machine, so your five favourites are always one press away.', part: 'keys' },
-      { name: 'MIX', desc: 'Global dry/wet blend, smoothed. At zero the dry path is bit-transparent, so you can park Radio Roulette on a bus and dial the damage in from nothing.', part: 'mix' },
-      { name: 'Oversampling, 1x to 32x', desc: 'The fuzz stage runs oversampled up to 32x. Click OS to cycle it: higher for clean drive on hot material, lower when you want the CPU back. House default is 2x.', part: 'os' },
-      { name: 'True bypass', desc: 'Flip POWER down and the dry signal passes untouched, on a 10 ms fade so the switch never clicks.', part: 'power' },
-      { name: 'It cannot blow up', desc: 'Every station is level-matched by a per-station gain model, then finished with a soft ceiling at -0.3 dBFS on the wet path. At least two character effects are always on, so it cannot land on silence either. Watch the VU: chaos, at a sane level.', part: 'vu' },
+      { name: 'One number. Ten effects.', desc: 'Each station, 0 to 1,000,000, sets all ten at once.', part: 'station' },
+      { name: 'Tune it. Or let it scan.', desc: 'Drag TUNE to walk the dial. Double-click and it lands somewhere you’d never pick.', part: 'tune' },
+      { name: 'See what’s playing', desc: 'Lit names are this station’s effects. Click one to mute it.', part: 'chain' },
+      { name: 'Keep your five favourites', desc: 'Double-click a key to store a station, click to recall it.', part: 'keys' },
+      { name: 'Dial the damage in', desc: 'MIX blends dry and wet. At zero it’s bit-transparent, so park it on a bus.', part: 'mix' },
+      { name: 'Clean fuzz, your call', desc: 'OS cycles the fuzz from 1x to 32x. Higher is cleaner, lower saves CPU.', part: 'os' },
+      { name: 'Off means off', desc: 'POWER down passes the dry untouched, on a 10 ms fade. No click.', part: 'power' },
+      { name: 'Chaos, at a sane level', desc: 'Every station is level-matched, its wet path soft-capped at -0.3 dBFS. It never lands on silence.', part: 'vu' },
     ],
     audioDemos: [],
     stationMixerUrl: '/station-mixer/',
@@ -387,6 +392,7 @@ export const plugins: Plugin[] = [
     },
     trialUrl: 'https://revlimiter-license.revaudio.workers.dev/download',
     craneBuy: true,
+    boldFeatures: true,
     tutorialVideo: {
       title: "Driver's Manual",
       youtubeId: 'qN0hMYFQAik',
