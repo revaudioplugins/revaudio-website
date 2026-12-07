@@ -1,6 +1,7 @@
 ## 2026-12-07 — The crane door, round 3: Dan's door bench moves (race number up and centred, BUY NOW centred under it, stripes up and thicker) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
-Claim: OPEN. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro` (parity rule), this entry.
+Claim: CLOSED 2026-12-07 — main `c684aa8` (on `d144ab4`), LIVE (Deploy 47909581037 + Smoke 47909581077 green; revaudio.net serves it,
+checked at 1312x734: BUY NOW 527-591 px, $49/$19 592-694 px; opened in Dan's Chrome). Not seen: a real phone; Dan's look (checklist 1d). Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro` (parity rule), this entry.
 - Dan asked for a bench to move and resize the pieces inside the door: `src/pages/doorlab.astro` (git-excluded, dev only:
   the real component frozen seated at a 480 px door, the shared bench.js harness + a lab panel for the stripes, fold lines
   of the live door at 1312x734 / 1312x678 / Safari 1141x636). He pasted its Copy CSS; his full state (deltas + stripes)
