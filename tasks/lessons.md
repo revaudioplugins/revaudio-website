@@ -627,3 +627,14 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - Rule: deferred media gets no real `src` in the HTML, `<source>` included. `preload="none"` is a hint each engine reads
   its own way. A `<video>`'s `<source>`s wait in an inert `<template>` inside it and are moved in on the first play
   (`ab3380e`). Don't use src-less `<source data-src>`: a `<source>` without src fires its own error event.
+
+## 2026-12-07 — product-page checks with two sessions on one Mac (`RevAudio What's inside copy`)
+- `npx playwright test tests/smoke.spec.ts` reuses any server already on port 4321 (`reuseExistingServer`). The crane
+  door session's `astro preview` was there, so the first run passed on ITS build, not this one. Rule: before a local
+  smoke run, `lsof -ti tcp:4321 -sTCP:LISTEN`; if a server answers and it isn't yours, rely on GitHub's Smoke for
+  your commit, or wait until the port is free (the second run here, port free, tested this build: 50/50).
+- A scripted mouse wheel over Radio Roulette's "Hear it" radio turns its dial and the page does not scroll, so a
+  wheel loop at x≈300 never reached "What's inside". Rule: wheel from the page margin (x≈18) when scrolling a
+  product page like a reader.
+- On Dan's Mac only `webkit-2336` is installed, which the repo's own `node_modules` Playwright asks for; the npx
+  copies want 2388 / 2395. Rule: run phone checks with `NODE_PATH=<repo>/node_modules` (no `playwright install`).

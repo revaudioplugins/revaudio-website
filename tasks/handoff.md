@@ -1,6 +1,9 @@
 ## 2026-12-07 — "What's inside" cards become parts tags in the Showroom's fonts (site review round 1, item 2, round 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
 
-Claim: OPEN 2026-12-07 — files `src/pages/[slug].astro` (the features section's styles only), `src/data/plugins.ts`
+Claim: CLOSED 2026-12-07 at the push — main `2bce96d`, LIVE (Deploy 47917475795 green; revaudio.net serves `features--tags` on
+/radio-roulette + /revlimiter, not /the-ac; the font file 200, 52,924 bytes; both pages opened in Dan's Chrome). Smoke
+47917475743: still running at the wrap (28 min; the day's other runs took 8-21 min), the next session
+checks it: `gh run view 47917475743`. The crane session's `93aeb1d` (its window note in RevAudio Showroom) sits on top. Files `src/pages/[slug].astro` (the features section's styles only), `src/data/plugins.ts`
 (a flag on RevLimiter + Radio Roulette), `src/styles/fonts.css` + `src/styles/fonts/revaudio-showroom*.woff2` and its OFL
 text, `DESIGN.md` §3 + this entry. Dan: "polish the design of the card itself, give me 5 options" -> bench
 https://claude.ai/artifact/AVYXgSmQwPiALRgdDfmoFT (A open, B lit pair, C stencil number, D walnut board, E parts tag) ->
@@ -8,6 +11,20 @@ https://claude.ai/artifact/AVYXgSmQwPiALRgdDfmoFT (A open, B lit pair, C stencil
 page -> "yellow tail ... show it on the page yellow tail". So: the worn manila parts tag (`docs/worn-paper.md`), title
 in RevAudio Showroom (today's Showroom caps font, revaudio-films `toolkit/creative-team/jobs/2026-12-07-vintage-font`),
 line in Yellowtail.
+- Built: `.features--tags` in `[slug].astro` (the tag CSS of `docs/worn-paper.md`, sized up; shade + crooked off focus,
+  lit + straight in focus, motion on; phones half shade; `html.hc` plain), `tagFeatures` in plugins.ts, the font in
+  `src/styles/fonts/revaudio-showroom-caps.woff2` (pyftsubset of the films' build, sha256 `3af45ec7…` in the films'
+  `licences.md`, cut to U+0020-0060, ×, dashes, quotes, …: 153 KB -> 53 KB; COLR + both palettes kept) + its OFL text,
+  `@font-palette-values --tag-on / --tag-off` in fonts.css. DESIGN.md §3 + the Yellowtail rule's exception written.
+- Checked before the push (preview of this build, port 8912, stopped): headed Chrome 1312x734 scrolled by wheel, both
+  pages: fonts loaded, the card in focus 535x264 unshaded / straight / `--tag-on`, the others shaded / -0.8deg /
+  `--tag-off`, part box lit, no overflow, page 1312 wide; WebKit iPhone 13: tags 261 px, none overflowing, page 390.
+  Ink on paper >= 5:1 in shade (measured on the bench page). `npx playwright test tests/smoke.spec.ts` 50/50 on this build
+  (port 4321 was free this time). Not seen: a real phone. WebKit draws the tag's torn top and bottom edges as fine
+  ticks (the SVG noise stretched); Chrome draws them soft. Left as is.
+- Dan saw it live (both pages opened in his Chrome + live stills https://claude.ai/artifact/KQvxYWEDsvT8zRYPTrJTWF): "nice".
+  Checklist 2e ticked (`2bce96d`) on https://claude.ai/artifact/SQH3KGQ5Jg2sN2zsupaLY8, and item 2's last box in the vault plan
+  (`~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, untracked, another session's file). Item 2 done.
 
 ## 2026-12-07 — The crane door, round 5: the window note in the house caps font (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
