@@ -18,8 +18,11 @@ page also serves /the-ac, which keeps the old type), `DESIGN.md` §3, this entry
 - Checks: `astro build` green; the built /revlimiter (14 cards) and /radio-roulette (8) carry the class and every
   `data-part`, /the-ac does not. Production preview, headed Chrome 1312x734, scrolled by wheel: the card in focus
   is 535 px wide, title 41.6 px, line 19.2 px / 600 in --fg, the highlight box lit on its part, no sideways scroll.
-  WebKit iPhone 13: cards 261x216, none overflowing, page 390 wide. `tests/smoke.spec.ts` chromium 25 passed.
-  Not checked: a real phone.
+  WebKit iPhone 13: cards 261x216, none overflowing, page 390 wide. On GitHub, on `ed418d5`: Deploy to GitHub Pages
+  47840649655 and Smoke test 47840649693 green. (A local smoke run reused the crane-door worktree's preview on 4321,
+  so it tested that build, not this one: it does not count.) Live, cache-busted, after the `3c3e8af` deploy (which
+  carries this commit): /radio-roulette and /revlimiter serve `features--bold` and the new titles, /the-ac does not.
+  Opened for Dan in his Chrome. Not checked: a real phone. Open: Dan has seen it live (checklist 2e).
 
 ## 2026-12-07 — The crane door: it slams in now, wears race livery (the price as its race number), and BUY NOW is a sponsor decal (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
