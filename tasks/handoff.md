@@ -10,7 +10,7 @@ page also serves /the-ac and every other plugin page), this entry. Pages: /revli
 
 ## 2026-12-07 — The crane door: it slams in now, and its buy area moved onto a card in the window (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
-Claim: OPEN 2026-12-07 until the deploy is checked live. Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
+Claim: CLOSED 2026-12-07 — on main `8cfadbd`, LIVE (Deploy 47835012817 + Smoke 47835012756 green; both pages serve the card). Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
 area), `src/components/CraneDropZone.astro` (its door clone, parity rule), `src/assets/plugins/revlimiter-buy-patch-solid.png`
 (new: the patch outline with its stains filled, the opaque paper's mask), `DESIGN.md` §6, this entry. Pages: /revlimiter,
 /radio-roulette (the one component).
@@ -36,6 +36,9 @@ area), `src/components/CraneDropZone.astro` (its door clone, parity rule), `src/
   A real scroll to the bottom and back: the drop zone lands and docks, no errors. `tests/smoke.spec.ts` 50/50 (chromium +
   mobile-safari). WebKit at 1141x636 and iPhone size: renders, the phone card narrows to the price. Not seen: a real iPhone.
 - Pre-existing, left alone: in headless WebKit the chain starts below the nav (live main does the same).
+- Live checks: Dan's Chrome at 1312x734 (DPR 2) on revaudio.net, both pages: the card in the window, BUY NOW ends at 615 px,
+  hover lights door + card + BUY NOW. iOS Simulator (iPhone 17 Pro, mobile Safari) on the live page: $49 card + BUY NOW beside
+  the handle. Not seen: the drop on a real iPhone.
 
 ## 2026-12-06 — Deploys need no one's word: docs aligned (Claude Code "ביטול אישור דיפלוי RevAudio" [4394b55a], Dan's Mac) — main
 
