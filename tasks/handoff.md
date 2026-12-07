@@ -1,3 +1,13 @@
+## 2026-12-07 — "What's inside": shorter, punchier copy in bigger, bolder type (site review round 1, item 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
+
+Claim: OPEN 2026-12-07. Files: `src/data/plugins.ts` (`features[]` of RevLimiter and Radio Roulette only: `name`,
+`desc`; every `part` slug stays), `src/pages/[slug].astro` (the `.walk-step` / `.f-name` / `.f-desc` type only; the
+page also serves /the-ac and every other plugin page), this entry. Pages: /revlimiter, /radio-roulette.
+- Dan (site review 12-07, screen 31): "make this shorter and bolder and bigger ... We want the text to be punchier and
+  better." Scope (Dan, this session): the What's inside cards only; the rest of both pages stays as it is.
+  Plan: `~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, item 2.
+- Three options on one bench page first, old beside new; only Dan's pick goes in.
+
 ## 2026-12-07 — The crane door: it slams in now, and its buy area moved onto a card in the window (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
 Claim: OPEN 2026-12-07 until the deploy is checked live. Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
