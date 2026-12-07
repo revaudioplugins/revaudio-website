@@ -44,7 +44,6 @@ import { site } from '../data/site';
 import masterImg from '../assets/plugins/revlimiter-crane-master.png';   // door only
 import hookImg from '../assets/plugins/revlimiter-crane-hook.png';       // chain strip + swivel + hook
 import ringImg from '../assets/plugins/revlimiter-door-ring.png';        // the door's lifting ring
-import buysqImg from '../assets/plugins/revlimiter-buy-patch.png';       // BUY NOW patch (text-less) — live text renders in .rc-buysq-label
 import paperImg from '../assets/plugins/revlimiter-buy-patch-solid.png'; // the patch's outline with its stains filled: opaque paper (BUY NOW + the window card)
 import chainImg from '../assets/plugins/revlimiter-chain.png';
 import wearImg from '../assets/plugins/revlimiter-wear.png';
@@ -58,18 +57,18 @@ const pct = discountPct(plugin);
 const cartPrice = plugin.regularPriceUsd ?? plugin.introPriceUsd;
 const gated = !!plugin.trialGateActive;
 const registerUrl = site.downloadGate.workerUrl + '/download/register';
-/* The two big PNGs ride CSS vars, so <Image> never optimizes them: .src
-   shipped the raw 230 KB door + 73 KB patch (PageSpeed, 2026-10-18). WebP at
-   native size, same getImage()-into-a-CSS-var pattern as the product wall.
-   CraneDropZone.astro makes the SAME calls (same file, one download). */
+/* The big door PNG rides a CSS var, so <Image> never optimizes it: .src
+   shipped the raw 230 KB door (PageSpeed, 2026-10-18). WebP at native size,
+   same getImage()-into-a-CSS-var pattern as the product wall. (The 73 KB
+   BUY NOW patch went with it until the sponsor decal replaced the patch art,
+   2026-12-07.) CraneDropZone.astro makes the SAME call (one download). */
 const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
-const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
 ---
 
 <div
   class="crane-buy"
   data-crane-buy
-  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --buysq-url:url(${buysq.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src});`}
+  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src});`}
 >
   <div class="crane-stage" data-crane-stage>
     <div class="revcrane-grade">
@@ -89,11 +88,13 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
                alpha, glyphs warped by the #rc-worn-* filters, imprint sibling
                soft-lights the door's scratches through the paint. Positions
                are % of the door box — bench (?edit=1) output pastes back. -->
-          <!-- The dealer's card taped inside the window (Dan's pick, 2026-12-07):
-               it carries the offer (price + the free-trial call, or the sale
-               chip), so BUY NOW can sit up beside the handle and the whole buy
-               area clears the fold on a laptop. Paper only — the words on it
-               are .rc-price / .rc-freetrial / .rc-tag, placed over it. -->
+          <!-- Race livery (Dan's pick of three "wacky" doors, 2026-12-07): two
+               cream stripes across the lower panel, behind the race-number
+               roundel (.rc-price). Paint only, masked to the door's metal. -->
+          <span class="rc-stripes" aria-hidden="true"></span>
+          <!-- The card taped inside the window (2026-12-07): it carries the
+               free-trial call (or, in a sale, the sale chip). Paper only — the
+               words on it are .rc-freetrial / .rc-tag, placed over it. -->
           <div class="rc-wcard" aria-hidden="true">
             <span class="rc-wpaper"></span>
             <span class="rc-tape rc-tape-l"></span>
@@ -145,7 +146,6 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
             aria-label={gated ? `Buy ${plugin.name}. Checkout's under construction, opens the free trial instead` : `Add ${plugin.name} to cart, ${fmtPrice(cartPrice)}`}
           >
             <span class="rc-buysq-shadow"></span>
-            <span class="rc-buysq-paint"></span>
             <span class="rc-buysq-label">BUY NOW</span>
             <span class="rc-buysq-lit"></span>
             <span class="rc-buysq-tint"></span>
@@ -508,11 +508,11 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
   .rc-defs { position: absolute; width: 0; height: 0; }  /* never display:none */
 
   .rc-tag {
-    left: 55.3%;                         /* on the window card (2026-12-07), the trial call's slot */
-    top: 42.6%;
+    left: 49.5%;                         /* on the window card (2026-12-07), in the trial call's place */
+    top: 42.8%;
     rotate: -2deg;
     font-family: var(--font-mono);
-    font-size: 4.17cqw;                  /* lightlab ref 2026-07-03c */
+    font-size: 3.2cqw;
     letter-spacing: 0.06em;
     font-weight: 700;
     text-transform: uppercase;
@@ -524,34 +524,61 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     filter: url(#rc-worn-tag);
   }
 
-  /* The price is printed on the window card (Dan's pick, 2026-12-07; was
-     painted brass on the metal at 68%): dark red ink, the card's tilt, no
-     worn-paint filter (it's print on paper, and the card carries the wear). */
+  /* The price IS the race number (Dan's pick of three "wacky" doors,
+     2026-12-07): a white roundel with a black ring on the lower panel, over
+     the two livery stripes, the "$" set small and high like a race number's
+     class mark. Under the wear mask like the rest of the paint; no filter. */
   .rc-price {
-    left: 30.7%;
-    top: 43.4%;
-    rotate: -2deg;
-    transform: translate(-50%, -50%) scale(1.05);
+    left: 56%;
+    top: 74.8%;
+    transform: translate(-50%, -50%);
+    width: 25cqw;
+    height: 25cqw;
+    border-radius: 50%;
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    justify-content: center;
     gap: 1.3cqw;
-    opacity: 0.97;
+    background: #f1e9d8;
+    box-shadow: inset 0 0 0 1.1cqw #f1e9d8, inset 0 0 0 1.6cqw #141110;
     -webkit-text-stroke: 0px currentColor;
   }
 
   .rc-now {
     font-family: var(--font-display);
-    font-size: 10.75cqw;                 /* lightlab ref 2026-07-03c */
-    line-height: 1.21;
-    letter-spacing: 0.07em;
-    color: #7c1a10;
+    font-size: 16cqw;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin-top: 1.2cqw;
+    color: #141110;
+  }
+
+  .rc-now::first-letter {
+    font-size: 0.42em;
+    vertical-align: 0.95em;
+    margin-right: 0.04em;
   }
 
   .rc-was {
     font-family: var(--font-display);
-    font-size: 7.6cqw;                   /* lightlab ref 2026-07-04 */
+    font-size: 5cqw;
     text-decoration: line-through;
     color: #6b5a4c;
+  }
+
+  /* the livery: two cream stripes across the lower panel, masked to the
+     door's own outline so they stop at its edges */
+  .rc-stripes {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: linear-gradient(to bottom,
+        transparent 72.2%, #ece2cb 72.2%, #ece2cb 74%, transparent 74%,
+        transparent 75.6%, #ece2cb 75.6%, #ece2cb 77.4%, transparent 77.4%);
+    -webkit-mask: var(--master-url) center / 100% 100% no-repeat;
+            mask: var(--master-url) center / 100% 100% no-repeat;
+    opacity: 0.92;
+    pointer-events: none;
   }
 
   .rc-code {
@@ -610,23 +637,21 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
      The block is the idea: "START YOUR" and "FREE TRIAL" are both exactly ten
      characters, so in a monospaced face the two lines set to identical width
      and the copy stacks into a true rectangle. That's where the stencil read
-     comes from — the type, not a frame. FREE takes the price's ink so the
-     door's two money words rhyme, same <b> convention as .rc-trial.
+     comes from — the type, not a frame. FREE takes the dealer's red, same <b>
+     convention as .rc-trial.
      4.15cqw lands it in the .rc-tag / .rc-code family (4.17 / 4.36cqw), which
      is where it belongs in the hierarchy: BUY NOW is the action, the price is
      the offer, this is the way out. A first pass at 4.8cqw gave the block the
      same visual mass as the $20 and the two read as competing headlines.
-     Tilt copies the price's exactly (both ride the card's -2deg): same hand,
-     same afternoon.
+     It rides the card's -2deg tilt.
      Placement/type came off a headless measure pass, not the bench; /cranelab
      (?edit=1) is still where these get nudged. */
   .rc-freetrial {
     position: absolute;
-    /* On the window card since 2026-12-07 (Dan's pick), right of the price;
-       the stencil block above still holds, in ink on paper. Its right edge
-       stays inside the card, clear of the window frame's slant. */
-    left: 55.3%;
-    top: 42.6%;
+    /* Alone on the window card since 2026-12-07 (the price became the race
+       number); the stencil block above still holds, in ink on paper. */
+    left: 50%;
+    top: 42.8%;
     transform: translate(-50%, -50%);
     rotate: -2deg;
     z-index: 5;
@@ -726,9 +751,9 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
   .rc-wcard {
     position: absolute;
     z-index: 3;                          /* under .rc-copy (z3, later in the DOM) */
-    left: 18.5%;
+    left: 30%;
     top: 37.2%;
-    width: 53.5%;
+    width: 40%;
     height: 12.2%;
     rotate: -2deg;
     pointer-events: none;
@@ -769,18 +794,25 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
   .rc-tape-l { left: 4%; rotate: -24deg; }
   .rc-tape-r { right: 4%; rotate: 21deg; }
 
-  /* A sale (no plugin has one today): the card takes two rows, "$49 $79"
-     over the sale chip, both centred on the card; the trial call isn't
-     rendered then (the lower .rc-trial line under BUY NOW carries it). */
-  .revcrane-door:has(.rc-tag) .rc-wcard { top: 35.4%; height: 14.6%; }
-  .revcrane-door:has(.rc-tag) .rc-price { left: 45%; top: 40.4%; }
-  .revcrane-door:has(.rc-tag) .rc-tag { left: 45.6%; top: 46.4%; font-size: 3.4cqw; }
+  /* A sale (no plugin has one today): the card widens for the sale chip and,
+     under it, the lower trial line (.rc-freetrial isn't rendered in a sale;
+     .rc-trial's own spot under BUY NOW is the roundel's now), and the
+     roundel stacks the old price, struck, under the race number. */
+  .revcrane-door:has(.rc-tag) .rc-wcard { left: 27%; width: 45%; }
+  .revcrane-door:has(.rc-tag) .rc-price { flex-direction: column; gap: 0; }
+  .revcrane-door:has(.rc-tag) .rc-now { font-size: 12.5cqw; margin-top: 0.6cqw; }
+  .revcrane-door:has(.rc-tag) .rc-tag { top: 40.6%; }
+  .revcrane-door:has(.rc-tag) .rc-trial { left: 49.5%; top: 46.4%; rotate: -2deg; font-size: 2.4cqw; color: #2a1712;
+    text-shadow: none; text-decoration-color: rgba(154, 36, 20, 0.6); }
+  .revcrane-door:has(.rc-tag) .rc-trial b { color: #9a2414; }
+  .revcrane-door:has(.rc-tag) .rc-trial:hover { color: #000; }
 
   /* ── BUY NOW square (the add-to-cart) + garage light ────────────────── */
-  /* 2026-12-07 (Dan: polish its composition, colour, grade; his pick of three):
-     up beside the handle, right of it, so it clears the fold at 1141x636
-     (69.9% of the door) and 1312x734 (83.5%); it spans 54-67%. Opaque
-     paper now: at 0.69 the red showed through as pink, stains and all. */
+  /* 2026-12-07 (Dan: polish its composition, colour, grade; his picks): up
+     beside the handle, right of it, so it clears the fold at 1141x636 (69.9%
+     of the door) and 1312x734 (83.5%); it spans 54-67%. A black sponsor
+     decal with a gold pinstripe and gold italic BUY NOW (the race livery,
+     his pick of three "wacky" doors); the patch art no longer shows. */
   .rc-buysq {
     position: absolute;
     left: 60%;
@@ -788,10 +820,8 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     width: 57%;
     aspect-ratio: 620 / 237;
     transform: translate(-50%, -50%);
-    rotate: -0.8deg;
     opacity: 1;
-    background: var(--buysq-url) center / 100% 100% no-repeat;
-    background-color: transparent;
+    background: none;
     border: 0;
     padding: 0;
     appearance: none;
@@ -819,55 +849,36 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     white-space: nowrap;
     letter-spacing: 0em;                 /* lightlab ref 2026-07-03c */
     word-spacing: 0em;
-    color: #1c0c09;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    color: #f2c230;
     -webkit-text-stroke: 0px #241310;
     filter: url(#rc-worn-buy);
     pointer-events: none;
     z-index: 1;
   }
 
-  /* the paper itself: cream, solid (the stain-filled outline), under the
-     grade below */
+  /* the decal: black, a black margin, then the gold pinstripe inside it */
   .rc-buysq::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 0;
-    background: #e3d6bb;
-    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
-            mask: var(--paper-url) center / 100% 100% no-repeat;
+    border-radius: 2.2cqw;
+    background: #141110;
+    box-shadow: inset 0 0 0 1.6cqw #141110, inset 0 0 0 2.4cqw #f2c230;
   }
 
-  /* paper edge lifting off the metal: a hard 1.5px offset, no blur (no CSS
+  /* decal edge lifting off the metal: a hard 1.5px offset, no blur (no CSS
      filter on anything that rides the moving rig — the Safari rule) */
   .rc-buysq-shadow {
     position: absolute;
     inset: 0;
     z-index: -1;
     translate: 0.4px 1.5px;
+    border-radius: 2.2cqw;
     background: rgba(20, 4, 2, 0.55);
-    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
-            mask: var(--paper-url) center / 100% 100% no-repeat;
     pointer-events: none;
-  }
-
-  /* the GRADE of the paper: shaded like the door, lightest top-right under
-     the tube, a warm umber falling off to the bottom-left (was a flat maroon
-     multiply at 0.35, which made the cream pink) */
-  .rc-buysq-paint {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    mix-blend-mode: multiply;
-    background: radial-gradient(120% 140% at 88% 0%, rgba(255, 250, 240, 0) 30%, rgba(92, 52, 26, 0.55) 100%);
-    opacity: 1;
-    -webkit-mask-image: var(--paper-url);
-    -webkit-mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-            mask-image: var(--paper-url);
-            mask-size: 100% 100%;
-            mask-repeat: no-repeat;
-    z-index: 0;
   }
 
   /* L2 box light — warm room-light wash ON the box (screen), masked to the
@@ -883,12 +894,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
         rgba(255, 247, 236, 0.9) 0%,
         rgba(255, 247, 236, 0.5) 55%,
         rgba(255, 247, 236, 0.26) 100%);
-    -webkit-mask-image: var(--buysq-url);
-    -webkit-mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-            mask-image: var(--buysq-url);
-            mask-size: 100% 100%;
-            mask-repeat: no-repeat;
+    border-radius: 2.2cqw;
     opacity: calc(var(--l2) * 0.29);
     z-index: 2;
   }
@@ -1152,10 +1158,9 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
        checkout is paused) and the #trial section this link points at, so
        nothing is lost by leaving the paint to desktop. */
     .rc-freetrial { display: none; }
-    /* With the trial call hidden the card holds the price alone: narrow it
-       and centre the price (a sale chip keeps the full card). */
-    .revcrane-door:not(:has(.rc-tag)) .rc-wcard { left: 33%; width: 34%; }
-    .revcrane-door:not(:has(.rc-tag)) .rc-price { left: 50%; }
+    /* With the trial call hidden the card would be blank: no card (a sale
+       chip keeps it). */
+    .revcrane-door:not(:has(.rc-tag)) .rc-wcard { display: none; }
     /* Trial escape hatch: at a ~242px door this paints ~8px tall — unreadable
        and an accessibility miss. The mobile funnel is served by the TrialStamp
        relocated above the gallery instead. */

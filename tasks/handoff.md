@@ -21,9 +21,9 @@ page also serves /the-ac, which keeps the old type), `DESIGN.md` §3, this entry
   WebKit iPhone 13: cards 261x216, none overflowing, page 390 wide. `tests/smoke.spec.ts` chromium 25 passed.
   Not checked: a real phone.
 
-## 2026-12-07 — The crane door: it slams in now, and its buy area moved onto a card in the window (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
+## 2026-12-07 — The crane door: it slams in now, wears race livery (the price as its race number), and BUY NOW is a sponsor decal (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
-Claim: OPEN again 2026-12-07 (same session): Dan asked for "3 wacky designs for the door" on top of this one; options first, the drop stays. Before that: CLOSED — on main `8cfadbd`, LIVE (Deploy 47835012817 + Smoke 47835012756 green; both pages serve the card). Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
+Claim: OPEN 2026-12-07 until the race livery is checked live (Dan asked for "3 wacky designs for the door", then picked W1). Before that: on main `8cfadbd`, LIVE (Deploy 47835012817 + Smoke 47835012756 green; both pages serve the card). Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
 area), `src/components/CraneDropZone.astro` (its door clone, parity rule), `src/assets/plugins/revlimiter-buy-patch-solid.png`
 (new: the patch outline with its stains filled, the opaque paper's mask), `DESIGN.md` §6, this entry. Pages: /revlimiter,
 /radio-roulette (the one component).
@@ -49,6 +49,17 @@ area), `src/components/CraneDropZone.astro` (its door clone, parity rule), `src/
   A real scroll to the bottom and back: the drop zone lands and docks, no errors. `tests/smoke.spec.ts` 50/50 (chromium +
   mobile-safari). WebKit at 1141x636 and iPhone size: renders, the phone card narrows to the price. Not seen: a real iPhone.
 - Pre-existing, left alone: in headless WebKit the chain starts below the nav (live main does the same).
+- Then (same day) Dan: "give me 3 wacky designs for the door. Based on ... what we have right now, and commit the drop". The
+  drop was already on main and stays. Three options on today's door, side by side (stills + each on the real page; copy in
+  `~/Pictures/project-renders/revaudio/2026-12-07-crane-door-wacky/`): W1 race number, W2 lot marker (paint-marker writing on the
+  glass, day-glo burst), W3 sticker bomb. His pick: **W1**. Built: the price is the race number on a white roundel (black ring,
+  small "$") over two cream livery stripes on the lower panel (56% / 74.8%); BUY NOW is a black sponsor decal with a gold
+  pinstripe and gold italic letters (same spot beside the handle, BUY NOW still ends at 615 px); the window card holds the free
+  trial alone (hidden on phones with it). A sale: the card widens for the chip + the lower trial line, the roundel stacks the
+  struck old price under the number (rendered once with a faked $79). The BUY NOW patch art (`--buysq-url`) is no longer
+  drawn on either door, so its getImage call went. The roundel's price sits under Safari's 1141x636 fold (BUY NOW doesn't).
+- Checks for W1 (production build): smoke 50/50 (chromium + mobile-safari); the drop unchanged (lands 0.32 s after a 0.7 s
+  wait, bounce 44 px, no frame over 40 ms, no sideways scroll at 390); BUY NOW + trial clicks on both pages and the twin.
 - Live checks: Dan's Chrome at 1312x734 (DPR 2) on revaudio.net, both pages: the card in the window, BUY NOW ends at 615 px,
   hover lights door + card + BUY NOW. iOS Simulator (iPhone 17 Pro, mobile Safari) on the live page: $49 card + BUY NOW beside
   the handle. Not seen: the drop on a real iPhone.
