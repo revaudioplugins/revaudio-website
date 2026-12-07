@@ -26,7 +26,7 @@ page also serves /the-ac, which keeps the old type), `DESIGN.md` §3, this entry
 
 ## 2026-12-07 — The crane door: it slams in now, wears race livery (the price as its race number), and BUY NOW is a sponsor decal (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
-Claim: OPEN 2026-12-07 until the race livery is checked live (Dan asked for "3 wacky designs for the door", then picked W1). Before that: on main `8cfadbd`, LIVE (Deploy 47835012817 + Smoke 47835012756 green; both pages serve the card). Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
+Claim: CLOSED 2026-12-07 — race livery on main `3c3e8af`, LIVE (Deploy 47841191972 + Smoke 47841192164 green; seen in Dan's Chrome on revaudio.net). Before it: the card look `8cfadbd`, LIVE (Deploy 47835012817 + Smoke 47835012756 green; both pages serve the card). Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
 area), `src/components/CraneDropZone.astro` (its door clone, parity rule), `src/assets/plugins/revlimiter-buy-patch-solid.png`
 (new: the patch outline with its stains filled, the opaque paper's mask), `DESIGN.md` §6, this entry. Pages: /revlimiter,
 /radio-roulette (the one component).
