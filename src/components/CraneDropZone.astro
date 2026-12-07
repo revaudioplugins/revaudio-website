@@ -544,6 +544,14 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
          opt back in one by one exactly like .dz-buysq does.
      No @media block: the whole zone is desktop-only (min-width:901px), which
      is the same side of the breakpoint where the top card shows these. ── */
+  /* the window note in the house caps font, RevAudio Showroom (Dan, 2026-12-07: "the font on the tag note
+     should be our font"). Its colour layers: 0 ink edge, 1 the 3D side, 2 the letter in the paper's colour
+     (= see-through letters), the ring = the text colour. Set for the card's paper (#c8bfaa). */
+  @font-palette-values --door-note {
+    font-family: 'RevAudio Showroom';
+    base-palette: 0;
+    override-colors: 0 #1e140a, 1 #7d7058, 2 rgba(206, 197, 176, 0.92);
+  }
   .dz-freetrial {
     position: absolute;
     left: 50%;
@@ -553,11 +561,14 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
     z-index: 5;
     white-space: nowrap;
     text-align: center;
-    font-family: var(--font-mono);
-    font-size: 4.15cqw;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.06em;
+    font-family: 'RevAudio Showroom', var(--font-mono);
+    font-size: 6.6cqw;
+    font-weight: 400;
+    font-synthesis: none;                /* no faux bold on the colour font */
+    font-palette: --door-note;
+    line-height: 1.02;
+    letter-spacing: 0.03em;
+    word-spacing: 0.12em;
     text-transform: uppercase;
     color: #2a1712;
     text-decoration: none;
@@ -567,7 +578,7 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
   .dz-freetrial span { display: block; }
 
   .dz-freetrial b {
-    font-weight: 700;
+    font-weight: 400;
     color: #9a2414;
     text-decoration: underline dotted rgba(154, 36, 20, 0.6);
     text-underline-offset: 0.3em;

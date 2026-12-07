@@ -9,6 +9,17 @@ page -> "yellow tail ... show it on the page yellow tail". So: the worn manila p
 in RevAudio Showroom (today's Showroom caps font, revaudio-films `toolkit/creative-team/jobs/2026-12-07-vintage-font`),
 line in Yellowtail.
 
+## 2026-12-07 — The crane door, round 5: the window note in the house caps font (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
+
+Claim: CLOSED 2026-12-07 at the push. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro` (the note only), this entry.
+- Dan: "light wear and the font on the door on the tag note should be our font". Read as: the number keeps its Light wear;
+  START YOUR FREE TRIAL goes into RevAudio Showroom (the caps font `fonts.css` got today from the What's inside session;
+  `fonts.css` is in that session's open claim, so nothing there changed: the door brings its own `@font-palette-values
+  --door-note` for the card's paper: ink edge #1e140a, 3D side #7d7058, letter fill rgba(206,197,176,.92)). 6.6cqw, weight 400,
+  `font-synthesis: none` (no faux bold on the colour font), FREE keeps its red ring and dotted underline.
+- Checks: dev server, Chrome + WebKit 1312x734, unlit and lit: the font loads, colour layers draw, note 110x58 px on the
+  163x93 card; bottom door the same; the note still links to #trial. Smoke 50/50. Not changed: the sale-state card (mono).
+
 ## 2026-12-07 — The crane door, round 4: Dan's bench layout exactly (BUY NOW back under the race number) + the race number worn (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
 Claim: CLOSED 2026-12-07 — main `76565b0`, LIVE (Deploy 47917456286 + Smoke 47917456509 green; revaudio.net serves it, checked at
