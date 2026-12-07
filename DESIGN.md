@@ -422,7 +422,13 @@ reads through the hero and the translucent footer; solid section panels cover it
 
 ## 6. Motion
 
-Canon = the crane door (`BuyButtonCrane.astro`): physics, feedback only, in the page. Curves
+Canon = the crane door (`BuyButtonCrane.astro`): physics, feedback only, in the page. Its entrance
+surprises (Dan 2026-12-07, "the door should drop faster, it should surprise us"; his pick of four drops
+side by side): the spot stays empty 0.7 s, the door slams down in ~0.35 s (gravity, power3.in), the
+chain catches it (a 6% bounce, gone in ~0.6 s) and kicks a swing that dies out over ~2.5 s, and the
+tube light flicks on with the hit (off again on a laptop, lit on a phone). Its buy area: the offer
+(price + trial) on a dealer's card taped in the window, BUY NOW on opaque cream paper beside the
+handle, the whole of it above the fold at 1141x636. Curves
 `--ease-settle cubic-bezier(.22,1,.36,1)` entries 600ms, `--ease-exit` 300ms, stagger 90ms; hover
 strikes ~120ms `cubic-bezier(.2,.9,.25,1.25)`. Scroll: needle revs; wood drifts 24px; reveals via
 `data-reveal` (top 80%) with a 2.5s force-reveal. The smoke drifts on a slow sine (40/25px and

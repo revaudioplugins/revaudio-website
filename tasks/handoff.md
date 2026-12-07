@@ -1,11 +1,31 @@
-## 2026-12-07 — The crane door: a faster, surprising drop + its buy area polished (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
+## 2026-12-07 — The crane door: it slams in now, and its buy area moved onto a card in the window (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
 
-Claim: OPEN 2026-12-07. Files: `src/components/BuyButtonCrane.astro` (the entrance drop, the painted buy area),
-`src/components/CraneDropZone.astro` (its door clone, parity rule), this entry. Pages: /revlimiter, /radio-roulette.
-- Dan (site review 12-07, screens 15 and 26): "the door should drop faster, it should surprise us"; the buy area
-  ($ price / START YOUR FREE TRIAL / BUY NOW) "should be polished as well ... composition, coloring, grading".
-  Plan: `~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, item 1.
-- Options first (2-3 drop timings, 2-3 looks side by side), then only Dan's picks. The rest of both pages stays as it is.
+Claim: OPEN 2026-12-07 until the deploy is checked live. Files: `src/components/BuyButtonCrane.astro` (the entrance, the buy
+area), `src/components/CraneDropZone.astro` (its door clone, parity rule), `src/assets/plugins/revlimiter-buy-patch-solid.png`
+(new: the patch outline with its stains filled, the opaque paper's mask), `DESIGN.md` §6, this entry. Pages: /revlimiter,
+/radio-roulette (the one component).
+- Dan (site review 12-07, screens 15 and 26): "the door should drop faster, it should surprise us"; the buy area "should be
+  polished as well ... composition, coloring, grading". Plan: `~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, item 1.
+- Options first, on one local page (four live drops side by side + three looks as stills; copy in
+  `~/Pictures/project-renders/revaudio/2026-12-07-crane-door-options/`). His picks: drop C ("Wait, then slam"), then "slam the
+  door like c but 0.7 seconds" = the wait 0.7 s (his answer to the one question); look 3, "Card in the window".
+- The drop: the spot stays empty 0.7 s once in view and the door art is decoded (capped 2.5 s), the door falls in 0.38 s
+  (power3.in, ~0.33 s visible), the chain catches it (6% bounce, ~0.6 s), a swing kicked in time (4° desktop / 2° phone, dies
+  over ~2.5 s, then the idle sway), the tube flicks on with the hit (laptop: off again after 0.65 s unless hovered; phone:
+  stays lit, as the old first-load flicker did). `#cranep` now freezes the fall (1 = seated); `#cranelight`, `pageshow`,
+  reduced motion unchanged.
+- The buy area: price + START YOUR FREE TRIAL (or the sale chip) on a dealer's card taped inside the window; BUY NOW on opaque
+  cream paper (was 0.69 + a maroon multiply = pink, stains showing) beside the handle, graded like the door. BUY NOW now ends
+  at 615 px: above the fold at 1312x734 and 1141x636 (it was under both). No CSS filter on the new parts (Safari rule).
+- A sale (none today) gets its own card: "$49 $79" over the sale chip, two rows (`:has(.rc-tag)`; rendered once with a faked
+  $79, then the data file restored). The lower trial line sits under BUY NOW then.
+- Checks on the production build (astro preview, Chrome): the fall starts ~1.1 s after load and lands 0.32 s later, bounce 43 px
+  laptop / 21 px phone, no frame over 40 ms, no sideways scroll at 390, reduced motion = the still seated card. On a 1.6 Mbit/s
+  line the art finished at 2.8 s and the fall began at 4.5 s (never falls unseen). BUY NOW and the trial link are the top
+  element at their centres (both pages, 1312 and 390; the clone's too) and a real click adds the right slug / goes to #trial.
+  A real scroll to the bottom and back: the drop zone lands and docks, no errors. `tests/smoke.spec.ts` 50/50 (chromium +
+  mobile-safari). WebKit at 1141x636 and iPhone size: renders, the phone card narrows to the price. Not seen: a real iPhone.
+- Pre-existing, left alone: in headless WebKit the chain starts below the nav (live main does the same).
 
 ## 2026-12-06 — Deploys need no one's word: docs aligned (Claude Code "ביטול אישור דיפלוי RevAudio" [4394b55a], Dan's Mac) — main
 

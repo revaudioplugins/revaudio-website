@@ -30,6 +30,7 @@ import masterImg from '../assets/plugins/revlimiter-crane-master.png';
 import hookImg from '../assets/plugins/revlimiter-crane-hook.png';
 import ringImg from '../assets/plugins/revlimiter-door-ring.png';
 import buysqImg from '../assets/plugins/revlimiter-buy-patch.png';
+import paperImg from '../assets/plugins/revlimiter-buy-patch-solid.png';
 import chainImg from '../assets/plugins/revlimiter-chain.png';
 import wearImg from '../assets/plugins/revlimiter-wear.png';
 
@@ -50,7 +51,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
 <section
   class="crane-dropzone"
   data-crane-dropzone
-  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --buysq-url:url(${buysq.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src});`}
+  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --buysq-url:url(${buysq.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src});`}
 >
   <div class="dz-stage" data-dz-stage>
     <div class="dz-shake" data-dz-shake>
@@ -68,6 +69,12 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
            the L1/L2 light system. -->
       <div class="dz-rig" data-dz-rig>
         <div class="dz-door">
+          <!-- the window card — BuyButtonCrane's .rc-wcard, paper only -->
+          <div class="dz-wcard" aria-hidden="true">
+            <span class="dz-wpaper"></span>
+            <span class="dz-tape dz-tape-l"></span>
+            <span class="dz-tape dz-tape-r"></span>
+          </div>
           <div class="dz-copy" aria-hidden="true">
             {pct != null && <div class="dz-ink dz-tag">&minus;{pct}% launch sale</div>}
             <div class="dz-ink dz-price">
@@ -111,6 +118,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
               : { 'data-add-to-cart': true, 'data-cart-open': true, 'data-slug': plugin.slug, 'data-name': plugin.name, 'data-price': cartPrice })}
             aria-label={gated ? `Buy ${plugin.name}. Checkout's under construction, opens the free trial instead` : `Add ${plugin.name} to cart, ${fmtPrice(cartPrice)}`}
           >
+            <span class="dz-buysq-shadow"></span>
             <span class="dz-buysq-paint"></span>
             <span class="dz-buysq-label">BUY NOW</span>
           </button>
@@ -286,31 +294,30 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
   }
 
   .dz-tag {
-    left: 69.3%;
-    top: 68.3%;
-    rotate: -1.3deg;
+    left: 55.3%;
+    top: 42.6%;
+    rotate: -2deg;
     font-family: var(--font-mono);
     font-size: 4.17cqw;
     letter-spacing: 0.06em;
     font-weight: 700;
     text-transform: uppercase;
     padding: 0.4cqw 1.65cqw;
-    color: #cab1a3;
-    border: 1px solid #58130b;
+    color: #7c1a10;
+    border: 1px solid #7c1a10;
     border-radius: 3px;
     -webkit-text-stroke: 0.35px currentColor;
   }
 
   .dz-price {
-    left: 30.9%;
-    top: 68%;
-    rotate: -2.7deg;
-    transform: translate(-50%, -50%) scale(1.23);
+    left: 30.7%;
+    top: 43.4%;
+    rotate: -2deg;
+    transform: translate(-50%, -50%) scale(1.05);
     display: flex;
     align-items: baseline;
     gap: 1.3cqw;
     opacity: 0.97;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.58);
   }
 
   .dz-now {
@@ -318,14 +325,14 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     font-size: 10.75cqw;
     line-height: 1.21;
     letter-spacing: 0.07em;
-    color: #e8c878;
+    color: #7c1a10;
   }
 
   .dz-was {
     font-family: var(--font-display);
     font-size: 7.6cqw;
     text-decoration: line-through;
-    color: #919191;
+    color: #6b5a4c;
   }
 
   .dz-code {
@@ -372,13 +379,13 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
   /* BUY NOW square — same geometry as the top card, no light layers */
   .dz-buysq {
     position: absolute;
-    left: 50%;
-    top: 79.8%;
-    width: 67.8%;
+    left: 60%;
+    top: 60.6%;
+    width: 57%;
     aspect-ratio: 620 / 237;
     transform: translate(-50%, -50%);
-    rotate: 1deg;
-    opacity: 0.69;
+    rotate: -0.8deg;
+    opacity: 1;
     background: var(--buysq-url) center / 100% 100% no-repeat;
     background-color: transparent;
     border: 0;
@@ -396,17 +403,38 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     outline-offset: 3px;
   }
 
+  .dz-buysq::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #e3d6bb;
+    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
+            mask: var(--paper-url) center / 100% 100% no-repeat;
+  }
+
+  .dz-buysq-shadow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    translate: 0.4px 1.5px;
+    background: rgba(20, 4, 2, 0.55);
+    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
+            mask: var(--paper-url) center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
   .dz-buysq-paint {
     position: absolute;
     inset: 0;
     pointer-events: none;
     mix-blend-mode: multiply;
-    background: #4d0f0a;
-    opacity: 0.35;
-    -webkit-mask-image: var(--buysq-url);
+    background: radial-gradient(120% 140% at 88% 0%, rgba(255, 250, 240, 0) 30%, rgba(92, 52, 26, 0.55) 100%);
+    opacity: 1;
+    -webkit-mask-image: var(--paper-url);
     -webkit-mask-size: 100% 100%;
     -webkit-mask-repeat: no-repeat;
-            mask-image: var(--buysq-url);
+            mask-image: var(--paper-url);
             mask-size: 100% 100%;
             mask-repeat: no-repeat;
     z-index: 0;
@@ -426,10 +454,56 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     white-space: nowrap;
     letter-spacing: 0em;
     word-spacing: 0em;
-    color: #241310;
+    color: #1c0c09;
     pointer-events: none;
     z-index: 1;
   }
+
+  /* the window card — .rc-wcard's geometry exactly, unlit (no light layers
+     on this clone; the top door's sits at --l1 0 at the dock swap too) */
+  .dz-wcard {
+    position: absolute;
+    z-index: 3;
+    left: 18.5%;
+    top: 37.2%;
+    width: 53.5%;
+    height: 12.2%;
+    rotate: -2deg;
+    pointer-events: none;
+  }
+
+  .dz-wpaper {
+    position: absolute;
+    inset: 0;
+    background: #c8bfaa;
+    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
+            mask: var(--paper-url) center / 100% 100% no-repeat;
+  }
+
+  .dz-wpaper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 38%, rgba(40, 20, 8, 0.22) 100%);
+  }
+
+  .dz-tape {
+    position: absolute;
+    top: -9%;
+    width: 16%;
+    height: 26%;
+    background: rgba(226, 214, 180, 0.55);
+  }
+
+  .dz-tape-l { left: 4%; rotate: -24deg; }
+  .dz-tape-r { right: 4%; rotate: 21deg; }
+  /* A sale (no plugin has one today): the card takes two rows, "$49 $79"
+     over the sale chip, both centred on the card; the trial call isn't
+     rendered then (the lower .dz-trial line under BUY NOW carries it). */
+  .dz-door:has(.dz-tag) .dz-wcard { top: 35.4%; height: 14.6%; }
+  .dz-door:has(.dz-tag) .dz-price { left: 45%; top: 40.4%; }
+  .dz-door:has(.dz-tag) .dz-tag { left: 45.6%; top: 46.4%; font-size: 3.4cqw; }
+
 
   /* ── painted trial lines ────────────────────────────────────────────────
      Geometry and type are ported VERBATIM from BuyButtonCrane's .rc-freetrial
@@ -446,20 +520,20 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
      is the same side of the breakpoint where the top card shows these. ── */
   .dz-freetrial {
     position: absolute;
-    left: 70.2%;
-    top: 66.9%;
+    left: 55.3%;
+    top: 42.6%;
     transform: translate(-50%, -50%);
-    rotate: -2.7deg;
+    rotate: -2deg;
     z-index: 5;
     white-space: nowrap;
     text-align: center;
     font-family: var(--font-mono);
     font-size: 4.15cqw;
+    font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #dcc9b0;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    color: #2a1712;
     text-decoration: none;
     pointer-events: auto;
   }
@@ -468,13 +542,13 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
 
   .dz-freetrial b {
     font-weight: 700;
-    color: #e8c878;
-    text-decoration: underline dotted rgba(232, 200, 120, 0.6);
+    color: #9a2414;
+    text-decoration: underline dotted rgba(154, 36, 20, 0.6);
     text-underline-offset: 0.3em;
   }
 
-  .dz-freetrial:hover { color: #f6e7c8; }
-  .dz-freetrial:hover b { text-decoration-color: #e8c878; }
+  .dz-freetrial:hover { color: #000; }
+  .dz-freetrial:hover b { text-decoration-color: #9a2414; }
 
   .dz-freetrial:focus-visible {
     outline: 2px solid var(--brass-bright);
@@ -492,8 +566,8 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
 
   .dz-trial {
     position: absolute;
-    left: 50%;
-    top: 88.1%;
+    left: 60%;
+    top: 70%;
     transform: translate(-50%, -50%);
     rotate: 0.9deg;
     z-index: 5;

@@ -45,6 +45,7 @@ import masterImg from '../assets/plugins/revlimiter-crane-master.png';   // door
 import hookImg from '../assets/plugins/revlimiter-crane-hook.png';       // chain strip + swivel + hook
 import ringImg from '../assets/plugins/revlimiter-door-ring.png';        // the door's lifting ring
 import buysqImg from '../assets/plugins/revlimiter-buy-patch.png';       // BUY NOW patch (text-less) — live text renders in .rc-buysq-label
+import paperImg from '../assets/plugins/revlimiter-buy-patch-solid.png'; // the patch's outline with its stains filled: opaque paper (BUY NOW + the window card)
 import chainImg from '../assets/plugins/revlimiter-chain.png';
 import wearImg from '../assets/plugins/revlimiter-wear.png';
 
@@ -68,7 +69,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
 <div
   class="crane-buy"
   data-crane-buy
-  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --buysq-url:url(${buysq.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src});`}
+  style={`--master-url:url(${master.src}); --hook-url:url(${hookImg.src}); --ring-url:url(${ringImg.src}); --buysq-url:url(${buysq.src}); --chain-url:url(${chainImg.src}); --wear-url:url(${wearImg.src}); --paper-url:url(${paperImg.src});`}
 >
   <div class="crane-stage" data-crane-stage>
     <div class="revcrane-grade">
@@ -88,6 +89,16 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
                alpha, glyphs warped by the #rc-worn-* filters, imprint sibling
                soft-lights the door's scratches through the paint. Positions
                are % of the door box — bench (?edit=1) output pastes back. -->
+          <!-- The dealer's card taped inside the window (Dan's pick, 2026-12-07):
+               it carries the offer (price + the free-trial call, or the sale
+               chip), so BUY NOW can sit up beside the handle and the whole buy
+               area clears the fold on a laptop. Paper only — the words on it
+               are .rc-price / .rc-freetrial / .rc-tag, placed over it. -->
+          <div class="rc-wcard" aria-hidden="true">
+            <span class="rc-wpaper"></span>
+            <span class="rc-tape rc-tape-l"></span>
+            <span class="rc-tape rc-tape-r"></span>
+          </div>
           <div class="rc-copy">
             {pct != null && <div class="rc-ink rc-tag">&minus;{pct}% launch sale</div>}
             <div class="rc-ink rc-price">
@@ -133,6 +144,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
               : { 'data-add-to-cart': true, 'data-cart-open': true, 'data-slug': plugin.slug, 'data-name': plugin.name, 'data-price': cartPrice })}
             aria-label={gated ? `Buy ${plugin.name}. Checkout's under construction, opens the free trial instead` : `Add ${plugin.name} to cart, ${fmtPrice(cartPrice)}`}
           >
+            <span class="rc-buysq-shadow"></span>
             <span class="rc-buysq-paint"></span>
             <span class="rc-buysq-label">BUY NOW</span>
             <span class="rc-buysq-lit"></span>
@@ -496,34 +508,35 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
   .rc-defs { position: absolute; width: 0; height: 0; }  /* never display:none */
 
   .rc-tag {
-    left: 69.3%;
-    top: 68.3%;
-    rotate: -1.3deg;
+    left: 55.3%;                         /* on the window card (2026-12-07), the trial call's slot */
+    top: 42.6%;
+    rotate: -2deg;
     font-family: var(--font-mono);
     font-size: 4.17cqw;                  /* lightlab ref 2026-07-03c */
     letter-spacing: 0.06em;
     font-weight: 700;
     text-transform: uppercase;
     padding: 0.4cqw 1.65cqw;
-    color: #cab1a3;
-    border: 1px solid #58130b;
+    color: #7c1a10;                      /* dealer's red ink on the card */
+    border: 1px solid #7c1a10;
     border-radius: 3px;
     -webkit-text-stroke: 0.35px currentColor;
     filter: url(#rc-worn-tag);
   }
 
+  /* The price is printed on the window card (Dan's pick, 2026-12-07; was
+     painted brass on the metal at 68%): dark red ink, the card's tilt, no
+     worn-paint filter (it's print on paper, and the card carries the wear). */
   .rc-price {
-    left: 30.9%;
-    top: 68%;
-    rotate: -2.7deg;
-    transform: translate(-50%, -50%) scale(1.23);    /* lightlab ref 2026-07-03c */
+    left: 30.7%;
+    top: 43.4%;
+    rotate: -2deg;
+    transform: translate(-50%, -50%) scale(1.05);
     display: flex;
     align-items: baseline;
     gap: 1.3cqw;
     opacity: 0.97;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.58);
     -webkit-text-stroke: 0px currentColor;
-    filter: url(#rc-worn-price);
   }
 
   .rc-now {
@@ -531,14 +544,14 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     font-size: 10.75cqw;                 /* lightlab ref 2026-07-03c */
     line-height: 1.21;
     letter-spacing: 0.07em;
-    color: #e8c878;
+    color: #7c1a10;
   }
 
   .rc-was {
     font-family: var(--font-display);
     font-size: 7.6cqw;                   /* lightlab ref 2026-07-04 */
     text-decoration: line-through;
-    color: #919191;
+    color: #6b5a4c;
   }
 
   .rc-code {
@@ -597,40 +610,35 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
      The block is the idea: "START YOUR" and "FREE TRIAL" are both exactly ten
      characters, so in a monospaced face the two lines set to identical width
      and the copy stacks into a true rectangle. That's where the stencil read
-     comes from — the type, not a frame. FREE takes the price's brass so the
+     comes from — the type, not a frame. FREE takes the price's ink so the
      door's two money words rhyme, same <b> convention as .rc-trial.
      4.15cqw lands it in the .rc-tag / .rc-code family (4.17 / 4.36cqw), which
      is where it belongs in the hierarchy: BUY NOW is the action, the price is
      the offer, this is the way out. A first pass at 4.8cqw gave the block the
      same visual mass as the $20 and the two read as competing headlines.
-     Tilt copies the price's -2.7deg exactly rather than splitting the
-     difference with the chip's -1.3deg: same hand, same afternoon, and it
-     leaves the block visibly off-axis from the square's +1deg.
+     Tilt copies the price's exactly (both ride the card's -2deg): same hand,
+     same afternoon.
      Placement/type came off a headless measure pass, not the bench; /cranelab
      (?edit=1) is still where these get nudged. */
   .rc-freetrial {
     position: absolute;
-    /* left 70.2% is not arbitrary: at this size the ten-character block's right
-       edge lands on 82.08% of the door, which is exactly where the BUY NOW
-       square's right edge falls. The two right-align down the door, so the
-       paint reads as composed rather than dropped in.
-       top 66.9% straddles the price's own band and leaves ~8px over the
-       square's bbox at a 417px door — enough that the underline never reads as
-       the square's top border. */
-    left: 70.2%;
-    top: 66.9%;
+    /* On the window card since 2026-12-07 (Dan's pick), right of the price;
+       the stencil block above still holds, in ink on paper. Its right edge
+       stays inside the card, clear of the window frame's slant. */
+    left: 55.3%;
+    top: 42.6%;
     transform: translate(-50%, -50%);
-    rotate: -2.7deg;
+    rotate: -2deg;
     z-index: 5;
     white-space: nowrap;
     text-align: center;
     font-family: var(--font-mono);
     font-size: 4.15cqw;
+    font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #dcc9b0;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    color: #2a1712;
     text-decoration: none;
   }
 
@@ -638,10 +646,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
      gets, but keeping it off the <a> leaves :focus-visible's outline crisp
      instead of displacing it by the filter's 3.15px. Each line lands on its
      own patch of turbulence too, so the two rows wear differently. */
-  .rc-freetrial span {
-    display: block;
-    filter: url(#rc-worn-code);
-  }
+  .rc-freetrial span { display: block; }
 
   /* Link affordance sits under FREE alone, not the whole line. A rule running
      the block's full width lands a few px above the BUY NOW patch and reads as
@@ -650,13 +655,13 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
      underscore instead, and it marks the word that carries the offer. */
   .rc-freetrial b {
     font-weight: 700;
-    color: #e8c878;
-    text-decoration: underline dotted rgba(232, 200, 120, 0.6);
+    color: #9a2414;
+    text-decoration: underline dotted rgba(154, 36, 20, 0.6);
     text-underline-offset: 0.3em;
   }
 
-  .rc-freetrial:hover { color: #f6e7c8; }
-  .rc-freetrial:hover b { text-decoration-color: #e8c878; }
+  .rc-freetrial:hover { color: #000; }
+  .rc-freetrial:hover b { text-decoration-color: #9a2414; }
 
   .rc-freetrial:focus-visible {
     outline: 2px solid var(--brass-bright);
@@ -682,8 +687,8 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
      the element's own box (23px text line → 37px target). */
   .rc-trial {
     position: absolute;
-    left: 50%;
-    top: 88.1%;
+    left: 60%;                           /* under BUY NOW's spot (2026-12-07) */
+    top: 70%;
     transform: translate(-50%, -50%);
     padding: 7px;
     rotate: 0.9deg;
@@ -712,16 +717,79 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     outline-offset: 3px;
   }
 
+  /* ── the dealer's card in the window (Dan's pick, 2026-12-07) ─────────
+     Taped inside the glass, so it sits within the window opening (x 14-80%,
+     y 31-51% of the door; the frame slants in at the top right, so the card
+     stays clear of it). The door's light layers are masked to the metal and
+     never reach the window: the card has its own lit layer riding --l1. No
+     CSS filter anywhere here (it rides the moving rig: the Safari rule). */
+  .rc-wcard {
+    position: absolute;
+    z-index: 3;                          /* under .rc-copy (z3, later in the DOM) */
+    left: 18.5%;
+    top: 37.2%;
+    width: 53.5%;
+    height: 12.2%;
+    rotate: -2deg;
+    pointer-events: none;
+  }
+
+  /* behind the glass: dimmer than the paper on the metal, a sheen across it */
+  .rc-wpaper {
+    position: absolute;
+    inset: 0;
+    background: #c8bfaa;
+    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
+            mask: var(--paper-url) center / 100% 100% no-repeat;
+  }
+
+  .rc-wpaper::before {                   /* the tube's light on the card */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #ede2c8;
+    opacity: calc(var(--l1) * 0.85);
+  }
+
+  .rc-wpaper::after {                    /* the glass */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 38%, rgba(40, 20, 8, 0.22) 100%);
+  }
+
+  .rc-tape {
+    position: absolute;
+    top: -9%;
+    width: 16%;
+    height: 26%;
+    background: rgba(226, 214, 180, 0.55);
+  }
+
+  .rc-tape-l { left: 4%; rotate: -24deg; }
+  .rc-tape-r { right: 4%; rotate: 21deg; }
+
+  /* A sale (no plugin has one today): the card takes two rows, "$49 $79"
+     over the sale chip, both centred on the card; the trial call isn't
+     rendered then (the lower .rc-trial line under BUY NOW carries it). */
+  .revcrane-door:has(.rc-tag) .rc-wcard { top: 35.4%; height: 14.6%; }
+  .revcrane-door:has(.rc-tag) .rc-price { left: 45%; top: 40.4%; }
+  .revcrane-door:has(.rc-tag) .rc-tag { left: 45.6%; top: 46.4%; font-size: 3.4cqw; }
+
   /* ── BUY NOW square (the add-to-cart) + garage light ────────────────── */
+  /* 2026-12-07 (Dan: polish its composition, colour, grade; his pick of three):
+     up beside the handle, right of it, so it clears the fold at 1141x636
+     (69.9% of the door) and 1312x734 (83.5%); it spans 54-67%. Opaque
+     paper now: at 0.69 the red showed through as pink, stains and all. */
   .rc-buysq {
     position: absolute;
-    left: 50%;
-    top: 79.8%;
-    width: 67.8%;                        /* one-row stamp — lightlab ref 2026-07-04 (big, centred) */
+    left: 60%;
+    top: 60.6%;
+    width: 57%;
     aspect-ratio: 620 / 237;
     transform: translate(-50%, -50%);
-    rotate: 1deg;
-    opacity: 0.69;
+    rotate: -0.8deg;
+    opacity: 1;
     background: var(--buysq-url) center / 100% 100% no-repeat;
     background-color: transparent;
     border: 0;
@@ -751,27 +819,52 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
     white-space: nowrap;
     letter-spacing: 0em;                 /* lightlab ref 2026-07-03c */
     word-spacing: 0em;
-    color: #241310;
+    color: #1c0c09;
     -webkit-text-stroke: 0px #241310;
     filter: url(#rc-worn-buy);
     pointer-events: none;
     z-index: 1;
   }
 
-  /* persistent PAINT of the patch around BUY NOW — multiply keeps the aged
-     grain, masked to the patch so it never spills into the transparent corners.
-     lightlab ref 2026-07-03c: maroon #4d0f0a at 0.35. */
+  /* the paper itself: cream, solid (the stain-filled outline), under the
+     grade below */
+  .rc-buysq::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #e3d6bb;
+    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
+            mask: var(--paper-url) center / 100% 100% no-repeat;
+  }
+
+  /* paper edge lifting off the metal: a hard 1.5px offset, no blur (no CSS
+     filter on anything that rides the moving rig — the Safari rule) */
+  .rc-buysq-shadow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    translate: 0.4px 1.5px;
+    background: rgba(20, 4, 2, 0.55);
+    -webkit-mask: var(--paper-url) center / 100% 100% no-repeat;
+            mask: var(--paper-url) center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  /* the GRADE of the paper: shaded like the door, lightest top-right under
+     the tube, a warm umber falling off to the bottom-left (was a flat maroon
+     multiply at 0.35, which made the cream pink) */
   .rc-buysq-paint {
     position: absolute;
     inset: 0;
     pointer-events: none;
     mix-blend-mode: multiply;
-    background: #4d0f0a;
-    opacity: 0.35;
-    -webkit-mask-image: var(--buysq-url);
+    background: radial-gradient(120% 140% at 88% 0%, rgba(255, 250, 240, 0) 30%, rgba(92, 52, 26, 0.55) 100%);
+    opacity: 1;
+    -webkit-mask-image: var(--paper-url);
     -webkit-mask-size: 100% 100%;
     -webkit-mask-repeat: no-repeat;
-            mask-image: var(--buysq-url);
+            mask-image: var(--paper-url);
             mask-size: 100% 100%;
             mask-repeat: no-repeat;
     z-index: 0;
@@ -1059,6 +1152,10 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
        checkout is paused) and the #trial section this link points at, so
        nothing is lost by leaving the paint to desktop. */
     .rc-freetrial { display: none; }
+    /* With the trial call hidden the card holds the price alone: narrow it
+       and centre the price (a sale chip keeps the full card). */
+    .revcrane-door:not(:has(.rc-tag)) .rc-wcard { left: 33%; width: 34%; }
+    .revcrane-door:not(:has(.rc-tag)) .rc-price { left: 50%; }
     /* Trial escape hatch: at a ~242px door this paints ~8px tall — unreadable
        and an accessibility miss. The mobile funnel is served by the TrialStamp
        relocated above the gallery instead. */
@@ -1159,15 +1256,8 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
         l1Anim = gsap.to(p, { v: 0, c: 0, duration: OFF_FADE, ease: 'power2.out',
           overwrite: 'auto', onUpdate: () => { setL1(p.v); setL1c(p.c); } });
       };
-      // First-load greeting for touch (no hover to strike the light): once the door
-      // seats, run the L1 tube-strike flicker and LEAVE it lit — touch has no hover
-      // to turn it back off, so the lit door becomes the resting state on mobile.
-      // Fired from the entrance onComplete (inside !reducedMotion()), so it's
-      // reduced-motion-safe by construction; gated to !canHover so desktop is
-      // untouched (it lights on hover instead).
-      const firstLoadDoorFlicker = () => {
-        doorOn();   // flicker up to full and stay lit (timeline ends at --l1:1, no doorOff)
-      };
+      // (The first-load strike for touch now fires with the entrance's hit:
+      // onHit() below. Touch keeps it lit, the resting state on mobile.)
       const sqOn = () => {
         l2Anim?.kill();
         const p = { v: curVar('--l2') };
@@ -1224,32 +1314,37 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
         kbLit = false; l1Leave(); sqOff();
       });
 
-      // ── ENTRANCE: the crane lowers the door down the page into its seat ──
-      // The bench's scroll-scrubbed descent, replayed as a one-shot timeline on
-      // first view — same render mapping (settle ease, pendulum sway, chain lag,
-      // seat dip, dolly), no page-scroll hijack. The rig parks ABOVE the
-      // document top (y<0 is unreachable by scroll — that's the hide, there is
-      // no overflow clip), so the descent is the literal page-top→seat drop.
-      // Reduced-motion / no-JS: the CSS defaults already ARE the seated card.
+      // ── ENTRANCE: the slam (Dan, 2026-12-07) ──────────────────────────────
+      // Was a 2.4 s crane lower ("the door should drop faster, it should
+      // surprise us"). His pick off four live drops side by side: the spot
+      // stays EMPTY for 0.7 s, then the door slams down in ~0.35 s (gravity,
+      // power3.in), the chain catches it with a hard bounce and kicks a swing
+      // that dies out, and the garage tube flicks on with the hit. The rig
+      // parks ABOVE the document top (y<0 is unreachable by scroll — that's the
+      // hide, there is no overflow clip), so the fall is the literal
+      // page-top→seat drop. Reduced-motion / no-JS: the CSS defaults already
+      // ARE the seated card.
       if (!reducedMotion()) {
         // Mobile = the floating top-right door ([slug].astro collapses the grid
         // at 900px and absolutely positions the aside). Same doc-top chain +
-        // descent as desktop; only the sway is tamer — at ±4° the door's bottom
+        // fall as desktop; only the swing is tamer — at ±4° the door's bottom
         // corner swings ~40px past its box, which off a right-edge-pinned door
         // exceeds the ~24px container gutter = transient horizontal scroll.
         // ±2° peaks ~20px, safely inside the gutter.
         const isMobile = window.matchMedia('(max-width: 900px)').matches;
-        const SWAY_AMP = isMobile ? 2 : 4;  // deg — bench 8; swings over live page content
-        const SWAY_FREQ = 7;     // ~1.1 swings over the descent
-        const LAG_DP = 0.035;    // chain trails the rig by this much progress
+        const WAIT = 0.7;        // s the spot stays empty once it's in view + the art is ready
+        const FALL = 0.38;       // s page-top → seat (power3.in: ~0.33 s of visible travel)
+        const KICK = isMobile ? 2 : 4;   // deg — the swing the catch kicks (decays, see swing())
+        const BOUNCE = 0.06;     // chain stretch at the catch, × door height
+        const LAG_DT = 0.06;     // s the chain trails the door's swing
         const LAG_MAX = 1.4;     // chain lag clamp, degrees
-        const SEAT_START = 0.85; // landing window begins here
-        const settle = gsap.parseEase('sine.inOut');
+        const END = FALL + 2.6;  // s — the swing is down to ~0.4° here; idle takes over
+        const fallEase = gsap.parseEase('power3.in');
 
-        const state = { p: 0 };
+        const state = { t: 0 };  // seconds into the fall (the wait is the tween's delay)
         let idleStarted = false;
         let startY = -700;
-        let dipPx = 4;           // seat micro-overshoot — bench 6px at 480px door
+        let bouncePx = 40;
         let slackPx = 8;
 
         const setY = gsap.quickSetter(rig, 'y', 'px');
@@ -1260,8 +1355,13 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
         // carries scale, so a direct transform write is equivalent.
         const setScale = (v: number) => { if (grade) grade.style.transform = `scale(${v})`; };
 
-        const sway = (q: number) => SWAY_AMP * Math.sin(Math.PI * q) * Math.sin(q * SWAY_FREQ);
         const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+        // After the seat (tau = s since impact), both in TIME, not fall progress,
+        // so the short fall still gets a full, slow swing: the catch is a damped
+        // bounce (first peak ~0.07 s, gone by ~0.6 s); the swing a damped
+        // pendulum (1.7 s period).
+        const bounce = (tau: number) => tau <= 0 ? 0 : bouncePx * Math.exp(-tau / 0.18) * Math.sin(22 * tau);
+        const swing = (tau: number) => tau <= 0 ? 0 : KICK * Math.exp(-tau / 1.1) * Math.sin((2 * Math.PI * tau) / 1.7);
 
         const computeGeo = () => {
           // Layout-true document Y of the rig — the offsetTop chain ignores the
@@ -1277,22 +1377,42 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
           // The chain must span seat→document top AT REST; in flight it rides
           // the rig upward, so rest is the tallest it ever needs to reach down.
           if (chain) chain.style.height = `${Math.ceil(docY + h * 0.04) + 80}px`;
-          dipPx = rig.offsetWidth * 0.0125;   // bench 6px / 480px
+          bouncePx = (h * BOUNCE) / 0.68;     // /0.68 = the damped sine's first peak
           slackPx = rig.offsetWidth * 0.0167; // bench 8px / 480px
         };
 
-        const render = () => {
-          const p = state.p;
-          const eased = settle(p);
-          const u = clamp((p - SEAT_START) / (1 - SEAT_START), 0, 1);
-          setY(startY * (1 - eased) + dipPx * Math.sin(Math.PI * u));
-          if (!idleStarted) setRot(sway(p));   // idle sway owns rotation once seated
-          setScale(0.94 + 0.06 * eased);
-          const lag = clamp(sway(Math.max(p - LAG_DP, 0)) - sway(p), -LAG_MAX, LAG_MAX);
-          stage.style.setProperty('--seat', p.toFixed(3));
-          stage.style.setProperty('--lag', lag.toFixed(2));
-          stage.style.setProperty('--slack', (slackPx * u * u).toFixed(1));
+        // The hit: the tube flicks on with it. Desktop lights on hover, so it
+        // goes off again unless the pointer is on the door by then; touch has
+        // no hover, so it stays lit (the resting-lit mobile door, as before).
+        let hit = false;
+        const onHit = () => {
+          doorOn();
+          if (canHover) window.setTimeout(() => { if (!l1On) doorOff(); }, 650);
         };
+
+        const render = () => {
+          const t = state.t;
+          const e = fallEase(clamp(t / FALL, 0, 1));
+          const tau = t - FALL;
+          setY(startY * (1 - e) + bounce(tau));
+          if (!idleStarted) setRot(swing(tau));   // idle sway owns rotation once it starts
+          setScale(0.94 + 0.06 * e);
+          const lag = clamp(swing(Math.max(tau - LAG_DT, 0)) - swing(tau), -LAG_MAX, LAG_MAX);
+          stage.style.setProperty('--seat', e.toFixed(3));
+          stage.style.setProperty('--lag', lag.toFixed(2));
+          stage.style.setProperty('--slack', (slackPx * e * e).toFixed(1));
+        };
+
+        // the door art must be decoded before a 0.35 s fall, or the slam
+        // happens while it's still invisible; capped so it never stays parked
+        const artReady = () => new Promise<void>((done) => {
+          const m = getComputedStyle(root).getPropertyValue('--master-url').match(/url\(["']?([^"')]+)/);
+          if (!m) { done(); return; }
+          const img = new Image();
+          img.src = m[1];
+          window.setTimeout(done, 2500);
+          img.decode().then(() => done(), () => done());
+        });
 
         // Idle sway — once seated, the door keeps a faint pendulum so it reads
         // as hanging from the chain, not bolted to the page. One eased lead-in
@@ -1312,7 +1432,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
           });
         };
 
-        // DEBUG (headless verify): #cranep=<0..1> freezes the descent;
+        // DEBUG (headless verify): #cranep=<0..1> freezes the fall (1 = seated);
         // #cranelight=1|2 freezes the lit states, seated.
         const hashQ = new URLSearchParams(location.hash.slice(1));
         const frozen = parseFloat(hashQ.get('cranep') ?? '');
@@ -1320,24 +1440,29 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
 
         computeGeo();
         if (!Number.isNaN(frozen) || frozenLight) {
-          state.p = !Number.isNaN(frozen) ? clamp(frozen, 0, 1) : 1;
+          state.t = (!Number.isNaN(frozen) ? clamp(frozen, 0, 1) : 1) * FALL;
           render();
           if (frozenLight) {
             setL1(1);
             if (frozenLight === '2') setL2(1);
           }
         } else {
-          state.p = 0;
+          state.t = 0;
           render();                            // park before the reveal — no flash
           let played = false;
           const playEntrance = () => {
             if (played) return;
             played = true;
-            const dur = clamp(Math.abs(startY) / 450, 2.4, 4.2);   // scale time with drop distance
-            gsap.to(state, { p: 1, duration: dur, delay: 0.2, ease: 'none', onUpdate: render,
-              onComplete: () => { startIdle(); if (!canHover) firstLoadDoorFlicker(); } });
+            artReady().then(() => {
+              gsap.to(state, { t: END, duration: END, delay: WAIT, ease: 'none',
+                onUpdate: () => {
+                  render();
+                  if (!hit && state.t >= FALL) { hit = true; onHit(); }
+                },
+                onComplete: startIdle });
+            });
           };
-          // Lower the door the moment its card enters the viewport — at ANY scroll
+          // Drop the door the moment its card enters the viewport — at ANY scroll
           // position or post-layout shift. The rig parks at a NEGATIVE Y above the
           // document top with no overflow clip, so a missed reveal = invisible
           // forever, not merely late; an IntersectionObserver fires immediately when
@@ -1360,7 +1485,7 @@ const buysq = await getImage({ src: buysqImg, format: 'webp', quality: 85 });
           // Safari's back/forward cache can restore the PARKED pre-entrance DOM
           // without re-running this script — snap to seated when that happens.
           window.addEventListener('pageshow', (e) => {
-            if (e.persisted) { state.p = 1; render(); startIdle(); }
+            if (e.persisted) { gsap.killTweensOf(state); state.t = END; render(); startIdle(); }
           });
         }
       }
