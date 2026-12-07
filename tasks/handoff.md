@@ -36,6 +36,9 @@ line in Yellowtail.
   by hand), each designed, critiqued and fixed by agents (workflow, 9 agents); Dan: "Less wear, it's too much wear, and
   give it also on the fonts. If there is wear on the page ... it's supposed to be on the fonts" -> round 2 of all three
   (9 agents; round 1 kept as `dir-X-r1`); C's titles came out grainy and pale in WebKit, so marked not ready. Dan: "B".
+- First built B (`f916f3a`); Dan: "lets see A" -> A served from a second local build (port 8913) beside B, stills
+  https://claude.ai/artifact/JVivzmHcd8QThR6sgTSMV8; Dan: "A". So the commit after `f916f3a` replaces B with dir-A's CSS
+  (16 title palettes, an `html.hc` rule added for A's type masks and overlays). B's notes below are history.
 - Built: dir-B's `variants.css` pasted into `[slug].astro`'s scoped style after the tag block (`html.*` wrapped in
   `:global()`, its `--brass` / `--steel` renamed `--tag-brass` / `--tag-steel` so the site tokens are not shadowed), its 28
   title palettes appended to `fonts.css`, `data-v={i + 1}` on each `.walk-step` when `tagFeatures`. Checked on the preview
