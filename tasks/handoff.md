@@ -7,6 +7,14 @@ Claim: OPEN. Files: `src/components/BuyButtonCrane.astro`, `src/components/Crane
   is kept in `~/Pictures/project-renders/revaudio/2026-12-07-door-bench/`.
 - Baked (px at the 480 x 860.2 door -> % of the door box): price 56/74.8 -> 50.4/70.98, BUY NOW 60/60.6 -> 50.11/85.72,
   stripes 72.2-74 + 75.6-77.4 -> 68.2-70.9 + 72.5-75.2. Same values in the `.dz-*` clone.
+- That put BUY NOW under the first screen on the live page (1312x734: top 30 px showing; 678 and Safari 1141x636: hidden).
+  Dan picked "BUY NOW on top, centred", then option **A** of three stills (`~/Pictures/project-renders/revaudio/
+  2026-12-07-door-bench/2026-12-07-buy-now-on-top-options.png`): BUY NOW centred between the window and the race number,
+  width 57% -> 40% so it clears the handle (8-27.5% of the door's width, 59-61% of its height): left 50.11%, top 59.25%.
+- Checks (dev server, the worktree): headless Chrome 1312x734 and 1312x678 after the real entrance, both pages: BUY NOW
+  527-591 px, price 592-694 px; WebKit 1141x636: BUY NOW 529-590. BUY NOW click adds the page's slug to the cart (both).
+  Drop-zone clone: same layout. Fresh /doorlab on the bake = Dan's bench state within 0.03 px (before the A change).
+  Phone 390: BUY NOW 77x29 px (was 110x41; the phone buy bar carries its own BUY). Smoke 50/50 (chromium + mobile-safari).
 
 ## 2026-12-07 — "What's inside": shorter, punchier copy in bigger, bolder type (site review round 1, item 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
 
