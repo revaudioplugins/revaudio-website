@@ -1,3 +1,12 @@
+## 2026-12-07 — The crane door: a faster, surprising drop + its buy area polished (site review round 1, item 1) (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1` (worktree `.claude/worktrees/crane-door`)
+
+Claim: OPEN 2026-12-07. Files: `src/components/BuyButtonCrane.astro` (the entrance drop, the painted buy area),
+`src/components/CraneDropZone.astro` (its door clone, parity rule), this entry. Pages: /revlimiter, /radio-roulette.
+- Dan (site review 12-07, screens 15 and 26): "the door should drop faster, it should surprise us"; the buy area
+  ($ price / START YOUR FREE TRIAL / BUY NOW) "should be polished as well ... composition, coloring, grading".
+  Plan: `~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, item 1.
+- Options first (2-3 drop timings, 2-3 looks side by side), then only Dan's picks. The rest of both pages stays as it is.
+
 ## 2026-12-06 — Deploys need no one's word: docs aligned (Claude Code "ביטול אישור דיפלוי RevAudio" [4394b55a], Dan's Mac) — main
 
 Claim: CLOSED 2026-12-06. Files: `README.md` (the push-rule line), `tasks/lessons.md` (a "Superseded" note under the
