@@ -1,6 +1,9 @@
 ## 2026-12-07 — "What's inside" cards become parts tags in the Showroom's fonts (site review round 1, item 2, round 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
 
-Claim: CLOSED 2026-12-07 at the push — main `2bce96d`, LIVE (Deploy 47917475795 green; revaudio.net serves `features--tags` on
+Claim: CLOSED 2026-12-08 — main `4fbffc3` LIVE (Dan: "push"; pushed by a Sonnet agent as one chained command,
+`8a8dce4..4fbffc3` = `c89537b` left light, `f916f3a` B, `4fbffc3` A replacing B; Deploy 47938277436 green; revaudio.net
+serves A: 14 / 8 cards with data-v, A's 72 per-tag rules in the live CSS, /the-ac no data-v; both pages opened in Dan's
+Chrome; Smoke 47938277389 still running at this note). Earlier in the same claim: main `2bce96d`, LIVE (Deploy 47917475795 green; revaudio.net serves `features--tags` on
 /radio-roulette + /revlimiter, not /the-ac; the font file 200, 52,924 bytes; both pages opened in Dan's Chrome). Smoke
 47917475743: success (2026-12-07, after the wrap). The crane session's `93aeb1d` (its window note in RevAudio Showroom) sits on top. Files `src/pages/[slug].astro` (the features section's styles only), `src/data/plugins.ts`
 (a flag on RevLimiter + Radio Roulette), `src/styles/fonts.css` + `src/styles/fonts/revaudio-showroom*.woff2` and its OFL
@@ -30,7 +33,7 @@ line in Yellowtail.
   are lit from the upper LEFT (the house light): the font's own 3D sides (down-right) stay, the tag's shadow now falls
   down-right (2px / 6px), the paper is lightest top left (160deg, vignette 44% 42%). The right-lit font try is kept out of
   the repo (`~/Pictures/project-renders/revaudio/2026-12-07-whats-inside-card-design/lit-right-tried/`).
-  **Committed, NOT pushed: Dan said "COMMIT DONT PUSH YET"** (2026-12-07). Push = his word.
+  (Held on Dan's "COMMIT DONT PUSH YET", pushed on his "push", 2026-12-08.)
 - Next (Dan, same message): "I want ... every tag will be different. Right now all the tags are the same." Three
   directions are being built on a bench (`.../tag-variants/`: A same tag, different lives; B a box of mixed tags; C hung
   by hand), each designed, critiqued and fixed by agents (workflow, 9 agents); Dan: "Less wear, it's too much wear, and
@@ -44,7 +47,7 @@ line in Yellowtail.
   title palettes appended to `fonts.css`, `data-v={i + 1}` on each `.walk-step` when `tagFeatures`. Checked on the preview
   (port 8912): Chrome + WebKit 1312x734 both pages: 14 / 8 different papers and palettes, page 1312 wide; WebKit iPhone 13:
   no tag overflowing, page 390; smoke 50/50 (4321 free). Contrast measured on the bench (same CSS): 88 checks, 0 low.
-  **Committed, NOT pushed** ("COMMIT DONT PUSH YET"). Push = Dan's word.
+  (B was committed as `f916f3a`, then replaced by A; all pushed together on Dan's "push", above.)
 
 ## 2026-12-07 — The crane door, round 7: the stripes' wear from Dan's own bench (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
