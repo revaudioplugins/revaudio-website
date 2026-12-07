@@ -26,6 +26,17 @@ line in Yellowtail.
   Checklist 2e ticked (`2bce96d`) on https://claude.ai/artifact/SQH3KGQ5Jg2sN2zsupaLY8, and item 2's last box in the vault plan
   (`~/workspace/revaudio/stages/04_website/output/2026-12-07-site-review-round1-plan.md`, untracked, another session's file). Item 2 done.
 
+## 2026-12-07 — The crane door, round 7: the stripes' wear from Dan's own bench (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
+
+Claim: CLOSED 2026-12-07 at the push. Files: `src/assets/plugins/revlimiter-stripe-wear.png` (replaced), the import comment in
+`src/components/BuyButtonCrane.astro` + `src/components/CraneDropZone.astro`, this entry.
+- Dan: "make a bench for the wear of the line" -> /doorlab got a Stripe wear panel that draws the mask live in the page
+  (seeded value noise, quantile over the stripe rows, edge bias, faded patches, canvas scuffs, 606x1086, blur .6px). His
+  pick, read from his tab: chipped 1%, chip size 0.4, edges 0.3, no fades, no scuffs, seed 7. The PNG is that canvas,
+  rendered by the bench's own function in headless Chrome: its data URL hashes the same as in his tab (sha256 0e3d6d3e...).
+  21 KB (was 50). Also on the bench: `data-lenis-prevent` on its panel (Lenis took the wheel, the panel couldn't scroll).
+- Checks: Chrome + WebKit 1312, the page renders the same as the bench; smoke 50/50.
+
 ## 2026-12-07 — The crane door, round 6: BUY NOW and the stripes wear a bit too (Claude Code "Crane door drop + buy area", Dan's Mac, Opus 5.5) — branch `feat/crane-door-round1`
 
 Claim: CLOSED 2026-12-07 at the push. Files: `src/components/BuyButtonCrane.astro`, `src/components/CraneDropZone.astro`,
