@@ -488,16 +488,12 @@ const cards = DL_SLUGS.map((slug) => {
   .dlg-search input {
     width: 100%;
     box-sizing: border-box;
-    background: var(--bg-1);
-    border: 1px solid var(--border-bright);
     border-radius: 999px;
-    color: var(--fg);
     font-family: var(--font-body);
     font-size: 1rem;
     padding: 0.75rem 1rem 0.75rem 2.6rem;
   }
-  .dlg-search input::placeholder { color: var(--fg-faint); }
-  .dlg-search input:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 0; border-color: var(--brass-dark); }
+  /* colours, placeholder and focus: "Typing fields" in global.css */
 
   .dlg-grid {
     list-style: none;
@@ -621,15 +617,11 @@ const cards = DL_SLUGS.map((slug) => {
     color: var(--fg-dim);
   }
   .dlp-field input {
-    background: var(--bg-0);
-    border: 1px solid var(--border-bright);
     border-radius: 6px;
-    color: var(--fg);
     font-family: var(--font-body);
     font-size: 1rem;
     padding: 0.7rem 0.85rem;
   }
-  .dlp-field input:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 0; border-color: var(--brass-dark); }
   .dlp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
   .dlp-consent-block { display: flex; flex-direction: column; gap: 0.4rem; }

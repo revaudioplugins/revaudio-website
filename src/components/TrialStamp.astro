@@ -91,18 +91,11 @@ const registerUrl = new URL(plugin.trialUrl!).origin + '/download/register';
     flex: 1;
     min-width: 0;
     padding: 1.05rem 1.3rem;
-    background: var(--bg-1);
-    color: var(--fg);
-    border: 1px solid var(--border-bright);
     border-radius: 6px;
     font-family: var(--font-mono);
     font-size: 1.35rem;
   }
-  .tc-email::placeholder { color: var(--fg-faint); }
-  .tc-email:focus {
-    outline: none;
-    border-color: var(--brass);
-  }
+  /* colours, placeholder and focus: "Typing fields" in global.css */
 
   /* the button — the button family's medium brass (buttons.css, Dan
      2026-10-18), stretched to the email field's height by the row. */

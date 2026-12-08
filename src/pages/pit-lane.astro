@@ -489,10 +489,10 @@ const worker = (import.meta.env.DEV && import.meta.env.PUBLIC_PITLANE_WORKER) ||
       .pl-field span { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--fg-dim); }
       .pl-field em { font-style: normal; text-transform: none; letter-spacing: 0; }
       .pl-field input, .pl-field select {
-        background: var(--bg-0); border: 1px solid var(--border-bright); border-radius: 6px;
-        color: var(--fg); font-family: var(--font-body); font-size: 1rem; padding: 0.65rem 0.8rem;
+        border-radius: 6px; font-family: var(--font-body); font-size: 1rem; padding: 0.65rem 0.8rem;
       }
-      .pl-field input:focus-visible, .pl-field select:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 0; }
+      /* colours and focus: "Typing fields" in global.css */
+      .pl-field select { padding-right: 2.4rem; } /* room for the arrow */
 
       .pl-drops { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
       .pl-drop {

@@ -1,14 +1,33 @@
-## 2026-12-08 — Typing fields stand out from the dark background, + RevFX's GET IT on GAS (site review round 1, item 3) (Claude Code "RevAudio form fields", Dan's Mac, Opus 5.5) — branch `feat/fields-contrast` (worktree `.claude/worktrees/fields-contrast`)
+## 2026-12-08 — Typing fields stand out from the dark background: a cream paper slip on every gold-style form (site review round 1, item 3) (Claude Code "RevAudio form fields", Dan's Mac, Opus 5.5) — branch `feat/fields-contrast` (worktree `.claude/worktrees/fields-contrast`)
 
-Claim: OPEN 2026-12-08. Files: field rules only (input / textarea / select, placeholder, focus) in
-`src/styles/global.css` (new field tokens + `.signup`, the Pit Crew sign-up: item 5 also works there, different lines),
-`src/pages/{affiliate,review,pit-lane,downloads}.astro`, `src/components/{TrialStamp,TrialGateModal,SubscribeModal,
-WelcomeDiscountPopup,SupportChat}.astro` (WelcomeDiscountPopup is in the open 11-17 Wide Beam and 11-18 garage-home
-claims: different lines), this entry. Later, as its own commit: GAS's "Download free" in `src/pages/gas.astro` (the hero
-CTA only; Yoni's paused 10-13 claim there is the "Hear it" lines).
-- Dan, 12-08: all gold-style forms get one field look (the plugin-themed boxes of RevFX, Drift, Wide Beam keep theirs;
-  out: TrialPlates' paper plate, the hidden founders intake). Screen 55's note = copy RevFX's GET IT to the other plugin
-  pages' download buttons, GAS first. Options page first, then only his pick.
+Claim: OPEN 2026-12-08 until Dan has seen it live. Files: field rules only (input / textarea / select colours, placeholder,
+focus, autofill) in `src/styles/global.css` (new `--field-*` tokens + the "Typing fields" rule; `.signup` lost its colours),
+`src/components/EmailCapture.astro` (one line out: the phone rule's own fill + shadow, which hid the focus ring; item 5
+also works in this file), `src/pages/{affiliate,review,pit-lane,downloads}.astro`, `src/components/{TrialStamp,TrialGateModal,SubscribeModal,
+WelcomeDiscountPopup,SupportChat}.astro` (WelcomeDiscountPopup is in the open 11-17 Wide Beam and 11-18 garage-home claims:
+different lines), `DESIGN.md` §4 (a "Typing fields" item), this entry.
+- Dan, 12-08: "let's create more contrast between the background and the place you need to put text in" (screen 80).
+  Scope, his answer: every gold-style form gets one look; RevFX, DRIFT, WIDE BEAM keep theirs (out too: TrialPlates'
+  paper plate, the hidden founders intake). Three styles on the real pages, https://claude.ai/artifact/DBySkxxS3vw4KKxhrq7Skm
+  (A lit slot, B brass rim, C paper slip; picks in its db, collection `picks`): Dan picked **C**. Screen 55's GET IT
+  (copy RevFX's key to GAS and the other plugin pages): three GAS mock-ups on the same page, then Dan: "get it on gas:
+  delete the change". So GAS and every download button stay as they are; nothing was built for it.
+- Built: one rule in `global.css` (`:where()` list of the in-scope fields, so a form's own state rule such as /review's
+  red `.invalid` edge still wins): fill #e8dcc4, edge #c9b993, ink #1d1916, placeholder #5e5447, a pressed-in inset;
+  focus = #f4ecdc + a 3px brass-bright ring (outline kept transparent for forced-colors); Chrome/Safari autofill covered
+  with the slip; `color-scheme: light` on the box. Each form's own rule keeps only size, radius and type. `html.hc`: black
+  box, white edge, #d4d4d4 placeholder. The two dropdowns (/affiliate, /pit-lane) are drawn as the slip with their own
+  arrow (`appearance: none`): Safari had drawn them as a short native pill.
+- Checks (production build, `astro preview` :8922): Chrome 1312x734, 11 fields measured from the rendered pixels: the slip
+  vs the page 13.7-16:1, placeholder 5.3-6.3:1, text 12.6-14.9:1 (today's live site: 9 of the 11 below 3:1, edge 1.3-1.6:1;
+  /affiliate's placeholder was Chrome's default grey at 4.08:1). One reading (the /downloads code panel, 3.26:1
+  placeholder) was the panel dimmed behind the welcome pop-up in the run, not the field; its own bench reading was 5.3:1.
+  `html.hc` on /affiliate: black / white / #d4d4d4. Support chat box: slip colours (injected into the chat log). WebKit
+  1141x636 (Dan's Safari): /affiliate fine, the dropdown 47 px like the fields. WebKit iPhone 13: /affiliate, home Pit
+  Crew, /pit-lane, GAS pop-up, /downloads, no page wider than 390. Smoke 50/50. Not checked: a real phone, real Chrome
+  autofill (the rule is in, never seen filled), a real Safari's glass nav over a slip (headless WebKit draws the nav
+  without its blur, so a slip reads sharp under it there). Scripts + shots: `~/Pictures/project-renders/revaudio/
+  2026-12-08-fields-contrast/`.
 
 ## 2026-12-07 — "What's inside" cards become parts tags in the Showroom's fonts (site review round 1, item 2, round 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
 

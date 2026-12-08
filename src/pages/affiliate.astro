@@ -179,9 +179,6 @@ const endpoint = onceUrl + '?form=affiliate';
   .affiliate-form input,
   .affiliate-form select,
   .affiliate-form textarea {
-    background: var(--bg-1);
-    border: 1px solid var(--border);
-    color: var(--fg);
     border-radius: 8px;
     padding: 0.65rem 0.75rem;
     font: inherit;
@@ -189,13 +186,8 @@ const endpoint = onceUrl + '?form=affiliate';
     resize: vertical;
   }
 
-  .affiliate-form input:focus,
-  .affiliate-form select:focus,
-  .affiliate-form textarea:focus {
-    outline: none;
-    border-color: var(--brass);
-    box-shadow: 0 0 0 2px rgba(201, 162, 75, 0.2);
-  }
+  /* colours, placeholder and focus: "Typing fields" in global.css */
+  .affiliate-form select { padding-right: 2.4rem; } /* room for the arrow */
 
   /* honeypot — visually and semantically hidden, still submittable by bots */
   .affiliate-form .hp {

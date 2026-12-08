@@ -514,15 +514,12 @@ const gateNames = Object.fromEntries(plugins.map((p) => [dlGateId(p), p.name]));
     color: var(--fg-dim);
   }
   .tg-field input {
-    background: var(--bg-0);
-    border: 1px solid var(--border-bright);
     border-radius: 6px;
-    color: var(--fg);
     font-family: var(--font-body);
     font-size: 1rem;
     padding: 0.7rem 0.85rem;
   }
-  .tg-field input:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 0; border-color: var(--brass-dark); }
+  /* colours and focus: "Typing fields" in global.css */
 
   .tg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 

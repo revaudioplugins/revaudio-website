@@ -287,16 +287,13 @@ const excluded = path === '/thank-you' || path === '/review' || path === '/drift
 
   .wd-form { display: flex; flex-direction: column; gap: 0.75rem; }
   .wd-form input {
-    background: var(--bg-0);
-    border: 1px solid var(--border-bright);
     border-radius: 6px;
-    color: var(--fg);
     font-family: var(--font-body);
     font-size: 1rem;
     padding: 0.8rem 0.95rem;
     text-align: center;
   }
-  .wd-form input:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 0; border-color: var(--brass-dark); }
+  /* colours and focus: "Typing fields" in global.css */
 
   /* Both buttons are the button family's medium brass (buttons.css, Dan
      2026-10-18), full width in the card. Placement + the loading spinner only. */

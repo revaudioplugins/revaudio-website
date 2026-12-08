@@ -392,6 +392,14 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   the crane door + BUY NOW squares, the audio toys (demo rack, GAS pedal, station mixer), DRIFT's own world,
   image-plate buttons (SubscribeModal, /beta), the support chat, icon buttons (×, menu, cart, arrows, dots),
   the GAS 2 page's ticket stub (next item). /gas keeps its own copy of the honey CTA (its bench is `/gasctalab`).
+- **Typing fields (Dan 2026-12-08, site review item 3: "more contrast between the background and the place you need
+  to put text in"; his pick C of three).** Every gold-style form's box is a cream paper slip with dark ink: fill
+  #e8dcc4, edge #c9b993, ink #1d1916, placeholder #5e5447 (5.5:1), a faint pressed-in shadow; focus = a lighter slip
+  plus a 3px brass-bright ring. Tokens `--field-*` and the one rule ("Typing fields") in `global.css`; each form keeps
+  only its size, radius and type. Forms in it: /affiliate, /review, Join the Pit Crew, /pit-lane, /downloads, the
+  RevLimiter / Radio Roulette trial stamp, the GAS trial pop-up, SubscribeModal, the welcome pop-up, the support
+  chat's email box. Stays out: DRIFT, RevFX, WIDE BEAM (their own worlds) and TrialPlates (already paper).
+  `html.hc`: black box, white edge. The options he chose from: https://claude.ai/artifact/DBySkxxS3vw4KKxhrq7Skm
 - **A paper form speaks paper (the GAS 2 page's service ticket, Dan 2026-10-23: fewer fonts, and the button in
   "the same language as the note"; approved: "commit and push").** Two faces only: Bebas for what the station
   printed (title, stub label, SENT stamp), the typewriter Elite for what got typed (rows, labels, input, fine

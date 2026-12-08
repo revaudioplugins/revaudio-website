@@ -32,6 +32,19 @@
   --border-bright: #3d342c;
   --shadow: 0 1px 0 0 #000, 0 8px 24px rgba(0, 0, 0, 0.5);
 
+  /* typing fields: the box a visitor types in (site review 12-08, item 3). One look for every gold-style form;
+     the rule that uses these is "Typing fields" below. The slip vs the page >= 11:1 on bg-0..bg-3, placeholder >= 4.5:1. */
+  --field-bg: #e8dcc4;        /* a cream paper slip (Dan's pick C of three, 12-08) */
+  --field-edge: #c9b993;
+  --field-ink: #1d1916;
+  --field-ph: #5e5447;        /* 5.5:1 on the slip */
+  --field-inset: inset 0 1px 3px rgba(70, 50, 20, 0.3);
+  --field-scheme: light;      /* native bits (select arrow, autofill, scrollbar) drawn for a light box */
+  --field-focus-bg: #f4ecdc;
+  --field-focus-edge: #f4ecdc;
+  --field-focus-ring: 0 0 0 3px var(--brass-bright);
+  --field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231d1916' stroke-width='1.8'/%3E%3C/svg%3E");
+
   /* type stacks */
   --font-display: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -267,6 +280,16 @@ html.hc {
   --redline: #ff5436;
   --border: #ffffff;
   --border-bright: #ffffff;
+  --field-bg: #000000;
+  --field-edge: #ffffff;
+  --field-ink: #ffffff;
+  --field-ph: #d4d4d4;
+  --field-inset: inset 0 0 0 0 transparent;
+  --field-scheme: dark;
+  --field-focus-bg: #000000;
+  --field-focus-edge: #ffe9b0;
+  --field-focus-ring: 0 0 0 3px #ffe9b0;
+  --field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='1.8'/%3E%3C/svg%3E");
 }
 /* Drop the smoke so text sits on flat black, not a busy image. The plates
    go; .haze itself stays because it is what paints --bg-0 behind a
@@ -689,18 +712,67 @@ nav ul a:hover { color: var(--brass-bright); }
 
 .signup input[type="email"] {
   flex: 1;
-  background: var(--bg-0);
-  border: 1px solid var(--border-bright);
-  color: var(--fg);
   padding: 0.875rem 1rem;
   font-family: inherit;
   font-size: 1rem;
 }
 
-.signup input[type="email"]:focus-visible {
-  outline: 2px solid var(--brass-bright);
-  outline-offset: 0;
-  border-color: var(--brass);
+/* ── Typing fields ── every gold-style form's input / select / textarea (site review 12-08, item 3: "more contrast
+   between the background and the place you need to put text in"). Colours only; each form keeps its own size, radius
+   and type. :where() = no specificity, so a form's own state rule (e.g. /review's red .invalid edge) still wins.
+   Plugin-themed fields (RevFX, DRIFT, WIDE BEAM, the paper TrialPlates) are not in this list on purpose. */
+:where(
+  .affiliate-form input, .affiliate-form select, .affiliate-form textarea,
+  #rv-form .text-in, .pl-field input, .pl-field select, .dlg-search input, .dlp-field input,
+  .signup input[type="email"], .tc-email, .tg-field input, .sm-field input, .wd-form input, .sc-gate input
+) {
+  background-color: var(--field-bg);
+  border: 1px solid var(--field-edge);
+  color: var(--field-ink);
+  caret-color: var(--field-ink);
+  box-shadow: var(--field-inset);
+  color-scheme: var(--field-scheme);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+:where(
+  .affiliate-form input, .affiliate-form textarea, #rv-form .text-in, .pl-field input, .dlg-search input, .dlp-field input,
+  .signup input[type="email"], .tc-email, .tg-field input, .sm-field input, .wd-form input, .sc-gate input
+)::placeholder { color: var(--field-ph); opacity: 1; }
+/* Focus: the edge turns brass and a ring grows around it. outline stays (transparent) so forced-colors still draws one. */
+:where(
+  .affiliate-form input, .affiliate-form select, .affiliate-form textarea,
+  #rv-form .text-in, .pl-field input, .pl-field select, .dlg-search input, .dlp-field input,
+  .signup input[type="email"], .tc-email, .tg-field input, .sm-field input, .wd-form input, .sc-gate input
+):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  background-color: var(--field-focus-bg);
+  border-color: var(--field-focus-edge);
+  box-shadow: var(--field-inset), var(--field-focus-ring);
+}
+/* Dropdowns: Safari draws a native select as a short pill that ignores padding; drawn as the same slip with its own arrow
+   (each form gives its select padding-right: 2.4rem, since its own padding rule outranks this one). */
+:where(.affiliate-form select, .pl-field select) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--field-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+}
+/* Chrome / Safari autofill paints its own light blue box: cover it with the field's fill and keep the ink. */
+:where(
+  .affiliate-form input, #rv-form .text-in, .pl-field input, .dlp-field input,
+  .signup input[type="email"], .tc-email, .tg-field input, .sm-field input, .wd-form input, .sc-gate input
+):-webkit-autofill {
+  -webkit-text-fill-color: var(--field-ink);
+  box-shadow: inset 0 0 0 100px var(--field-bg);
+  transition: background-color 600000s 0s;
+}
+:where(
+  .affiliate-form input, #rv-form .text-in, .pl-field input, .dlp-field input,
+  .signup input[type="email"], .tc-email, .tg-field input, .sm-field input, .wd-form input, .sc-gate input
+):-webkit-autofill:focus {
+  box-shadow: inset 0 0 0 100px var(--field-focus-bg), var(--field-focus-ring);
 }
 
 /* Legacy plain-text submit button. Scoped with :not(.panel-hit) so it never
