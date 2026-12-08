@@ -1,0 +1,325 @@
+---
+// Christmas 2026 skin: a seasonal layer over the garage, nothing underneath changes (like HalloweenSkin.astro).
+// Site-wide from BaseLayout, shown only while html[data-season='xmas']. Everything is aria-hidden and
+// pointer-events:none, so it never takes a click or a screen-reader turn, and none of it sits over the home TV.
+//   snow:      one canvas behind the nav glass, three depths; the pointer's wind pushes it, scrolling moves the
+//              near flakes more than the far ones. Stops when the tab is hidden.
+//   mistletoe: hangs from the eave into the empty stretch of the nav, swings when the page scrolls.
+//   treeline:  a snowy pine ridge set on top of the footer, a few trees lit: the skin's lamps (DESIGN §2).
+// Reduced motion: no snow, nothing swings or twinkles. html.hc: off entirely.
+
+// The footer's ridge: pines of seeded sizes along two rows (SSR-stable).
+let seed = 23;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const pine = (x: number, base: number, h: number) => {
+  const w = h * 0.42;
+  const t = base - h;
+  return `M${x} ${t}L${x + w * 0.42} ${t + h * 0.34}L${x + w * 0.24} ${t + h * 0.34}L${x + w * 0.7} ${t + h * 0.66}L${x + w * 0.42} ${t + h * 0.66}L${x + w} ${base}L${x - w} ${base}L${x - w * 0.42} ${t + h * 0.66}L${x - w * 0.7} ${t + h * 0.66}L${x - w * 0.24} ${t + h * 0.34}L${x - w * 0.42} ${t + h * 0.34}Z`;
+};
+const backRow = Array.from({ length: 34 }, (_, i) => pine(i * 37 + rnd() * 20, 104, 34 + rnd() * 30)).join('');
+const front = Array.from({ length: 16 }, (_, i) => ({ x: 30 + i * 78 + rnd() * 30, h: 48 + rnd() * 42, lit: i % 5 === 2 }));
+const frontRow = front.map((t) => pine(t.x, 112, t.h)).join('');
+// lights on the lit trees: a few bulbs down each one, inside its outline
+const ridgeBulbs = front.filter((t) => t.lit).flatMap((t, ti) =>
+  [0.38, 0.55, 0.7, 0.85].flatMap((f, j) => {
+    const y = 112 - t.h + t.h * f;
+    const half = t.h * 0.42 * f * 0.7;
+    return [-1, 1].map((side) => ({ x: (t.x + side * half * (0.3 + ((ti + j) % 3) * 0.2)).toFixed(1), y: y.toFixed(1), c: (ti + j + side + 3) % 4 }));
+  }),
+);
+const ridgeStars = front.filter((t) => t.lit).map((t) => ({ x: t.x.toFixed(1), y: (112 - t.h - 2).toFixed(1) }));
+
+// The mistletoe: forked stems out of the knot under the bow, a pair of long olive leaves at each tip and one
+// along each stem, pearly berries in the forks. Angles in degrees, 0 = straight down.
+const KNOT = [50, 30];
+const rad = (d: number) => (d * Math.PI) / 180;
+const toward = ([x, y]: number[], ang: number, len: number) => [x + Math.sin(rad(ang)) * len, y + Math.cos(rad(ang)) * len];
+const stems = [-58, -22, 14, 50].map((ang, i) => {
+  const mid = toward(KNOT, ang, 18 + (i % 2) * 4);
+  const end = toward(mid, ang * 0.7, 16);
+  return { ang: ang * 0.7, mid, end, d: `M${KNOT[0]} ${KNOT[1]}Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${end[0].toFixed(1)} ${end[1].toFixed(1)}` };
+});
+const leaf = (at: number[], ang: number, len: number) => {
+  // a long rounded paddle, narrow at the stalk
+  const tip = toward(at, ang, len);
+  const w = len * 0.27;
+  const l = toward(toward(at, ang, len * 0.62), ang - 90, w);
+  const r = toward(toward(at, ang, len * 0.62), ang + 90, w);
+  const f = (p: number[]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  return { d: `M${f(at)}C${f(l)} ${f(toward(l, ang, len * 0.32))} ${f(tip)}C${f(toward(r, ang, len * 0.32))} ${f(r)} ${f(at)}Z`, vein: `M${f(at)}L${f(toward(at, ang, len * 0.85))}` };
+};
+const leaves = stems.flatMap((s, i) => [
+  leaf(s.end, s.ang - 32, 26),
+  leaf(s.end, s.ang + 32, 24),
+  leaf(s.mid, s.ang + (i < 2 ? -70 : 70), 18),
+]);
+const berries = [
+  [46, 36, 3.6], [52, 37, 3.8], [49, 41.5, 3.6], [55, 33, 3], [43, 32, 3],
+  ...stems.flatMap((s) => [[s.end[0] - 2, s.end[1] + 1, 2.8], [s.end[0] + 2.4, s.end[1] + 2.4, 2.5]]),
+];
+---
+
+<div class="xm" data-xmas-skin aria-hidden="true">
+  <canvas class="xm-snow" data-xm-snow></canvas>
+
+  {/* mistletoe on a red string from the eave: two sprigs of leaves, white berries, a bow */}
+  <div class="xm-mistle" data-xm-mistle>
+    <div class="xm-mistle-swing" data-xm-swing>
+      <span class="xm-mistle-string"></span>
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="xmLeaf" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9cbf5a" />
+            <stop offset=".5" stop-color="#6d9a3c" />
+            <stop offset="1" stop-color="#40692a" />
+          </linearGradient>
+          <radialGradient id="xmBerry" cx="38%" cy="34%" r="70%">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset=".45" stop-color="#f3f0e2" />
+            <stop offset="1" stop-color="#c7c1a6" />
+          </radialGradient>
+          <linearGradient id="xmSatin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e2434c" />
+            <stop offset=".5" stop-color="#b3141f" />
+            <stop offset="1" stop-color="#6f0911" />
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="#5b6b2e" stroke-width="2" stroke-linecap="round">
+          {stems.map((st) => <path d={st.d} />)}
+        </g>
+        {leaves.map((l) => (
+          <g>
+            <path d={l.d} fill="url(#xmLeaf)" stroke="#34561f" stroke-width=".6" />
+            <path d={l.vein} fill="none" stroke="#d6e6a8" stroke-opacity=".35" stroke-width=".7" />
+          </g>
+        ))}
+        {berries.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="url(#xmBerry)" stroke="#a9a184" stroke-width=".4" />)}
+        {/* the satin bow, tails over the knot */}
+        <path d="M48 24 L40 46 L44 44 L46 49 L51 26Z" fill="url(#xmSatin)" />
+        <path d="M52 24 L62 45 L58 43.5 L56 48.5 L49 26Z" fill="url(#xmSatin)" />
+        <path d="M50 21 C42 8 28 8 30 18 C31 26 42 25 50 21Z" fill="url(#xmSatin)" />
+        <path d="M50 21 C58 8 72 8 70 18 C69 26 58 25 50 21Z" fill="url(#xmSatin)" />
+        <path d="M49 20 C43 14 36 13 35 17" fill="none" stroke="#ff8a90" stroke-opacity=".5" stroke-width="1" />
+        <path d="M51 20 C57 14 64 13 65 17" fill="none" stroke="#ff8a90" stroke-opacity=".5" stroke-width="1" />
+        <rect x="45.5" y="17" width="9" height="8" rx="2.5" fill="url(#xmSatin)" />
+      </svg>
+    </div>
+  </div>
+
+  {/* the footer's ridge: two rows of pines in the snow, a few of them lit; moved before the footer by the script */}
+  <div class="xm-ridge" data-xm-ridge>
+    <svg viewBox="0 0 1200 130" preserveAspectRatio="xMidYMax slice">
+      <path class="xm-ridge-back" d={backRow} />
+      <path class="xm-ridge-ground-back" d="M0 104 Q150 94 300 102 T600 100 T900 103 T1200 98 V130 H0Z" />
+      <path class="xm-ridge-front" d={frontRow} />
+      <g class="xm-ridge-bulbs">
+        {ridgeBulbs.map((b, i) => <circle class={`xm-c${b.c}`} cx={b.x} cy={b.y} r="1.7" style={`--dl:-${((i * 0.41) % 2.2).toFixed(2)}s`} />)}
+      </g>
+      {ridgeStars.map((s) => <circle class="xm-ridge-star" cx={s.x} cy={s.y} r="2.6" />)}
+      <path class="xm-ridge-ground" d="M0 114 Q200 104 400 112 T800 110 T1200 112 V130 H0Z" />
+    </svg>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-xmas-skin]');
+  const html = document.documentElement;
+  if (root) {
+    // Fixed layers must live on <body>, out of any transformed ancestor; the ridge goes in front of the footer.
+    document.body.appendChild(root);
+    const ridge = root.querySelector<HTMLElement>('[data-xm-ridge]');
+    const footer = document.querySelector('footer.site-footer');
+    if (ridge && footer) footer.before(ridge);
+
+    const on = () => html.dataset.season === 'xmas' && !html.classList.contains('hc');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* ── snow ── */
+    const cv = root.querySelector<HTMLCanvasElement>('[data-xm-snow]');
+    const ctx = cv?.getContext('2d');
+    type Flake = { x: number; y: number; r: number; z: number; vy: number; ph: number; sw: number; vx: number };
+    let flakes: Flake[] = [];
+    let W = 0, H = 0, dpr = 1, raf = 0, last = 0;
+    // one soft round sprite per depth, drawn once and stamped
+    const sprite = (r: number, blur: number) => {
+      const s = document.createElement('canvas');
+      const R = Math.ceil(r + blur) * 2;
+      s.width = s.height = R * 2;
+      const g = s.getContext('2d')!;
+      const grad = g.createRadialGradient(R, R, 0, R, R, R);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(r / (r + blur) * 0.6, 'rgba(240,248,255,0.9)');
+      grad.addColorStop(1, 'rgba(230,242,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, R * 2, R * 2);
+      return s;
+    };
+    const sprites = [sprite(2, 1.5), sprite(3, 2.5), sprite(6, 7)];
+    const make = (anywhere: boolean): Flake => {
+      const z = Math.random() < 0.05 ? 2 : Math.random() < 0.45 ? 1 : 0; // a few big near flakes, more mid, most far
+      return {
+        x: Math.random() * W,
+        y: anywhere ? Math.random() * H : -20,
+        z,
+        r: [1 + Math.random() * 1.2, 2 + Math.random() * 1.6, 5 + Math.random() * 4][z],
+        vy: [18, 34, 62][z] * (0.75 + Math.random() * 0.5),
+        ph: Math.random() * Math.PI * 2,
+        sw: 0.4 + Math.random() * 0.9,
+        vx: 0,
+      };
+    };
+    const size = () => {
+      if (!cv || !ctx) return;
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      W = innerWidth; H = innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(140, Math.max(45, (W * H) / 14000)));
+      while (flakes.length < n) flakes.push(make(true));
+      flakes.length = n;
+    };
+    // wind from the pointer: its velocity, felt within a radius, fading out
+    let px = -999, py = -999, pvx = 0, pvy = 0;
+    addEventListener('pointermove', (e) => {
+      if (px > -999) { pvx = pvx * 0.6 + (e.clientX - px) * 0.4; pvy = pvy * 0.6 + (e.clientY - py) * 0.4; }
+      px = e.clientX; py = e.clientY;
+    }, { passive: true });
+    // scroll: the flakes keep their place in the room, so the page sliding under them moves the near ones more
+    let sy = scrollY, sdy = 0;
+    addEventListener('scroll', () => { sdy += scrollY - sy; sy = scrollY; }, { passive: true });
+
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame);
+      if (!ctx) return;
+      const dt = Math.min(0.05, (t - (last || t)) / 1000);
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      const gust = Math.sin(t / 4100) * 10 + Math.sin(t / 1700) * 4; // the yard's own breeze
+      const scroll = sdy; sdy = 0;
+      for (const f of flakes) {
+        const depth = [0.35, 0.7, 1.25][f.z];
+        const dx = f.x - px, dy = f.y - py;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 140 * 140) {
+          const k = (1 - Math.sqrt(d2) / 140) * depth;
+          f.vx += pvx * k * 0.9;
+          f.y += pvy * k * 0.05;
+        }
+        f.vx *= 0.94;
+        f.ph += dt * f.sw;
+        f.x += (Math.sin(f.ph) * 14 * depth + gust * depth + f.vx) * dt * 2;
+        f.y += f.vy * dt - scroll * depth * 0.35;
+        if (f.y > H + 20) Object.assign(f, make(false));
+        else if (f.y < -40) { f.y = H + 10; }
+        if (f.x > W + 20) f.x = -20; else if (f.x < -20) f.x = W + 20;
+        const s = sprites[f.z];
+        const R = f.r * 2.2;
+        ctx.globalAlpha = [0.5, 0.7, 0.32][f.z];
+        ctx.drawImage(s, f.x - R, f.y - R, R * 2, R * 2);
+      }
+      pvx *= 0.9; pvy *= 0.9;
+    };
+    const start = () => {
+      if (raf || !on() || reduced.matches || document.hidden) return;
+      size(); last = 0; raf = requestAnimationFrame(frame);
+    };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; ctx?.clearRect(0, 0, W, H); };
+    const sync = () => (on() && !reduced.matches && !document.hidden ? start() : stop());
+    addEventListener('resize', () => { if (raf) size(); });
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener?.('change', sync);
+    new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-season', 'class'] });
+    sync();
+
+    /* ── mistletoe: over the widest empty stretch of the nav, a damped pendulum ── */
+    const mistle = root.querySelector<HTMLElement>('[data-xm-mistle]');
+    const swing = root.querySelector<HTMLElement>('[data-xm-swing]');
+    const place = () => {
+      if (!mistle) return;
+      const logo = document.querySelector('.site-nav .logo')?.getBoundingClientRect();
+      const right = document.querySelector('.site-nav .nav-right')?.getBoundingClientRect();
+      const gap = logo && right ? right.left - logo.right : 0;
+      mistle.hidden = gap < 260;
+      if (logo && right) mistle.style.left = `${Math.round(logo.right + gap * 0.42)}px`;
+    };
+    place();
+    addEventListener('resize', place);
+    if (swing) {
+      let a = 0, v = 0, prev = scrollY, sraf = 0;
+      const tick = () => {
+        v += (-a * 0.012) - v * 0.035;
+        a += v;
+        swing.style.rotate = `${a.toFixed(2)}deg`;
+        sraf = Math.abs(a) > 0.05 || Math.abs(v) > 0.02 ? requestAnimationFrame(tick) : 0;
+      };
+      addEventListener('scroll', () => {
+        if (reduced.matches || !on()) return;
+        const d = scrollY - prev; prev = scrollY;
+        v += Math.max(-1.4, Math.min(1.4, d * 0.04));
+        if (!sraf) sraf = requestAnimationFrame(tick);
+      }, { passive: true });
+    }
+  }
+</script>
+
+<style>
+  .xm { display: none; }
+  :global(html[data-season='xmas']) .xm { display: block; }
+  :global(html.hc) .xm, :global(html.hc) .xm-ridge { display: none !important; }
+
+  .xm-snow {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 45; /* over the page, under the nav glass (50), so it blurs behind the bar */
+    pointer-events: none;
+  }
+
+  /* bulbs on the ridge: four colours, each twinkling on its own phase */
+  .xm-c0 { fill: #ff4646; --c: #ff4646; }
+  .xm-c1 { fill: #ffc94a; --c: #ffc94a; }
+  .xm-c2 { fill: #4aa8ff; --c: #4aa8ff; }
+  .xm-c3 { fill: #fff2d6; --c: #fff2d6; }
+  .xm-ridge-bulbs circle {
+    filter: drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 5px var(--c));
+    animation: xm-twinkle 2.2s ease-in-out var(--dl) infinite;
+  }
+
+  /* ── mistletoe ── */
+  .xm-mistle {
+    position: fixed;
+    top: calc(var(--sale-h, 0px) - 6px);
+    width: 64px;
+    z-index: 52; /* hangs in front of the eave's snow and the nav glass */
+    pointer-events: none;
+    translate: -50% 0;
+  }
+  .xm-mistle-swing { transform-origin: 50% 0; animation: xm-sway 5s ease-in-out infinite; }
+  .xm-mistle-string { display: block; width: 1.5px; height: 14px; margin: 0 auto; background: linear-gradient(#7f0f17, #b8262e); }
+  .xm-mistle svg { display: block; width: 64px; height: auto; margin-top: -6px; overflow: visible; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55)); }
+
+  /* ── the footer's ridge ── */
+  .xm-ridge { display: none; }
+  :global(html[data-season='xmas']) .xm-ridge {
+    display: block;
+    position: relative;
+    height: clamp(70px, 9vw, 120px);
+    margin-top: clamp(1rem, 3vw, 2.5rem);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .xm-ridge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .xm-ridge-back { fill: #0d1f17; }
+  .xm-ridge-ground-back { fill: #c9d6df; opacity: 0.35; }
+  .xm-ridge-front { fill: #10291c; }
+  .xm-ridge-ground { fill: #e8f0f5; }
+  .xm-ridge-star { fill: #ffd767; filter: drop-shadow(0 0 3px #ffd767); }
+
+  @keyframes xm-twinkle { 0%, 40%, 100% { opacity: 1; } 55% { opacity: 0.3; } 70% { opacity: 1; } }
+  @keyframes xm-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xm-mistle-swing, .xm-ridge-bulbs circle { animation: none; }
+  }
+</style>

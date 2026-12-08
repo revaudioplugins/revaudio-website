@@ -1,0 +1,306 @@
+---
+// Christmas 2026: the offer strip over the nav, site-wide, while html[data-season='xmas'] (BaseLayout's head
+// gate, src/data/season.ts). Same footprint as the Black Friday strip (SaleStrip.astro): it holds the page down
+// by --sale-h instead of floating over the TV.
+// The strip is the garage's eave in the snow: a pine-green board, a snow lip along its edge with icicles, and a
+// string of bulbs under it. The bulbs are lamps, so they are allowed to glow (DESIGN §2). The offer is a red
+// ribbon, the code a kraft-paper gift tag (click copies it), the countdown runs to the real end.
+import { christmas } from '../data/season';
+
+// The bulbs along the eave: fixed colours in a repeating order, a twinkle phase each (SSR-stable).
+const COLOURS = ['r', 'g', 'y', 'b', 'w'];
+const bulbs = Array.from({ length: 36 }, (_, i) => ({
+  x: ((i + 0.5) / 36) * 100,
+  c: COLOURS[i % COLOURS.length],
+  dl: ((i * 0.61) % 2.4).toFixed(2),
+}));
+// The snow lip: a lumpy overhang, and icicles of uneven length under it.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const lip = (() => {
+  let d = 'M0 0H1200V6';
+  for (let x = 1200; x > 0; x -= 40) {
+    const y = 6 + rnd() * 4;
+    d += `Q${x - 20} ${(y + 3).toFixed(1)} ${x - 40} ${(6 + rnd() * 2).toFixed(1)}`;
+  }
+  return d + 'Z';
+})();
+const icicles = Array.from({ length: 26 }, (_, i) => {
+  const x = 18 + i * 45 + rnd() * 20;
+  const h = 4 + rnd() * 9;
+  return `M${(x - 2.4).toFixed(1)} 6L${x.toFixed(1)} ${(6 + h).toFixed(1)}L${(x + 2.4).toFixed(1)} 6Z`;
+}).join('');
+const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
+---
+
+<div class="xs" data-xmas-strip data-clock={clock}>
+  <section class="xs-bar" aria-label={`${christmas.name} sale`}>
+    <span class="xs-kicker">Merry Christmas</span>
+    <span class="xs-ribbon"><b>{christmas.pct}%</b> off <span class="xs-wide">everything</span></span>
+    <button type="button" class="xs-tag" data-xmas-code={christmas.code} aria-label={`Copy code ${christmas.code}`}>
+      <span class="xs-tag-hole" aria-hidden="true"></span>
+      <span class="xs-tag-with">code</span>
+      <span class="xs-tag-code">{christmas.code}</span>
+      <span class="xs-copied" aria-live="polite" data-xmas-copied></span>
+    </button>
+    <span class="xs-ends">
+      <span class="xs-ends-label">Ends in</span>
+      <span class="xs-odo" aria-hidden="true" data-xmas-count></span>
+      <span class="sr-only">Ends {christmas.endLabel}</span>
+    </span>
+  </section>
+  {/* the eave's edge: snow lip, icicles, the string of bulbs (over the nav's top edge, never takes a click) */}
+  <div class="xs-eave" aria-hidden="true">
+    <svg class="xs-snow" viewBox="0 0 1200 20" preserveAspectRatio="none">
+      <path class="xs-ice" d={icicles} />
+      <path d={lip} />
+    </svg>
+    <div class="xs-lights">
+      {bulbs.map((b) => <i class={`xs-b-${b.c}`} style={`--x:${b.x.toFixed(2)}%;--dl:-${b.dl}s`}></i>)}
+    </div>
+  </div>
+</div>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('[data-xmas-strip]');
+  const html = document.documentElement;
+  if (strip) {
+    const c = JSON.parse(strip.dataset.clock || '{}') as { start: string; end: string };
+    const start = Date.parse(c.start), end = Date.parse(c.end);
+    const preview = html.dataset.seasonPreview === '1';
+    // A dev preview before the sale runs the clock as if it were 09:00 PT on its first day.
+    const skew = preview && (Date.now() < start || Date.now() >= end) ? start + 9 * 3600e3 - Date.now() : 0;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const count = strip.querySelector<HTMLElement>('[data-xmas-count]');
+    const render = () => {
+      const now = Date.now() + skew;
+      // the end at midnight with the page open: the skin comes off in place (a preview stays put)
+      if (!preview) {
+        if (now >= start && now < end) html.dataset.season = 'xmas';
+        else delete html.dataset.season;
+      }
+      if (!count || html.dataset.season !== 'xmas') return;
+      const s = Math.max(0, Math.floor((end - now) / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      const phone = innerWidth <= 720;
+      const units = phone ? (d ? [`${d}d`, `${pad(h)}h`] : [`${h}h`, `${pad(m)}m`]) : (d ? [`${d}d`] : []).concat([`${pad(h)}h`, `${pad(m)}m`, `${pad(s % 60)}s`]);
+      count.innerHTML = units.map((u) => `<span>${u}</span>`).join('');
+    };
+    render();
+    setInterval(render, 1000);
+
+    strip.querySelectorAll<HTMLButtonElement>('[data-xmas-code]').forEach((btn) => {
+      const note = btn.querySelector<HTMLElement>('[data-xmas-copied]');
+      let t = 0;
+      btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(btn.dataset.xmasCode || ''); } catch { return; }
+        if (note) note.textContent = 'Copied';
+        btn.classList.add('is-copied');
+        clearTimeout(t);
+        t = window.setTimeout(() => { btn.classList.remove('is-copied'); if (note) note.textContent = ''; }, 1600);
+      });
+    });
+  }
+</script>
+
+<style>
+  :global(html[data-season='xmas']) { --sale-h: 46px; }
+  @media (max-width: 720px) { :global(html[data-season='xmas']) { --sale-h: 42px; } }
+
+  .xs { display: none; }
+  :global(html[data-season='xmas']) .xs {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 51; /* over nav.site-nav (50) */
+    height: var(--sale-h);
+  }
+  .xs-bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.8rem, 2.2vw, 2rem);
+    padding: 0 1rem 4px;
+    position: relative;
+    overflow: hidden;
+    color: var(--fg);
+    /* a pine board at night: the bulbs' warm light pooling under it, fine grain across it */
+    background:
+      radial-gradient(60% 160% at 50% 120%, rgba(255, 196, 110, 0.16), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, #123524, #0c2619 60%, #081a11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  :where(.xs button) { font: inherit; text-transform: inherit; letter-spacing: inherit; border: 0; background: none; padding: 0; cursor: copy; color: inherit; -webkit-tap-highlight-color: transparent; }
+
+  .xs-kicker {
+    font-family: 'Yellowtail', cursive;
+    font-size: 1.65rem;
+    line-height: 1;
+    color: #fff6e6;
+    white-space: nowrap;
+    translate: 0 1px;
+    text-shadow: 0 0 10px rgba(255, 210, 140, 0.35), 0 2px 0 #7a1418;
+  }
+  /* the offer: a satin red ribbon, notched ends */
+  .xs-ribbon {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff4e2;
+    padding: 0.34rem 1.5rem 0.26rem;
+    background: linear-gradient(180deg, #d4313a, #a8161f 55%, #7f0f17);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+    text-shadow: 0 1px 0 rgba(60, 0, 0, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 190, 190, 0.45);
+  }
+  .xs-ribbon b { font-weight: 400; color: #ffe39a; }
+  /* the code: a kraft gift tag on a string */
+  .xs-tag {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    padding: 0.3rem 0.85rem 0.26rem 1.55rem;
+    clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+    background: linear-gradient(180deg, #e9d3a8, #d3b67f 70%, #c3a46d);
+    color: #3a2512;
+    box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.7);
+    transform-origin: 6px 50%;
+    rotate: 2deg;
+    transition: rotate 0.14s cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  }
+  .xs-tag:hover { rotate: -4deg; }
+  .xs-tag-hole {
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: #0c2619;
+    box-shadow: 0 0 0 1.5px #b8262e; /* the red string through it */
+  }
+  .xs-tag-with { font: 600 0.6rem/1 var(--font-mono); letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.7; }
+  .xs-tag-code { font-family: var(--font-display); font-size: 1.22rem; line-height: 1; letter-spacing: 0.12em; color: #8e141c; }
+  .xs-tag:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; }
+  .xs-copied {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    padding: 0.2rem 0.5rem;
+    background: #8e141c;
+    color: #fff4e2;
+    font: 600 0.58rem/1 var(--font-mono);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .is-copied .xs-copied { opacity: 1; }
+
+  .xs-ends { display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
+  .xs-ends-label { font: 600 0.6rem/1 var(--font-mono); letter-spacing: 0.28em; text-transform: uppercase; color: #a9c7b4; }
+  .xs-odo { display: inline-flex; gap: 3px; }
+  .xs-odo :global(span) {
+    min-width: 1.85em;
+    padding: 0.2rem 0.3rem 0.16rem;
+    text-align: center;
+    font: 600 0.82rem/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: #fff4e2;
+    background: linear-gradient(180deg, #5e0b11, #8e141c 50%, #5e0b11);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255, 227, 154, 0.3), inset 0 3px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ── the eave's edge ── */
+  .xs-eave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 7px);
+    height: 24px;
+    pointer-events: none;
+  }
+  .xs-snow { position: absolute; inset: 0 0 auto; width: 100%; height: 20px; overflow: visible; }
+  .xs-snow path { fill: #f4f8fb; filter: drop-shadow(0 1px 1px rgba(0, 20, 40, 0.45)); }
+  .xs-snow .xs-ice { fill: rgba(220, 238, 252, 0.85); filter: none; }
+  .xs-lights { position: absolute; inset: 0; }
+  /* each bulb hangs from the wire just under the snow; the wire itself sags between them */
+  .xs-lights::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 9px;
+    height: 6px;
+    background: radial-gradient(50% 100% at 50% 0, transparent 70%, #0c1a10 72% 86%, transparent 88%) 0 0 / calc(100% / 36) 6px repeat-x;
+  }
+  .xs-lights i {
+    --c: #ff3b3b;
+    position: absolute;
+    left: var(--x);
+    top: 11px;
+    width: 5px;
+    height: 8px;
+    translate: -50% 0;
+    border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
+    background: radial-gradient(circle at 40% 35%, #fff 0 18%, var(--c) 55%);
+    box-shadow: 0 0 6px 1px var(--c), 0 0 14px 3px color-mix(in srgb, var(--c) 40%, transparent);
+    animation: xs-twinkle 2.4s ease-in-out var(--dl) infinite;
+  }
+  .xs-lights i::before { /* the socket */
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    width: 3px;
+    height: 3px;
+    translate: -50% 0;
+    background: #1d2a20;
+    border-radius: 1px;
+  }
+  .xs-lights .xs-b-r { --c: #ff4646; }
+  .xs-lights .xs-b-g { --c: #3fe07a; }
+  .xs-lights .xs-b-y { --c: #ffc94a; }
+  .xs-lights .xs-b-b { --c: #4aa8ff; }
+  .xs-lights .xs-b-w { --c: #fff2d6; }
+  @keyframes xs-twinkle {
+    0%, 100% { opacity: 1; }
+    45% { opacity: 1; }
+    60% { opacity: 0.35; box-shadow: 0 0 2px 0 var(--c); }
+    75% { opacity: 1; }
+  }
+
+  @media (max-width: 1080px) { .xs-wide { display: none; } }
+  @media (max-width: 900px) {
+    .xs-kicker { font-size: 1.4rem; }
+    .xs-ends-label { display: none; }
+  }
+  @media (max-width: 720px) {
+    .xs-bar { gap: 0.6rem; padding: 0 0.6rem 4px; }
+    .xs-kicker { display: none; }
+    .xs-ribbon { font-size: 1.05rem; padding: 0.28rem 1.15rem 0.22rem; }
+    .xs-tag-with { display: none; }
+    .xs-tag { padding-left: 1.3rem; }
+    .xs-tag-code { font-size: 1.02rem; }
+    .xs-odo :global(span) { font-size: 0.72rem; }
+    .xs-lights i:nth-child(even) { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xs-lights i { animation: none; }
+    .xs-tag { transition: none; }
+  }
+  :global(html.hc) .xs-bar { background: var(--bg-0); box-shadow: none; }
+  :global(html.hc) .xs-eave { display: none; }
+</style>

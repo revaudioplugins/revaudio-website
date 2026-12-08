@@ -16,7 +16,11 @@ import WelcomeDiscountPopup from '../components/WelcomeDiscountPopup.astro';
 import TrialGateModal from '../components/TrialGateModal.astro';
 import SaleStrip from '../components/SaleStrip.astro';
 import SaleTransition from '../components/SaleTransition.astro';
+import XmasStrip from '../components/XmasStrip.astro';
+import XmasSkin from '../components/XmasSkin.astro';
+import XmasTransition from '../components/XmasTransition.astro';
 import { salePhases, saleSoonFrom } from '../data/sale';
+import { christmas } from '../data/season';
 import { site } from '../data/site';
 import { buyable as widebeamBuyable } from '../data/widebeam';
 
@@ -31,6 +35,8 @@ const saleSoon = [Date.parse(saleSoonFrom), Date.parse(salePhases[0].start)];
 const salePreviewOk = import.meta.env.DEV;
 // /widebeam keeps the sale strip off only while WIDE BEAM can't be bought (src/data/widebeam.ts buyable())
 const wbNoSale = !widebeamBuyable();
+// Christmas 2026 (src/data/season.ts): its own gate, html[data-season], so the BF/CM bundle stays off the TV.
+const xmasClock = [Date.parse(christmas.start), Date.parse(christmas.end)];
 
 interface Props {
   title: string;
@@ -135,6 +141,29 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       } catch (e) {}
     </script>
 
+    {/* Christmas 2026 (src/data/season.ts): the strip (XmasStrip) and --sale-h on the first frame, then the
+        arrival half of the gift-wrap page change (XmasTransition) if fresh. ?season=xmas|off previews in dev only.
+        A live BF/CM phase wins (they never overlap). */}
+    <script is:inline define:vars={{ xmasClock, salePreviewOk }}>
+      try {
+        var xH = document.documentElement, xNow = Date.now();
+        var xOn = xNow >= xmasClock[0] && xNow < xmasClock[1];
+        if (salePreviewOk) {
+          var xQ = new URLSearchParams(location.search).get('season');
+          if (xQ === 'off') sessionStorage.removeItem('season-preview');
+          else if (xQ === 'xmas') sessionStorage.setItem('season-preview', xQ);
+          if (sessionStorage.getItem('season-preview') === 'xmas') { xOn = true; xH.dataset.seasonPreview = '1'; }
+        }
+        if (xOn && !xH.dataset.sale) {
+          xH.dataset.season = 'xmas';
+          delete xH.dataset.saleSoon;
+          var xA = sessionStorage.getItem('xm-arrive');
+          if (xA && xNow - +xA < 5000) xH.classList.add('xm-arrive');
+        }
+        sessionStorage.removeItem('xm-arrive');
+      } catch (e) {}
+    </script>
+
     {/* Cloudflare Web Analytics. No SRI: CF rotates beacon.min.js and ships it
         without a published hash, so a pinned integrity would break on update.
         Token is a public beacon id, not a secret. spa false: the beacon counts every
@@ -156,6 +185,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     {/* /widebeam while WIDE BEAM can't be bought: no strip in its markup at all, so the strip's own clock can't put
         html[data-sale] back on a live sale date (the head script above clears it there) */}
     {!(wbNoSale && /^\/widebeam(\/|$)/.test(Astro.url.pathname)) && <SaleStrip />}
+    <XmasStrip />
     {/* the smoke: two drifting haze plates + veil, fixed behind the page (src/lib/haze.ts) */}
     <div class="haze" data-haze aria-hidden="true">
       <div class="haze-plate h1" data-haze-1></div>
@@ -174,6 +204,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <WelcomeDiscountPopup />
     <TrialGateModal />
     <SaleTransition />
+    <XmasSkin />
+    <XmasTransition />
     {/* the sale's offer pop-up (SaleIntro.astro, Gil) is off: the bundle lives on the TV instead (Dan 2026-11-25) */}
     <script>
       import { initMotion } from '../lib/motion';

@@ -1,0 +1,184 @@
+---
+// Christmas 2026 page change, site-wide (mounted in BaseLayout), only while html[data-season='xmas']. Same rules
+// as SaleTransition: internal links only; skipped for new-tab/modified clicks, downloads, hash jumps, other
+// origins, reduced motion and html.hc.
+// The page gets gift-wrapped: two sheets of red paper slide in and meet, the gold ribbon ties round, the bow
+// drops on with a bounce. On the next page (html.xm-arrive, painted pre-paint by BaseLayout's head) the two
+// halves tear apart to the sides, so the new page is the present.
+---
+
+<div class="xt" data-xt aria-hidden="true">
+  <div class="xt-sheet xt-l"></div>
+  <div class="xt-sheet xt-r"></div>
+  <div class="xt-band"></div>
+  <svg class="xt-bow" viewBox="0 0 160 110">
+    <defs>
+      <linearGradient id="xtGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff0b8" />
+        <stop offset=".45" stop-color="#e8c25a" />
+        <stop offset="1" stop-color="#9c7124" />
+      </linearGradient>
+    </defs>
+    <path fill="url(#xtGold)" d="M80 50 C60 10 18 4 14 30 C10 56 52 62 80 50Z" />
+    <path fill="url(#xtGold)" d="M80 50 C100 10 142 4 146 30 C150 56 108 62 80 50Z" />
+    <path fill="#9c7124" opacity=".45" d="M80 50 C64 28 36 22 30 34 C40 30 60 36 80 50Z" />
+    <path fill="#9c7124" opacity=".45" d="M80 50 C96 28 124 22 130 34 C120 30 100 36 80 50Z" />
+    <path fill="url(#xtGold)" d="M76 54 L52 106 L64 100 L70 108 L80 58Z" />
+    <path fill="url(#xtGold)" d="M84 54 L108 106 L96 100 L90 108 L80 58Z" />
+    <ellipse cx="80" cy="50" rx="13" ry="11" fill="url(#xtGold)" />
+  </svg>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-xt]');
+  if (root) {
+    document.body.appendChild(root);
+    const html = document.documentElement;
+    const FX = 720, HOLD = 80;
+    let busy = false;
+
+    document.addEventListener('click', (e) => {
+      if (html.dataset.season !== 'xmas' || html.dataset.sale) return;
+      if (busy || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || html.classList.contains('hc')) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      e.preventDefault();
+      busy = true;
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = url.href;
+      document.head.appendChild(hint);
+      root.dataset.play = '';
+      setTimeout(() => {
+        try { sessionStorage.setItem('xm-arrive', String(Date.now())); } catch {}
+        location.href = url.href;
+      }, FX + HOLD);
+    });
+
+    // The arrival half (set pre-paint in BaseLayout): let it play, then clear.
+    if (html.classList.contains('xm-arrive')) setTimeout(() => html.classList.remove('xm-arrive'), 820);
+
+    addEventListener('pageshow', (e) => {
+      if (e.persisted) { busy = false; delete root.dataset.play; html.classList.remove('xm-arrive'); }
+    });
+  }
+</script>
+
+<style>
+  /* The paper: deep red, a gold snowflake-and-dot print, a soft fold sheen. Shared with the arrival halves. */
+  :global(html) {
+    --xt-paper:
+      linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.07) 45%, rgba(255, 255, 255, 0) 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cg fill='none' stroke='%23e8c25a' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M21 9v24M9 21h24M12.5 12.5l17 17M29.5 12.5l-17 17'/%3E%3Cpath d='M63 51v24M51 63h24M54.5 54.5l17 17M71.5 54.5l-17 17'/%3E%3C/g%3E%3Cg fill='%23e8c25a' fill-opacity='.4'%3E%3Ccircle cx='63' cy='21' r='2.2'/%3E%3Ccircle cx='21' cy='63' r='2.2'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, #b11a24, #8e141c);
+    --xt-gold: linear-gradient(90deg, #9c7124, #e8c25a 30%, #fff0b8 50%, #e8c25a 70%, #9c7124);
+    --xt-gold-h: linear-gradient(180deg, #9c7124, #e8c25a 30%, #fff0b8 50%, #e8c25a 70%, #9c7124);
+    --xt-rib: clamp(34px, 4.5vw, 64px);
+  }
+
+  .xt {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    pointer-events: none;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  .xt[data-play] { visibility: visible; pointer-events: auto; cursor: progress; }
+
+  .xt-sheet {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    background: var(--xt-paper);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+  .xt-l { left: 0; translate: -101% 0; }
+  .xt-r { right: 0; translate: 101% 0; }
+  /* the vertical ribbon rides in on the sheets' meeting edges, half on each */
+  .xt-l::after, .xt-r::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(var(--xt-rib) / 2);
+    background: var(--xt-gold);
+    background-size: calc(var(--xt-rib)) 100%;
+  }
+  .xt-l::after { right: 0.5%; background-position: 0 0; }
+  .xt-r::after { left: 0.5%; background-position: 100% 0; }
+  .xt-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: var(--xt-rib);
+    translate: 0 -50%;
+    background: var(--xt-gold-h);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    scale: 0 1;
+  }
+  .xt-bow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(130px, 16vw, 230px);
+    translate: -50% -46%;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+    opacity: 0;
+  }
+
+  .xt[data-play] .xt-l { animation: xt-in-l 360ms cubic-bezier(0.6, 0, 0.3, 1) both; }
+  .xt[data-play] .xt-r { animation: xt-in-r 360ms cubic-bezier(0.6, 0, 0.3, 1) both; }
+  .xt[data-play] .xt-band { animation: xt-tie 200ms cubic-bezier(0.4, 0, 0.2, 1) 330ms both; }
+  .xt[data-play] .xt-bow { animation: xt-bow 300ms cubic-bezier(0.3, 1.6, 0.5, 1) 470ms both; }
+
+  @keyframes xt-in-l { from { translate: -101% 0; } to { translate: 0 0; } }
+  @keyframes xt-in-r { from { translate: 101% 0; } to { translate: 0 0; } }
+  @keyframes xt-tie { from { scale: 0 1; } to { scale: 1 1; } }
+  @keyframes xt-bow {
+    from { opacity: 0; scale: 1.8; rotate: -12deg; }
+    40% { opacity: 1; }
+    to { opacity: 1; scale: 1; rotate: 0deg; }
+  }
+
+  /* ── the arrival: the wrapped halves (with their ribbon) tear off to the sides ── */
+  :global(html.xm-arrive[data-season='xmas'] body::before),
+  :global(html.xm-arrive[data-season='xmas'] body::after) {
+    content: '';
+    position: fixed;
+    top: -2vh;
+    bottom: -2vh;
+    width: 51vw;
+    z-index: 2147483000;
+    pointer-events: none;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+  :global(html.xm-arrive[data-season='xmas'] body::before) {
+    left: 0;
+    background:
+      var(--xt-gold-h) 0 50% / 100% var(--xt-rib) no-repeat,
+      var(--xt-gold) 100% 0 / calc(var(--xt-rib) / 2) 100% no-repeat,
+      var(--xt-paper);
+    transform-origin: 0 100%;
+    animation: xt-off-l 640ms cubic-bezier(0.5, 0, 0.75, 0.6) 80ms both;
+  }
+  :global(html.xm-arrive[data-season='xmas'] body::after) {
+    right: 0;
+    background:
+      var(--xt-gold-h) 0 50% / 100% var(--xt-rib) no-repeat,
+      var(--xt-gold) 0 0 / calc(var(--xt-rib) / 2) 100% no-repeat,
+      var(--xt-paper);
+    transform-origin: 100% 100%;
+    animation: xt-off-r 640ms cubic-bezier(0.5, 0, 0.75, 0.6) 80ms both;
+  }
+  @keyframes xt-off-l { from { translate: 0 0; rotate: 0deg; } to { translate: -105% 4%; rotate: -9deg; } }
+  @keyframes xt-off-r { from { translate: 0 0; rotate: 0deg; } to { translate: 105% 4%; rotate: 9deg; } }
+
+  :global(html.hc) .xt { display: none; }
+</style>
