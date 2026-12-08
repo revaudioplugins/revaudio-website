@@ -1,6 +1,7 @@
 ## 2026-12-08 — Typing fields stand out from the dark background: a cream paper slip on every gold-style form (site review round 1, item 3) (Claude Code "RevAudio form fields", Dan's Mac, Opus 5.5) — branch `feat/fields-contrast` (worktree `.claude/worktrees/fields-contrast`)
 
-Claim: OPEN 2026-12-08 until Dan has seen it live. Files: field rules only (input / textarea / select colours, placeholder,
+Claim: OPEN 2026-12-08 until Dan has seen it live. main `8792404` LIVE (Deploy 48071498737 green; revaudio.net measured:
+the slip on all 11 fields; /affiliate opened in Dan's Chrome). Files: field rules only (input / textarea / select colours, placeholder,
 focus, autofill) in `src/styles/global.css` (new `--field-*` tokens + the "Typing fields" rule; `.signup` lost its colours),
 `src/components/EmailCapture.astro` (one line out: the phone rule's own fill + shadow, which hid the focus ring; item 5
 also works in this file), `src/pages/{affiliate,review,pit-lane,downloads}.astro`, `src/components/{TrialStamp,TrialGateModal,SubscribeModal,
@@ -20,8 +21,8 @@ different lines), `DESIGN.md` §4 (a "Typing fields" item), this entry.
   arrow (`appearance: none`): Safari had drawn them as a short native pill.
 - Checks (production build, `astro preview` :8922): Chrome 1312x734, 11 fields measured from the rendered pixels: the slip
   vs the page 13.7-16:1, placeholder 5.3-6.3:1, text 12.6-14.9:1 (today's live site: 9 of the 11 below 3:1, edge 1.3-1.6:1;
-  /affiliate's placeholder was Chrome's default grey at 4.08:1). One reading (the /downloads code panel, 3.26:1
-  placeholder) was the panel dimmed behind the welcome pop-up in the run, not the field; its own bench reading was 5.3:1.
+  /affiliate's placeholder was Chrome's default grey at 4.08:1). The /downloads code panel first read 3.26:1: the script
+  sampled it mid fade-in; re-read live once open: slip #f4ecdc (it takes focus), placeholder 6.3:1.
   `html.hc` on /affiliate: black / white / #d4d4d4. Support chat box: slip colours (injected into the chat log). WebKit
   1141x636 (Dan's Safari): /affiliate fine, the dropdown 47 px like the fields. WebKit iPhone 13: /affiliate, home Pit
   Crew, /pit-lane, GAS pop-up, /downloads, no page wider than 390. Smoke 50/50. Not checked: a real phone, real Chrome
