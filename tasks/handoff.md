@@ -1,7 +1,7 @@
 ## 2026-12-08 — Typing fields stand out from the dark background: a cream paper slip on every gold-style form (site review round 1, item 3) (Claude Code "RevAudio form fields", Dan's Mac, Opus 5.5) — branch `feat/fields-contrast` (worktree `.claude/worktrees/fields-contrast`)
 
-Claim: OPEN 2026-12-08 until Dan has seen it live. main `8792404` LIVE (Deploy 48071498737 green; revaudio.net measured:
-the slip on all 11 fields; /affiliate opened in Dan's Chrome). Files: field rules only (input / textarea / select colours, placeholder,
+Claim: CLOSED 2026-12-08 — main `8792404` LIVE (Deploy 48071498737 + Smoke 48071498927 green; revaudio.net measured:
+the slip on all 11 fields; /affiliate opened in Dan's Chrome). Dan: "seen nice". Checklist 3a-3d ticked, item 3 done. Files: field rules only (input / textarea / select colours, placeholder,
 focus, autofill) in `src/styles/global.css` (new `--field-*` tokens + the "Typing fields" rule; `.signup` lost its colours),
 `src/components/EmailCapture.astro` (one line out: the phone rule's own fill + shadow, which hid the focus ring; item 5
 also works in this file), `src/pages/{affiliate,review,pit-lane,downloads}.astro`, `src/components/{TrialStamp,TrialGateModal,SubscribeModal,
