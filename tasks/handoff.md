@@ -1,3 +1,14 @@
+## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
+
+Claim: OPEN 2026-12-08, "RevAudio loading page options" [ac62ee]. Files: `src/components/TempHero.astro`, `src/components/WordWall.astro`
+(the boot only: power-on, the art loader, the no-script frame), `src/layouts/BaseLayout.astro` (one inline head line: a script-failure flag),
+this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap intended, rebase at push.
+- Dan, 12-08: five looks for the loading stage on https://claude.ai/artifact/ApSQRZx7jC66i6QQHxAaFw; his pick: "I like the rev counter"
+  (look 2). Held, not answered: the offline page for returning visitors (a service worker) and look 3's LINK lamp.
+- Measured on live (Chrome 1312x734): the glass is empty brown with no cabinet at 1.0 s, the line tunes in from ~2.5 s; scripts
+  aborted = the TV stays empty for good (`html.th-on` hides the menu, `.th-read` stays at opacity 0). Notes:
+  `~/workspace/revaudio/stages/04_website/output/2026-12-08-home-tv-loading.md`.
+
 ## 2026-12-08 — /drift: the keep-it TV ("Try it free for 30 days" + THE ROAD TO DEC 1) taken off the page (Claude Code `revaudio-78 [6c365b]`, Yoni's laptop 2) — main, PUSHED + LIVE 2026-12-08 on Yoni's "deploy leave the trial" (`8cd4129`, Deploy 48138774669 + Smoke 48138774165 green; live /drift has no keep-it TV, the trial copy stays)
 
 Claim: CLOSED 2026-12-08, `revaudio-78`. Files: `src/pages/drift.astro` (the `DriftKeep` import + render), this entry.
