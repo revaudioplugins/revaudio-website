@@ -1,3 +1,15 @@
+## 2026-12-08 — /drift: the keep-it TV ("Try it free for 30 days" + THE ROAD TO DEC 1) taken off the page (Claude Code `revaudio-78 [6c365b]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the deploy word)
+
+Claim: CLOSED 2026-12-08, `revaudio-78`. Files: `src/pages/drift.astro` (the `DriftKeep` import + render), this entry.
+- Yoni: "remove this part from revaudio website drift page, the beta window is already not relevant". The whole keep-it
+  TV goes (email gate, Nov 20 / Dec 1 lap, WATCH! 0:45 beta video key). `DriftKeep.astro`, its CSS and the
+  `betaVideo` / `lapFor` config stay in the repo, unused, so it can come back with one line.
+- Checks: `astro build` green; built `dist/drift/index.html` has no `d-keep-screen` / `d-lap`; preview at 1440: no
+  `.d-keep` / `[data-lap]`, the tracks rack runs straight into the next panel (gap 0), no horizontal overflow, console
+  errors only the CF analytics CORS on localhost. `initLap` and the sticky bar already skip a missing element.
+- Not done: other trial copy on the page (hero "30 days free", RUNS ON YOUR SETUP's email form, meta description)
+  still offers the trial; not asked. Not checked: phone width, WebKit.
+
 ## 2026-12-08 — Typing fields stand out from the dark background: a cream paper slip on every gold-style form (site review round 1, item 3) (Claude Code "RevAudio form fields", Dan's Mac, Opus 5.5) — branch `feat/fields-contrast` (worktree `.claude/worktrees/fields-contrast`)
 
 Claim: CLOSED 2026-12-08 — main `8792404` LIVE (Deploy 48071498737 + Smoke 48071498927 green; revaudio.net measured:
