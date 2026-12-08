@@ -470,6 +470,15 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       await img.decode().catch(() => {});
       if (up[slot] === c[0]) apply(url); // a wider cut asked for meanwhile wins
     };
+    // Christmas (src/data/season.ts): the TV wears roll 4, its Christmas cabinet, while html[data-season='xmas'] is on,
+    // and goes back to its own roll when the season ends with the page open
+    const ownFrame = wall.dataset.wwFrame ?? '';
+    const seasonFrame = () => {
+      const want = document.documentElement.dataset.season === 'xmas' && art.frame?.['4'] ? '4' : ownFrame;
+      if (wall.dataset.wwFrame !== want && (wall.dataset.wwFrame === ownFrame || wall.dataset.wwFrame === '4')) wall.dataset.wwFrame = want;
+    };
+    seasonFrame();
+    new MutationObserver(seasonFrame).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'] });
     const frameEl = wall.querySelector<HTMLElement>('.ww-frame');
     const runEl = wall.querySelector<HTMLVideoElement>('video[data-ww-run]');
     let near = false;
@@ -1708,6 +1717,9 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     gap: 0.5rem 1.4rem;
     min-width: 0;
   }
+  /* the Christmas cabinet (roll 4): its holly hangs over the glass's top-left corner, so the menu's first line steps
+     clear of it (about 200 of the roll's pixels, at the frame's own scale) */
+  .ww[data-ww-frame='4'] .ww-osd { padding-left: calc(var(--ww-frame-u) * 200); }
   /* a channel guide (the bench pick of 2026-11-01): the ask in big type, then the categories as big words, the
      picked one in inverse video, each with how many plugins it holds */
   .ww-tag {
@@ -2420,6 +2432,14 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     --wf-img: var(--wf3-img); --wf-sl: var(--wf3-sl);
     --wf-t: var(--wf3-t); --wf-r: var(--wf3-r); --wf-b: var(--wf3-b); --wf-l: var(--wf3-l);
     --wf-zt: var(--wf3-zt); --wf-zr: var(--wf3-zr); --wf-zb: var(--wf3-zb); --wf-zl: var(--wf3-zl);
+  }
+  /* roll 4: roll 2 dressed for Christmas (Gil's Higgsfield edit 2026-12-08: holly + lights, bow, snow, frost); worn
+     only while html[data-season='xmas'] (src/data/season.ts), the script below swaps it in. Bigger corners so the
+     holly and the lights never fall in the stretched edges. */
+  .ww[data-ww-frame='4'] {
+    --wf-img: var(--wf4-img); --wf-sl: var(--wf4-sl);
+    --wf-t: var(--wf4-t); --wf-r: var(--wf4-r); --wf-b: var(--wf4-b); --wf-l: var(--wf4-l);
+    --wf-zt: var(--wf4-zt); --wf-zr: var(--wf4-zr); --wf-zb: var(--wf4-zb); --wf-zl: var(--wf4-zl);
   }
   .ww-frame {
     position: absolute;
