@@ -4,7 +4,7 @@
 // pointer-events:none, so it never takes a click or a screen-reader turn, and none of it sits over the home TV.
 //   snow:      one canvas behind the nav glass, three depths; the pointer's wind pushes it, scrolling moves the
 //              near flakes more than the far ones. Stops when the tab is hidden.
-//   mistletoe: hangs from the eave into the empty stretch of the nav, swings when the page scrolls.
+//   wreath:    hangs from the eave into the empty stretch of the nav, swings when the page scrolls.
 //   treeline:  a snowy pine ridge set on top of the footer, a few trees lit: the skin's lamps (DESIGN §2).
 // Reduced motion: no snow, nothing swings or twinkles. html.hc: off entirely.
 
@@ -29,119 +29,18 @@ const ridgeBulbs = front.filter((t) => t.lit).flatMap((t, ti) =>
 );
 const ridgeStars = front.filter((t) => t.lit).map((t) => ({ x: t.x.toFixed(1), y: (112 - t.h - 2).toFixed(1) }));
 
-// The mistletoe, drawn the way it grows: every stem forks in two at a node, each tip carries one opposite pair of
-// long round-ended leaves, and the berries (glossy, half see-through, a dark dot at the end) sit in the forks.
-// Hung head-down from a velvet bow. Angles in degrees, 0 = straight down. Shared by the SVG below.
-const KNOT = [60, 30];
-const rad = (d: number) => (d * Math.PI) / 180;
-const toward = ([x, y]: number[], ang: number, len: number) => [x + Math.sin(rad(ang)) * len, y + Math.cos(rad(ang)) * len];
-const f2 = (p: number[]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
-// a leaf: narrow at the stalk, widest two-thirds out, a round end, a slight curl to one side
-const leaf = (at: number[], ang: number, L: number, W: number, curl: number) => {
-  const tipAng = ang + curl;
-  const tip = toward(at, tipAng, L);
-  const p = (t: number, side: number, w: number) => toward(toward(at, ang + curl * t, L * t), ang + curl * t + 90 * side, W * w);
-  const d = `M${f2(at)}C${f2(p(0.3, -1, 0.75))} ${f2(p(0.8, -1, 1.15))} ${f2(toward(tip, tipAng - 90, W * 0.45))}`
-    + `Q${f2(toward(tip, tipAng, W * 0.35))} ${f2(toward(tip, tipAng + 90, W * 0.45))}`
-    + `C${f2(p(0.8, 1, 1.15))} ${f2(p(0.3, 1, 0.75))} ${f2(at)}Z`;
-  return { d, rib: `M${f2(at)}Q${f2(toward(at, ang + curl * 0.5, L * 0.5))} ${f2(toward(tip, tipAng + 180, W * 0.6))}` };
-};
-type Twig = { from: number[]; to: number[]; ang: number };
-const twigs: Twig[] = [];
-const tips: Twig[] = [];
-const nodes: number[][] = [];
-[-44, -15, 15, 44].forEach((ang, i) => {
-  const node = toward(KNOT, ang, 24 + (i % 2) * 5);
-  twigs.push({ from: KNOT, to: node, ang });
-  nodes.push(node);
-  [-24, 24].forEach((fork) => {
-    const a = ang * 0.8 + fork;
-    const t = { from: node, to: toward(node, a, 13), ang: a };
-    twigs.push(t);
-    tips.push(t);
-  });
-});
-const stemD = twigs.map((t) => `M${f2(t.from)}L${f2(t.to)}`).join('');
-// leaves: the outer, lower pairs first (darker, behind), the inner ones over them
-const leafList = tips
-  .map((t, i) => ({ t, i, depth: Math.abs(t.ang) }))
-  .sort((a, b) => b.depth - a.depth)
-  .flatMap(({ t, i }) => [
-    { ...leaf(t.to, t.ang - 26, 30 - (i % 3) * 2, 7.5, 10), tone: (i % 2) as 0 | 1 },
-    { ...leaf(t.to, t.ang + 26, 29 - (i % 2) * 2, 7.5, -10), tone: ((i + 1) % 2) as 0 | 1 },
-  ]);
-// berries: a cluster of three at every node, one or two at the tips, a fat cluster under the bow
-const berryList = [
-  [56, 38, 4.3], [63.5, 38.5, 4.4], [59.5, 44, 4.2], [52, 33, 3.4], [68, 33.5, 3.4],
-  ...nodes.flatMap(([x, y], i) => [[x - 3, y + 1.5, 3.4], [x + 3.2, y + 1, 3.3], [x + (i % 2 ? 0.5 : -0.5), y + 5.5, 3.2]]),
-  ...tips.filter((_, i) => i % 2 === 0).map((t) => [t.to[0], t.to[1] + 2, 2.9]),
-];
+// The door wreath (Gil's Higgsfield picture 2026-12-08, its painted checkerboard cut away; 366x420).
+import wreathUrl from '../assets/seasons/xmas/wreath.webp?url';
 ---
 
 <div class="xm" data-xmas-skin aria-hidden="true">
   <canvas class="xm-snow" data-xm-snow></canvas>
 
-  {/* mistletoe on a red string from the eave: two sprigs of leaves, white berries, a bow */}
-  <div class="xm-mistle" data-xm-mistle>
-    <div class="xm-mistle-swing" data-xm-swing>
-      <span class="xm-mistle-string"></span>
-      <svg viewBox="0 0 120 120">
-        <defs>
-          <linearGradient id="xmLeafA" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#8fa84a" />
-            <stop offset=".6" stop-color="#6c8a33" />
-            <stop offset="1" stop-color="#55702a" />
-          </linearGradient>
-          <linearGradient id="xmLeafB" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#a9bf60" />
-            <stop offset=".55" stop-color="#829f3f" />
-            <stop offset="1" stop-color="#627f30" />
-          </linearGradient>
-          <radialGradient id="xmBerry" cx="36%" cy="30%" r="75%">
-            <stop offset="0" stop-color="#ffffff" />
-            <stop offset=".28" stop-color="#f7f6ec" />
-            <stop offset=".75" stop-color="#ddd9c2" />
-            <stop offset="1" stop-color="#b9b394" />
-          </radialGradient>
-          <linearGradient id="xmVelvet" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#d7323d" />
-            <stop offset=".55" stop-color="#a3121c" />
-            <stop offset="1" stop-color="#5e0710" />
-          </linearGradient>
-          <linearGradient id="xmVelvetIn" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#5e0710" />
-            <stop offset="1" stop-color="#8f0f19" />
-          </linearGradient>
-        </defs>
-        {/* the bow's tails, behind the sprig */}
-        <path d="M57 28 C50 44 54 58 44 76 L50 73 L51 80 C60 62 56 46 61 30Z" fill="url(#xmVelvet)" />
-        <path d="M63 28 C72 42 66 58 77 74 L71 72 L71 79 C61 62 66 46 60 30Z" fill="url(#xmVelvet)" />
-        {/* stems, then the leaves back to front, then the berries */}
-        <path d={stemD} fill="none" stroke="#7d8a3c" stroke-width="2.4" stroke-linecap="round" />
-        <path d={stemD} fill="none" stroke="#b9c47a" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round" />
-        {leafList.map((l) => (
-          <g>
-            <path d={l.d} fill={l.tone ? 'url(#xmLeafB)' : 'url(#xmLeafA)'} stroke="#3f5520" stroke-width=".7" />
-            <path d={l.rib} fill="none" stroke="#e3edb5" stroke-opacity=".3" stroke-width=".8" stroke-linecap="round" />
-          </g>
-        ))}
-        {berryList.map(([x, y, r]) => (
-          <g>
-            <circle cx={x} cy={y + 0.8} r={r} fill="#000" opacity=".25" />
-            <circle cx={x} cy={y} r={r} fill="url(#xmBerry)" />
-            <circle cx={x} cy={y + r * 0.62} r={r * 0.16} fill="#4a4030" opacity=".75" />
-          </g>
-        ))}
-        {/* the bow: two velvet loops, their shaded insides, the knot */}
-        <path d="M60 24 C52 10 34 6 31 15 C28 25 46 29 60 24Z" fill="url(#xmVelvet)" />
-        <path d="M60 24 C68 10 86 6 89 15 C92 25 74 29 60 24Z" fill="url(#xmVelvet)" />
-        <path d="M58 23 C50 15 40 13 37 16 C42 16 50 19 58 23Z" fill="url(#xmVelvetIn)" />
-        <path d="M62 23 C70 15 80 13 83 16 C78 16 70 19 62 23Z" fill="url(#xmVelvetIn)" />
-        <path d="M34 13 C40 8 50 10 56 17" fill="none" stroke="#ff9aa0" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round" />
-        <path d="M86 13 C80 8 70 10 64 17" fill="none" stroke="#ff9aa0" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round" />
-        <rect x="54.5" y="19" width="11" height="10" rx="3.5" fill="url(#xmVelvet)" />
-        <path d="M56.5 21.5 C59 20.5 61 20.5 63.5 21.5" fill="none" stroke="#ff9aa0" stroke-opacity=".5" stroke-width="1" stroke-linecap="round" />
-      </svg>
+  {/* the wreath, hung from the eave on a red ribbon like on a door */}
+  <div class="xm-wreath" data-xm-wreath>
+    <div class="xm-wreath-swing" data-xm-swing>
+      <span class="xm-wreath-ribbon"></span>
+      <img src={wreathUrl} alt="" width="366" height="420" decoding="async" />
     </div>
   </div>
 
@@ -270,16 +169,16 @@ const berryList = [
     new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-season', 'class'] });
     sync();
 
-    /* ── mistletoe: over the widest empty stretch of the nav, a damped pendulum ── */
-    const mistle = root.querySelector<HTMLElement>('[data-xm-mistle]');
+    /* ── the wreath: over the widest empty stretch of the nav, a damped pendulum ── */
+    const wreath = root.querySelector<HTMLElement>('[data-xm-wreath]');
     const swing = root.querySelector<HTMLElement>('[data-xm-swing]');
     const place = () => {
-      if (!mistle) return;
+      if (!wreath) return;
       const logo = document.querySelector('.site-nav .logo')?.getBoundingClientRect();
       const right = document.querySelector('.site-nav .nav-right')?.getBoundingClientRect();
       const gap = logo && right ? right.left - logo.right : 0;
-      mistle.hidden = gap < 260;
-      if (logo && right) mistle.style.left = `${Math.round(logo.right + gap * 0.42)}px`;
+      wreath.hidden = gap < 260;
+      if (logo && right) wreath.style.left = `${Math.round(logo.right + gap * 0.42)}px`;
     };
     place();
     addEventListener('resize', place);
@@ -325,18 +224,28 @@ const berryList = [
     animation: xm-twinkle 2.2s ease-in-out var(--dl) infinite;
   }
 
-  /* ── mistletoe ── */
-  .xm-mistle {
+  /* ── the wreath ── */
+  .xm-wreath {
     position: fixed;
     top: calc(var(--sale-h, 0px) - 6px);
-    width: 84px;
+    width: 76px;
     z-index: 52; /* hangs in front of the eave's snow and the nav glass */
     pointer-events: none;
     translate: -50% 0;
   }
-  .xm-mistle-swing { transform-origin: 50% 0; animation: xm-sway 5s ease-in-out infinite; }
-  .xm-mistle-string { display: block; width: 1.5px; height: 14px; margin: 0 auto; background: linear-gradient(#7f0f17, #b8262e); }
-  .xm-mistle svg { display: block; width: 84px; height: auto; margin-top: -4px; overflow: visible; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55)); }
+  .xm-wreath-swing { transform-origin: 50% 0; animation: xm-sway 5s ease-in-out infinite; }
+  /* the ribbon it hangs by: a velvet strip from the eave down to the wreath's top, tucked behind the greens */
+  .xm-wreath-ribbon {
+    display: block;
+    width: 7px;
+    height: 20px;
+    margin: 0 auto -6px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, #6f0911, #c3202b 45%, #e2434c 55%, #8f0f19);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .xm-wreath img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55)); }
+  @media (max-width: 720px) { .xm-wreath { width: 58px; } }
 
   /* ── the footer's ridge ── */
   .xm-ridge { display: none; }
@@ -356,9 +265,9 @@ const berryList = [
   .xm-ridge-star { fill: #ffd767; filter: drop-shadow(0 0 3px #ffd767); }
 
   @keyframes xm-twinkle { 0%, 40%, 100% { opacity: 1; } 55% { opacity: 0.3; } 70% { opacity: 1; } }
-  @keyframes xm-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @keyframes xm-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 
   @media (prefers-reduced-motion: reduce) {
-    .xm-mistle-swing, .xm-ridge-bulbs circle { animation: none; }
+    .xm-wreath-swing, .xm-ridge-bulbs circle { animation: none; }
   }
 </style>
