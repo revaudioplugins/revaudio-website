@@ -29,33 +29,52 @@ const ridgeBulbs = front.filter((t) => t.lit).flatMap((t, ti) =>
 );
 const ridgeStars = front.filter((t) => t.lit).map((t) => ({ x: t.x.toFixed(1), y: (112 - t.h - 2).toFixed(1) }));
 
-// The mistletoe: forked stems out of the knot under the bow, a pair of long olive leaves at each tip and one
-// along each stem, pearly berries in the forks. Angles in degrees, 0 = straight down.
-const KNOT = [50, 30];
+// The mistletoe, drawn the way it grows: every stem forks in two at a node, each tip carries one opposite pair of
+// long round-ended leaves, and the berries (glossy, half see-through, a dark dot at the end) sit in the forks.
+// Hung head-down from a velvet bow. Angles in degrees, 0 = straight down. Shared by the SVG below.
+const KNOT = [60, 30];
 const rad = (d: number) => (d * Math.PI) / 180;
 const toward = ([x, y]: number[], ang: number, len: number) => [x + Math.sin(rad(ang)) * len, y + Math.cos(rad(ang)) * len];
-const stems = [-58, -22, 14, 50].map((ang, i) => {
-  const mid = toward(KNOT, ang, 18 + (i % 2) * 4);
-  const end = toward(mid, ang * 0.7, 16);
-  return { ang: ang * 0.7, mid, end, d: `M${KNOT[0]} ${KNOT[1]}Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${end[0].toFixed(1)} ${end[1].toFixed(1)}` };
-});
-const leaf = (at: number[], ang: number, len: number) => {
-  // a long rounded paddle, narrow at the stalk
-  const tip = toward(at, ang, len);
-  const w = len * 0.27;
-  const l = toward(toward(at, ang, len * 0.62), ang - 90, w);
-  const r = toward(toward(at, ang, len * 0.62), ang + 90, w);
-  const f = (p: number[]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
-  return { d: `M${f(at)}C${f(l)} ${f(toward(l, ang, len * 0.32))} ${f(tip)}C${f(toward(r, ang, len * 0.32))} ${f(r)} ${f(at)}Z`, vein: `M${f(at)}L${f(toward(at, ang, len * 0.85))}` };
+const f2 = (p: number[]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+// a leaf: narrow at the stalk, widest two-thirds out, a round end, a slight curl to one side
+const leaf = (at: number[], ang: number, L: number, W: number, curl: number) => {
+  const tipAng = ang + curl;
+  const tip = toward(at, tipAng, L);
+  const p = (t: number, side: number, w: number) => toward(toward(at, ang + curl * t, L * t), ang + curl * t + 90 * side, W * w);
+  const d = `M${f2(at)}C${f2(p(0.3, -1, 0.75))} ${f2(p(0.8, -1, 1.15))} ${f2(toward(tip, tipAng - 90, W * 0.45))}`
+    + `Q${f2(toward(tip, tipAng, W * 0.35))} ${f2(toward(tip, tipAng + 90, W * 0.45))}`
+    + `C${f2(p(0.8, 1, 1.15))} ${f2(p(0.3, 1, 0.75))} ${f2(at)}Z`;
+  return { d, rib: `M${f2(at)}Q${f2(toward(at, ang + curl * 0.5, L * 0.5))} ${f2(toward(tip, tipAng + 180, W * 0.6))}` };
 };
-const leaves = stems.flatMap((s, i) => [
-  leaf(s.end, s.ang - 32, 26),
-  leaf(s.end, s.ang + 32, 24),
-  leaf(s.mid, s.ang + (i < 2 ? -70 : 70), 18),
-]);
-const berries = [
-  [46, 36, 3.6], [52, 37, 3.8], [49, 41.5, 3.6], [55, 33, 3], [43, 32, 3],
-  ...stems.flatMap((s) => [[s.end[0] - 2, s.end[1] + 1, 2.8], [s.end[0] + 2.4, s.end[1] + 2.4, 2.5]]),
+type Twig = { from: number[]; to: number[]; ang: number };
+const twigs: Twig[] = [];
+const tips: Twig[] = [];
+const nodes: number[][] = [];
+[-44, -15, 15, 44].forEach((ang, i) => {
+  const node = toward(KNOT, ang, 24 + (i % 2) * 5);
+  twigs.push({ from: KNOT, to: node, ang });
+  nodes.push(node);
+  [-24, 24].forEach((fork) => {
+    const a = ang * 0.8 + fork;
+    const t = { from: node, to: toward(node, a, 13), ang: a };
+    twigs.push(t);
+    tips.push(t);
+  });
+});
+const stemD = twigs.map((t) => `M${f2(t.from)}L${f2(t.to)}`).join('');
+// leaves: the outer, lower pairs first (darker, behind), the inner ones over them
+const leafList = tips
+  .map((t, i) => ({ t, i, depth: Math.abs(t.ang) }))
+  .sort((a, b) => b.depth - a.depth)
+  .flatMap(({ t, i }) => [
+    { ...leaf(t.to, t.ang - 26, 30 - (i % 3) * 2, 7.5, 10), tone: (i % 2) as 0 | 1 },
+    { ...leaf(t.to, t.ang + 26, 29 - (i % 2) * 2, 7.5, -10), tone: ((i + 1) % 2) as 0 | 1 },
+  ]);
+// berries: a cluster of three at every node, one or two at the tips, a fat cluster under the bow
+const berryList = [
+  [56, 38, 4.3], [63.5, 38.5, 4.4], [59.5, 44, 4.2], [52, 33, 3.4], [68, 33.5, 3.4],
+  ...nodes.flatMap(([x, y], i) => [[x - 3, y + 1.5, 3.4], [x + 3.2, y + 1, 3.3], [x + (i % 2 ? 0.5 : -0.5), y + 5.5, 3.2]]),
+  ...tips.filter((_, i) => i % 2 === 0).map((t) => [t.to[0], t.to[1] + 2, 2.9]),
 ];
 ---
 
@@ -66,42 +85,62 @@ const berries = [
   <div class="xm-mistle" data-xm-mistle>
     <div class="xm-mistle-swing" data-xm-swing>
       <span class="xm-mistle-string"></span>
-      <svg viewBox="0 0 100 100">
+      <svg viewBox="0 0 120 120">
         <defs>
-          <linearGradient id="xmLeaf" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#9cbf5a" />
-            <stop offset=".5" stop-color="#6d9a3c" />
-            <stop offset="1" stop-color="#40692a" />
+          <linearGradient id="xmLeafA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fa84a" />
+            <stop offset=".6" stop-color="#6c8a33" />
+            <stop offset="1" stop-color="#55702a" />
           </linearGradient>
-          <radialGradient id="xmBerry" cx="38%" cy="34%" r="70%">
+          <linearGradient id="xmLeafB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a9bf60" />
+            <stop offset=".55" stop-color="#829f3f" />
+            <stop offset="1" stop-color="#627f30" />
+          </linearGradient>
+          <radialGradient id="xmBerry" cx="36%" cy="30%" r="75%">
             <stop offset="0" stop-color="#ffffff" />
-            <stop offset=".45" stop-color="#f3f0e2" />
-            <stop offset="1" stop-color="#c7c1a6" />
+            <stop offset=".28" stop-color="#f7f6ec" />
+            <stop offset=".75" stop-color="#ddd9c2" />
+            <stop offset="1" stop-color="#b9b394" />
           </radialGradient>
-          <linearGradient id="xmSatin" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#e2434c" />
-            <stop offset=".5" stop-color="#b3141f" />
-            <stop offset="1" stop-color="#6f0911" />
+          <linearGradient id="xmVelvet" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d7323d" />
+            <stop offset=".55" stop-color="#a3121c" />
+            <stop offset="1" stop-color="#5e0710" />
+          </linearGradient>
+          <linearGradient id="xmVelvetIn" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#5e0710" />
+            <stop offset="1" stop-color="#8f0f19" />
           </linearGradient>
         </defs>
-        <g fill="none" stroke="#5b6b2e" stroke-width="2" stroke-linecap="round">
-          {stems.map((st) => <path d={st.d} />)}
-        </g>
-        {leaves.map((l) => (
+        {/* the bow's tails, behind the sprig */}
+        <path d="M57 28 C50 44 54 58 44 76 L50 73 L51 80 C60 62 56 46 61 30Z" fill="url(#xmVelvet)" />
+        <path d="M63 28 C72 42 66 58 77 74 L71 72 L71 79 C61 62 66 46 60 30Z" fill="url(#xmVelvet)" />
+        {/* stems, then the leaves back to front, then the berries */}
+        <path d={stemD} fill="none" stroke="#7d8a3c" stroke-width="2.4" stroke-linecap="round" />
+        <path d={stemD} fill="none" stroke="#b9c47a" stroke-opacity=".35" stroke-width=".8" stroke-linecap="round" />
+        {leafList.map((l) => (
           <g>
-            <path d={l.d} fill="url(#xmLeaf)" stroke="#34561f" stroke-width=".6" />
-            <path d={l.vein} fill="none" stroke="#d6e6a8" stroke-opacity=".35" stroke-width=".7" />
+            <path d={l.d} fill={l.tone ? 'url(#xmLeafB)' : 'url(#xmLeafA)'} stroke="#3f5520" stroke-width=".7" />
+            <path d={l.rib} fill="none" stroke="#e3edb5" stroke-opacity=".3" stroke-width=".8" stroke-linecap="round" />
           </g>
         ))}
-        {berries.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="url(#xmBerry)" stroke="#a9a184" stroke-width=".4" />)}
-        {/* the satin bow, tails over the knot */}
-        <path d="M48 24 L40 46 L44 44 L46 49 L51 26Z" fill="url(#xmSatin)" />
-        <path d="M52 24 L62 45 L58 43.5 L56 48.5 L49 26Z" fill="url(#xmSatin)" />
-        <path d="M50 21 C42 8 28 8 30 18 C31 26 42 25 50 21Z" fill="url(#xmSatin)" />
-        <path d="M50 21 C58 8 72 8 70 18 C69 26 58 25 50 21Z" fill="url(#xmSatin)" />
-        <path d="M49 20 C43 14 36 13 35 17" fill="none" stroke="#ff8a90" stroke-opacity=".5" stroke-width="1" />
-        <path d="M51 20 C57 14 64 13 65 17" fill="none" stroke="#ff8a90" stroke-opacity=".5" stroke-width="1" />
-        <rect x="45.5" y="17" width="9" height="8" rx="2.5" fill="url(#xmSatin)" />
+        {berryList.map(([x, y, r]) => (
+          <g>
+            <circle cx={x} cy={y + 0.8} r={r} fill="#000" opacity=".25" />
+            <circle cx={x} cy={y} r={r} fill="url(#xmBerry)" />
+            <circle cx={x} cy={y + r * 0.62} r={r * 0.16} fill="#4a4030" opacity=".75" />
+          </g>
+        ))}
+        {/* the bow: two velvet loops, their shaded insides, the knot */}
+        <path d="M60 24 C52 10 34 6 31 15 C28 25 46 29 60 24Z" fill="url(#xmVelvet)" />
+        <path d="M60 24 C68 10 86 6 89 15 C92 25 74 29 60 24Z" fill="url(#xmVelvet)" />
+        <path d="M58 23 C50 15 40 13 37 16 C42 16 50 19 58 23Z" fill="url(#xmVelvetIn)" />
+        <path d="M62 23 C70 15 80 13 83 16 C78 16 70 19 62 23Z" fill="url(#xmVelvetIn)" />
+        <path d="M34 13 C40 8 50 10 56 17" fill="none" stroke="#ff9aa0" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M86 13 C80 8 70 10 64 17" fill="none" stroke="#ff9aa0" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round" />
+        <rect x="54.5" y="19" width="11" height="10" rx="3.5" fill="url(#xmVelvet)" />
+        <path d="M56.5 21.5 C59 20.5 61 20.5 63.5 21.5" fill="none" stroke="#ff9aa0" stroke-opacity=".5" stroke-width="1" stroke-linecap="round" />
       </svg>
     </div>
   </div>
@@ -290,14 +329,14 @@ const berries = [
   .xm-mistle {
     position: fixed;
     top: calc(var(--sale-h, 0px) - 6px);
-    width: 64px;
+    width: 84px;
     z-index: 52; /* hangs in front of the eave's snow and the nav glass */
     pointer-events: none;
     translate: -50% 0;
   }
   .xm-mistle-swing { transform-origin: 50% 0; animation: xm-sway 5s ease-in-out infinite; }
   .xm-mistle-string { display: block; width: 1.5px; height: 14px; margin: 0 auto; background: linear-gradient(#7f0f17, #b8262e); }
-  .xm-mistle svg { display: block; width: 64px; height: auto; margin-top: -6px; overflow: visible; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55)); }
+  .xm-mistle svg { display: block; width: 84px; height: auto; margin-top: -4px; overflow: visible; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55)); }
 
   /* ── the footer's ridge ── */
   .xm-ridge { display: none; }

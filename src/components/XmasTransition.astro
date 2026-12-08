@@ -2,31 +2,37 @@
 // Christmas 2026 page change, site-wide (mounted in BaseLayout), only while html[data-season='xmas']. Same rules
 // as SaleTransition: internal links only; skipped for new-tab/modified clicks, downloads, hash jumps, other
 // origins, reduced motion and html.hc.
-// The page gets gift-wrapped: two sheets of red paper slide in and meet, the gold ribbon ties round, the bow
-// drops on with a bounce. On the next page (html.xm-arrive, painted pre-paint by BaseLayout's head) the two
-// halves tear apart to the sides, so the new page is the present.
+// Leaving: the page gets gift-wrapped. Two sheets of red paper slide in and meet, the gold ribbon is pulled round
+// to the middle, the bow drops on with a bounce.
+// Arriving: the present flies open. BaseLayout's head sets html.xm-arrive, which paints the wrapped present as a
+// still cover (body::before/after) so the new page never flashes; as soon as this script runs it puts the same
+// present up as real pieces, drops the cover, and opens it: the bow pops off and spins away up, the ribbon snaps
+// back to both sides, the two sheets swing open like doors. If the script never runs, the cover fades by itself.
 ---
 
 <div class="xt" data-xt aria-hidden="true">
   <div class="xt-sheet xt-l"></div>
   <div class="xt-sheet xt-r"></div>
-  <div class="xt-band"></div>
-  <svg class="xt-bow" viewBox="0 0 160 110">
-    <defs>
-      <linearGradient id="xtGold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff0b8" />
-        <stop offset=".45" stop-color="#e8c25a" />
-        <stop offset="1" stop-color="#9c7124" />
-      </linearGradient>
-    </defs>
-    <path fill="url(#xtGold)" d="M80 50 C60 10 18 4 14 30 C10 56 52 62 80 50Z" />
-    <path fill="url(#xtGold)" d="M80 50 C100 10 142 4 146 30 C150 56 108 62 80 50Z" />
-    <path fill="#9c7124" opacity=".45" d="M80 50 C64 28 36 22 30 34 C40 30 60 36 80 50Z" />
-    <path fill="#9c7124" opacity=".45" d="M80 50 C96 28 124 22 130 34 C120 30 100 36 80 50Z" />
-    <path fill="url(#xtGold)" d="M76 54 L52 106 L64 100 L70 108 L80 58Z" />
-    <path fill="url(#xtGold)" d="M84 54 L108 106 L96 100 L90 108 L80 58Z" />
-    <ellipse cx="80" cy="50" rx="13" ry="11" fill="url(#xtGold)" />
-  </svg>
+  <div class="xt-band xt-band-l"></div>
+  <div class="xt-band xt-band-r"></div>
+  <div class="xt-bow-wrap">
+    <svg class="xt-bow" viewBox="0 0 160 110">
+      <defs>
+        <linearGradient id="xtGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff0b8" />
+          <stop offset=".45" stop-color="#e8c25a" />
+          <stop offset="1" stop-color="#9c7124" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#xtGold)" d="M76 54 L52 106 L64 100 L70 108 L80 58Z" />
+      <path fill="url(#xtGold)" d="M84 54 L108 106 L96 100 L90 108 L80 58Z" />
+      <path fill="url(#xtGold)" d="M80 50 C60 10 18 4 14 30 C10 56 52 62 80 50Z" />
+      <path fill="url(#xtGold)" d="M80 50 C100 10 142 4 146 30 C150 56 108 62 80 50Z" />
+      <path fill="#9c7124" opacity=".45" d="M80 50 C64 28 36 22 30 34 C40 30 60 36 80 50Z" />
+      <path fill="#9c7124" opacity=".45" d="M80 50 C96 28 124 22 130 34 C120 30 100 36 80 50Z" />
+      <ellipse cx="80" cy="50" rx="13" ry="11" fill="url(#xtGold)" />
+    </svg>
+  </div>
 </div>
 
 <script>
@@ -34,7 +40,7 @@
   if (root) {
     document.body.appendChild(root);
     const html = document.documentElement;
-    const FX = 720, HOLD = 80;
+    const WRAP = 760, OPEN = 900, HOLD = 80;
     let busy = false;
 
     document.addEventListener('click', (e) => {
@@ -52,15 +58,19 @@
       hint.rel = 'prefetch';
       hint.href = url.href;
       document.head.appendChild(hint);
-      root.dataset.play = '';
+      root.dataset.play = 'wrap';
       setTimeout(() => {
         try { sessionStorage.setItem('xm-arrive', String(Date.now())); } catch {}
         location.href = url.href;
-      }, FX + HOLD);
+      }, WRAP + HOLD);
     });
 
-    // The arrival half (set pre-paint in BaseLayout): let it play, then clear.
-    if (html.classList.contains('xm-arrive')) setTimeout(() => html.classList.remove('xm-arrive'), 820);
+    // The arrival: the real pieces take over from the head's still cover in the same frame, then open.
+    if (html.classList.contains('xm-arrive')) {
+      root.dataset.play = 'open';
+      html.classList.remove('xm-arrive');
+      setTimeout(() => { if (root.dataset.play === 'open') delete root.dataset.play; }, OPEN + 60);
+    }
 
     addEventListener('pageshow', (e) => {
       if (e.persisted) { busy = false; delete root.dataset.play; html.classList.remove('xm-arrive'); }
@@ -69,7 +79,7 @@
 </script>
 
 <style>
-  /* The paper: deep red, a gold snowflake-and-dot print, a soft fold sheen. Shared with the arrival halves. */
+  /* The paper: deep red, a gold snowflake-and-dot print, a soft fold sheen. Shared with the arrival cover. */
   :global(html) {
     --xt-paper:
       linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.07) 45%, rgba(255, 255, 255, 0) 60%),
@@ -87,8 +97,10 @@
     pointer-events: none;
     overflow: hidden;
     visibility: hidden;
+    perspective: 1400px;
   }
-  .xt[data-play] { visibility: visible; pointer-events: auto; cursor: progress; }
+  .xt[data-play] { visibility: visible; }
+  .xt[data-play='wrap'] { pointer-events: auto; cursor: progress; }
 
   .xt-sheet {
     position: absolute;
@@ -97,10 +109,11 @@
     width: 50.5%;
     background: var(--xt-paper);
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+    backface-visibility: hidden;
   }
-  .xt-l { left: 0; translate: -101% 0; }
-  .xt-r { right: 0; translate: 101% 0; }
-  /* the vertical ribbon rides in on the sheets' meeting edges, half on each */
+  .xt-l { left: 0; transform-origin: 0 50%; }
+  .xt-r { right: 0; transform-origin: 100% 50%; }
+  /* the vertical ribbon rides on the sheets' meeting edges, half on each */
   .xt-l::after, .xt-r::after {
     content: '';
     position: absolute;
@@ -108,56 +121,92 @@
     bottom: 0;
     width: calc(var(--xt-rib) / 2);
     background: var(--xt-gold);
-    background-size: calc(var(--xt-rib)) 100%;
+    background-size: var(--xt-rib) 100%;
   }
   .xt-l::after { right: 0.5%; background-position: 0 0; }
   .xt-r::after { left: 0.5%; background-position: 100% 0; }
+  /* the ribbon round the middle, in two halves that meet under the bow */
   .xt-band {
     position: absolute;
-    left: 0;
-    right: 0;
     top: 50%;
+    width: 50%;
     height: var(--xt-rib);
-    translate: 0 -50%;
+    margin-top: calc(var(--xt-rib) / -2);
     background: var(--xt-gold-h);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    scale: 0 1;
   }
-  .xt-bow {
+  .xt-band-l { left: 0; transform-origin: 0 50%; }
+  .xt-band-r { right: 0; transform-origin: 100% 50%; }
+  .xt-bow-wrap {
     position: absolute;
     left: 50%;
     top: 50%;
     width: clamp(130px, 16vw, 230px);
     translate: -50% -46%;
-    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
-    opacity: 0;
   }
+  .xt-bow { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45)); }
 
-  .xt[data-play] .xt-l { animation: xt-in-l 360ms cubic-bezier(0.6, 0, 0.3, 1) both; }
-  .xt[data-play] .xt-r { animation: xt-in-r 360ms cubic-bezier(0.6, 0, 0.3, 1) both; }
-  .xt[data-play] .xt-band { animation: xt-tie 200ms cubic-bezier(0.4, 0, 0.2, 1) 330ms both; }
-  .xt[data-play] .xt-bow { animation: xt-bow 300ms cubic-bezier(0.3, 1.6, 0.5, 1) 470ms both; }
+  /* ── leaving: wrap it ── */
+  .xt[data-play='wrap'] .xt-l { animation: xt-in-l 360ms cubic-bezier(0.6, 0, 0.3, 1) both; }
+  .xt[data-play='wrap'] .xt-r { animation: xt-in-r 360ms cubic-bezier(0.6, 0, 0.3, 1) both; }
+  .xt[data-play='wrap'] .xt-band { animation: xt-tie 220ms cubic-bezier(0.4, 0, 0.2, 1) 330ms both; }
+  .xt[data-play='wrap'] .xt-bow-wrap { animation: xt-bow-in 300ms cubic-bezier(0.3, 1.6, 0.5, 1) 500ms both; }
 
   @keyframes xt-in-l { from { translate: -101% 0; } to { translate: 0 0; } }
   @keyframes xt-in-r { from { translate: 101% 0; } to { translate: 0 0; } }
   @keyframes xt-tie { from { scale: 0 1; } to { scale: 1 1; } }
-  @keyframes xt-bow {
+  @keyframes xt-bow-in {
     from { opacity: 0; scale: 1.8; rotate: -12deg; }
     40% { opacity: 1; }
     to { opacity: 1; scale: 1; rotate: 0deg; }
   }
 
-  /* ── the arrival: the wrapped halves (with their ribbon) tear off to the sides ── */
+  /* ── arriving: it flies open ── */
+  /* the bow: a tug (it swells), then it's pulled off and spins away over the top */
+  .xt[data-play='open'] .xt-bow-wrap { animation: xt-bow-off 560ms cubic-bezier(0.45, 0, 0.6, 1) both; }
+  @keyframes xt-bow-off {
+    0% { scale: 1; rotate: 0deg; translate: -50% -46%; opacity: 1; }
+    18% { scale: 1.14; rotate: -6deg; translate: -50% -46%; }
+    80% { opacity: 1; }
+    100% { scale: 0.7; rotate: 240deg; translate: 20% -560%; opacity: 0; }
+  }
+  /* the ribbon: cut at the bow, each half whips back to its side and curls away */
+  .xt[data-play='open'] .xt-band-l { animation: xt-snap-l 420ms cubic-bezier(0.3, 0, 0.2, 1) 120ms both; }
+  .xt[data-play='open'] .xt-band-r { animation: xt-snap-r 420ms cubic-bezier(0.3, 0, 0.2, 1) 120ms both; }
+  @keyframes xt-snap-l {
+    0% { scale: 1 1; rotate: 0deg; }
+    45% { scale: 0.45 0.85; rotate: -7deg; }
+    100% { scale: 0 0.6; rotate: -16deg; }
+  }
+  @keyframes xt-snap-r {
+    0% { scale: 1 1; rotate: 0deg; }
+    45% { scale: 0.45 0.85; rotate: 7deg; }
+    100% { scale: 0 0.6; rotate: 16deg; }
+  }
+  /* the paper: two doors swung open on their outer edges, out toward the viewer */
+  .xt[data-play='open'] .xt-l { animation: xt-door-l 700ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
+  .xt[data-play='open'] .xt-r { animation: xt-door-r 700ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
+  @keyframes xt-door-l {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(-105deg); }
+  }
+  @keyframes xt-door-r {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(105deg); }
+  }
+
+  /* ── the arrival's still cover, painted from the head before the page is parsed ── */
   :global(html.xm-arrive[data-season='xmas'] body::before),
   :global(html.xm-arrive[data-season='xmas'] body::after) {
     content: '';
     position: fixed;
-    top: -2vh;
-    bottom: -2vh;
-    width: 51vw;
+    top: 0;
+    bottom: 0;
+    width: 50.5vw;
     z-index: 2147483000;
     pointer-events: none;
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+    /* a safety: if the script never takes over, the cover goes by itself */
+    animation: xt-cover-fade 400ms ease 1600ms both;
   }
   :global(html.xm-arrive[data-season='xmas'] body::before) {
     left: 0;
@@ -165,8 +214,6 @@
       var(--xt-gold-h) 0 50% / 100% var(--xt-rib) no-repeat,
       var(--xt-gold) 100% 0 / calc(var(--xt-rib) / 2) 100% no-repeat,
       var(--xt-paper);
-    transform-origin: 0 100%;
-    animation: xt-off-l 640ms cubic-bezier(0.5, 0, 0.75, 0.6) 80ms both;
   }
   :global(html.xm-arrive[data-season='xmas'] body::after) {
     right: 0;
@@ -174,11 +221,8 @@
       var(--xt-gold-h) 0 50% / 100% var(--xt-rib) no-repeat,
       var(--xt-gold) 0 0 / calc(var(--xt-rib) / 2) 100% no-repeat,
       var(--xt-paper);
-    transform-origin: 100% 100%;
-    animation: xt-off-r 640ms cubic-bezier(0.5, 0, 0.75, 0.6) 80ms both;
   }
-  @keyframes xt-off-l { from { translate: 0 0; rotate: 0deg; } to { translate: -105% 4%; rotate: -9deg; } }
-  @keyframes xt-off-r { from { translate: 0 0; rotate: 0deg; } to { translate: 105% 4%; rotate: 9deg; } }
+  @keyframes xt-cover-fade { to { opacity: 0; visibility: hidden; } }
 
   :global(html.hc) .xt { display: none; }
 </style>
