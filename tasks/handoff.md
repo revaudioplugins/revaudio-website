@@ -1,4 +1,4 @@
-## 2026-12-08 — /drift: the keep-it TV ("Try it free for 30 days" + THE ROAD TO DEC 1) taken off the page (Claude Code `revaudio-78 [6c365b]`, Yoni's laptop 2) — main, committed, NOT PUSHED (waits for the deploy word)
+## 2026-12-08 — /drift: the keep-it TV ("Try it free for 30 days" + THE ROAD TO DEC 1) taken off the page (Claude Code `revaudio-78 [6c365b]`, Yoni's laptop 2) — main, PUSHED + LIVE 2026-12-08 on Yoni's "deploy leave the trial" (`8cd4129`, Deploy 48138774669 + Smoke 48138774165 green; live /drift has no keep-it TV, the trial copy stays)
 
 Claim: CLOSED 2026-12-08, `revaudio-78`. Files: `src/pages/drift.astro` (the `DriftKeep` import + render), this entry.
 - Yoni: "remove this part from revaudio website drift page, the beta window is already not relevant". The whole keep-it
@@ -8,7 +8,7 @@ Claim: CLOSED 2026-12-08, `revaudio-78`. Files: `src/pages/drift.astro` (the `Dr
   `.d-keep` / `[data-lap]`, the tracks rack runs straight into the next panel (gap 0), no horizontal overflow, console
   errors only the CF analytics CORS on localhost. `initLap` and the sticky bar already skip a missing element.
 - Not done: other trial copy on the page (hero "30 days free", RUNS ON YOUR SETUP's email form, meta description)
-  still offers the trial; not asked. Not checked: phone width, WebKit.
+  still offers the trial: Yoni "leave the trial", kept. Not checked: phone width, WebKit.
 
 ## 2026-12-08 — Typing fields stand out from the dark background: a cream paper slip on every gold-style form (site review round 1, item 3) (Claude Code "RevAudio form fields", Dan's Mac, Opus 5.5) — branch `feat/fields-contrast` (worktree `.claude/worktrees/fields-contrast`)
 
