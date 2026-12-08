@@ -233,7 +233,20 @@ import wreathUrl from '../assets/seasons/xmas/wreath.webp?url';
     pointer-events: none;
     translate: -50% 0;
   }
-  .xm-wreath-swing { transform-origin: 50% 0; animation: xm-sway 5s ease-in-out infinite; }
+  /* the pin the ribbon is stuck to the eave with: a brass push-pin head, still while the wreath swings under it */
+  .xm-wreath::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 13px;
+    height: 13px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff4cf 0 12%, #e8c878 30%, #b08a42 65%, #6e5424 100%);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+  }
+  .xm-wreath-swing { transform-origin: 50% 3px; animation: xm-sway 5s ease-in-out infinite; }
   /* the ribbon it hangs by: a velvet strip from the eave down to the wreath's top, tucked behind the greens */
   .xm-wreath-ribbon {
     display: block;
