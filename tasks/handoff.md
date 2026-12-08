@@ -1,3 +1,15 @@
+## 2026-12-08 — Typing fields stand out from the dark background, + RevFX's GET IT on GAS (site review round 1, item 3) (Claude Code "RevAudio form fields", Dan's Mac, Opus 5.5) — branch `feat/fields-contrast` (worktree `.claude/worktrees/fields-contrast`)
+
+Claim: OPEN 2026-12-08. Files: field rules only (input / textarea / select, placeholder, focus) in
+`src/styles/global.css` (new field tokens + `.signup`, the Pit Crew sign-up: item 5 also works there, different lines),
+`src/pages/{affiliate,review,pit-lane,downloads}.astro`, `src/components/{TrialStamp,TrialGateModal,SubscribeModal,
+WelcomeDiscountPopup,SupportChat}.astro` (WelcomeDiscountPopup is in the open 11-17 Wide Beam and 11-18 garage-home
+claims: different lines), this entry. Later, as its own commit: GAS's "Download free" in `src/pages/gas.astro` (the hero
+CTA only; Yoni's paused 10-13 claim there is the "Hear it" lines).
+- Dan, 12-08: all gold-style forms get one field look (the plugin-themed boxes of RevFX, Drift, Wide Beam keep theirs;
+  out: TrialPlates' paper plate, the hidden founders intake). Screen 55's note = copy RevFX's GET IT to the other plugin
+  pages' download buttons, GAS first. Options page first, then only his pick.
+
 ## 2026-12-07 — "What's inside" cards become parts tags in the Showroom's fonts (site review round 1, item 2, round 2) (Claude Code "RevAudio What's inside copy", Dan's Mac, Opus 5.5) — branch `feat/whats-inside-copy` (worktree `.claude/worktrees/whats-inside`)
 
 Claim: CLOSED 2026-12-08 — main `4fbffc3` LIVE (Dan: "push"; pushed by a Sonnet agent as one chained command,
