@@ -8,6 +8,27 @@ this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap i
 - Measured on live (Chrome 1312x734): the glass is empty brown with no cabinet at 1.0 s, the line tunes in from ~2.5 s; scripts
   aborted = the TV stays empty for good (`html.th-on` hides the menu, `.th-read` stays at opacity 0). Notes:
   `~/workspace/revaudio/stages/04_website/output/2026-12-08-home-tv-loading.md`.
+- Built (one commit on `feat/home-tv-loader`): `TempHero.astro` = the dial (SVG face from the frontmatter), the inline
+  loader (`window.__thLd`: `code()`, `go()` returns the hold, the 5 s cap + failed-module listener -> `html.th-plain`,
+  offline -> `html.ld-fail`, pins `?ld=slow|offline|plain`), the module waits on `faces()` (Bebas Neue + Yellowtail via
+  `document.fonts.load`, 1.5 s cap) instead of `document.fonts.ready` (Safari holds that until the load event, which
+  the run's video holds back: the main cause of the empty glass in Dan's Safari screenshot). Plain mode also copies the
+  `<noscript>` art style in and marks the page's reveal items shown (hidden under `html.motion-ok` until reveal.ts).
+  `WordWall.astro` = the soft cabinet (roll on show + roll 4 as 160 px WebP data URIs, slices in their pixels; the
+  `<noscript>` style now also carries the top cut's slices), the Christmas roll picked before the first paint
+  (`data-ww-frame-own` keeps the own roll), the art starts at once under `html.th-on`, the power-on waits on the hold,
+  `th-plain` = power `on` with no power-on; the glass dim + amber LED under `html.ld-on`. `DESIGN.md` §6 one paragraph.
+- Checks (production build, `astro preview` :8942): boot timeline, line crisp at Chrome 1.83 s, WebKit 1141x636 1.96 s
+  (live today: WebKit 4.19 s). 60 KB/s throttle: dial, needle 2.4 at the type, plain line at the 5 s cap, the module
+  landing at ~8 s takes the plain branch (power `on`, no replay). Root module aborted: plain line at ~0.4 s, a wheel
+  shows the menu with all 8 plugins (reveal items shown). Root module held 7 s: plain at 5.07 s, module at 7.08 s,
+  wheel -> menu with the module. Offline after the HTML: needle 0, CHECK CONNECTION, Retry; back online -> reload ->
+  normal. Reduced motion: still face, line at once. `?plugin=`: no loader. Pins: slow (needle 2.4 -> 4.2 at 3.5 s ->
+  redline + tube at 6.5-6.8 s, Chrome + WebKit), offline, plain (+ wheel -> menu). Phone 390: dial, offline line fits.
+  Christmas (Date faked to 12-15): roll 4 before paint, its soft copy, then its sharp cut. Repo tests: smoke +
+  sale-bundle-tv 58/58.
+- Not checked: real Safari / a real iPhone, a real slow line, the offline helper file (not built, Dan's answer owed),
+  the site-wide "You're offline" strip (deferred, not built).
 
 ## 2026-12-08 — /drift: the keep-it TV ("Try it free for 30 days" + THE ROAD TO DEC 1) taken off the page (Claude Code `revaudio-78 [6c365b]`, Yoni's laptop 2) — main, PUSHED + LIVE 2026-12-08 on Yoni's "deploy leave the trial" (`8cd4129`, Deploy 48138774669 + Smoke 48138774165 green; live /drift has no keep-it TV, the trial copy stays)
 

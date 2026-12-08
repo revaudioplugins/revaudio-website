@@ -35,6 +35,7 @@
    stagger, no power-on, no glitches, the poster instead of the run. html.hc:
    a plain list. */
 import { existsSync, statSync } from 'node:fs';
+import sharp from 'sharp';
 import { Image, getImage } from 'astro:assets';
 import GarageWall from './GarageWall.astro';
 import rlImg from '../assets/plugins/revlimiter-hero.png';
@@ -120,9 +121,19 @@ const frameRolls = await Promise.all(
     return { n, m, cuts };
   }),
 );
+/* The soft cabinet (2026-12-08, the loading stage): the roll on show and the Christmas one (roll 4) ride in the page
+   as a 160 px WebP (about 2 KB each), so the TV is never a bare rectangle while the real cut waits for the script;
+   blurry because it is stretched, which is the point. The script's cut replaces it (image and slices together). */
+const SOFT_W = 160;
+const softRolls = Object.fromEntries(await Promise.all(
+  frameRolls.filter(({ n }) => n === WALL_FRAME || n === '4').map(async ({ n, m }) => {
+    const buf = await sharp(`src/assets/seasons/drift/tv-broken-${n}.png`).resize(SOFT_W).webp({ quality: 45, alphaQuality: 60 }).toBuffer();
+    return [n, { url: `data:image/webp;base64,${buf.toString('base64')}`, sl: m.slice.map((v) => Math.round((v * SOFT_W) / m.w)).join(' ') }];
+  }),
+)) as Record<string, { url: string; sl: string }>;
 const frameVars = frameRolls.map(({ n, m, cuts }) => [
-  `--wf${n}-img:none`, // the script puts the cut up (the <noscript> style below: the top WebP)
-  `--wf${n}-sl:${top(cuts)[3]}`,
+  softRolls[n] ? `--wf${n}-img:url(${softRolls[n].url})` : `--wf${n}-img:none`, // the script puts the cut up (the <noscript> style below: the top WebP)
+  `--wf${n}-sl:${softRolls[n]?.sl ?? top(cuts)[3]}`,
   // corner patches + bezel as plain numbers in the cut's own (2x) pixels; CSS x --ww-frame-u (a length)
   ...['t', 'r', 'b', 'l'].map((s, i) => `--wf${n}-${s}:${m.slice[i]}`),
   ...['t', 'r', 'b', 'l'].map((s, i) => `--wf${n}-z${s}:${m.bezel[i]}`),
@@ -135,7 +146,7 @@ const wallArt = JSON.stringify({
 // no JavaScript: the top WebP cuts, as before the lazy load. The video never plays without JS, so its background is the
 // picture; Chromium forces its controls on when scripting is off, and their grey panel would hide it
 const noJsArt = [
-  ...frameRolls.map(({ n, cuts }) => `.ww[data-wordwall]{--wf${n}-img:url(${top(cuts)[2]}) !important}`),
+  ...frameRolls.map(({ n, cuts }) => `.ww[data-wordwall]{--wf${n}-img:url(${top(cuts)[2]}) !important;--wf${n}-sl:${top(cuts)[3]} !important}`),
   posterCuts ? `video[data-ww-run]{background:var(--bg-1) url(${top(posterCuts)[2]}) center / cover no-repeat}` : '',
   posterCuts ? `video[data-ww-run]::-webkit-media-controls{display:none !important}` : '',
 ].join('');
@@ -211,12 +222,16 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     data-wordwall
     data-ww-bg={WALL_BG}
     data-ww-frame={WALL_FRAME}
+    data-ww-frame-own={WALL_FRAME}
     data-ww-art={wallArt}
     data-ww-on={first}
     data-ww-view="list"
     style={`${frameVars};--ww-rows:${items.length}`}
   >
     <noscript><style is:inline set:html={noJsArt}></style></noscript>
+    {/* Christmas: the cabinet's roll picked before the first paint (BaseLayout's head sets html[data-season]), so the
+        soft cabinet never changes roll when the script comes */}
+    <script is:inline>(function () { var w = document.currentScript.parentElement; if (document.documentElement.dataset.season === 'xmas' && w.style.getPropertyValue('--wf4-sl')) w.dataset.wwFrame = '4'; })();</script>
     {/* the set: the lit tube behind everything (the last channel's glow fading over the new one), the glass over it,
         the cabinet front */}
     <div class="ww-screen" aria-hidden="true"><div class="ww-screen-glow"></div><div class="ww-screen-was"></div></div>
@@ -472,7 +487,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     };
     // Christmas (src/data/season.ts): the TV wears roll 4, its Christmas cabinet, while html[data-season='xmas'] is on,
     // and goes back to its own roll when the season ends with the page open
-    const ownFrame = wall.dataset.wwFrame ?? '';
+    const ownFrame = wall.dataset.wwFrameOwn ?? wall.dataset.wwFrame ?? '';
     const seasonFrame = () => {
       const want = document.documentElement.dataset.season === 'xmas' && art.frame?.['4'] ? '4' : ownFrame;
       if (wall.dataset.wwFrame !== want && (wall.dataset.wwFrame === ownFrame || wall.dataset.wwFrame === '4')) wall.dataset.wwFrame = want;
@@ -512,7 +527,9 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
         dress();
       }, { rootMargin: '100% 0px' }).observe(wall);
     };
-    if (document.readyState === 'complete') watch();
+    // (the home page's opening screen, html.th-on: the TV is the top, so its cabinet goes at once: Safari holds the load
+    // event back for the run's video, and the cabinet waited the full 3 s there, 2026-12-08)
+    if (document.readyState === 'complete' || document.documentElement.classList.contains('th-on')) watch();
     else {
       window.addEventListener('load', watch, { once: true });
       window.addEventListener('scroll', watch, { once: true, passive: true });
@@ -1454,14 +1471,23 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       wall.dataset.wwPower = 'powering';
       window.setTimeout(() => (wall.dataset.wwPower = 'on'), 750);
     };
-    if (!reduced.matches) {
+    // the home's loading stage (TempHero.astro, window.__thLd): the tube comes on once its rev counter hits the redline;
+    // a line the page put up by itself (html.th-plain: the scripts came late) gets no power-on under it
+    const ld = document.documentElement.classList.contains('th-on') ? (window as any).__thLd as { hold: Promise<void> } | undefined : undefined;
+    if (document.documentElement.classList.contains('th-plain')) {
+      wall.dataset.wwPower = 'on';
+      window.setTimeout(warm, 1200);
+    } else if (!reduced.matches) {
       wall.dataset.wwPower = 'armed';
       // same line as the reveal lib's trigger (top 80%)
       new IntersectionObserver(([e], io) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        window.setTimeout(powerOn, 120);
-        window.setTimeout(warm, 1200); // the other windows, once the tube is lit
+        (ld?.hold ?? Promise.resolve()).then(() => {
+          if (document.documentElement.classList.contains('th-plain')) { wall.dataset.wwPower = 'on'; return; } // (the ?ld=plain pin)
+          window.setTimeout(powerOn, 120);
+          window.setTimeout(warm, 1200); // the other windows, once the tube is lit
+        });
       }, { rootMargin: '0px 0px -20% 0px' }).observe(wall);
     }
 
@@ -2485,6 +2511,16 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     background: radial-gradient(circle at 40% 35%, #d2f7df 0 18%, #4fbf82 45%, var(--emerald) 100%);
     box-shadow: 0 0 6px 1px rgba(79, 191, 130, 0.75), 0 0 16px 3px rgba(79, 191, 130, 0.3);
   }
+  /* the home's loading stage (TempHero.astro): the glass dim under the rev counter, the pilot LED amber and blinking,
+     until the counter hits the redline and the tube comes on */
+  :global(html.ld-on:not(.ld-go)) .ww:not([data-ww-power='powering']) .ww-screen-glow { opacity: 0.3; }
+  :global(html.ld-on:not(.ld-go)) .ww .ww-frame-led {
+    background: radial-gradient(circle at 40% 35%, #ffe2b0 0 18%, #f0a23a 50%, #8a4d10 100%);
+    box-shadow: 0 0 6px 1px rgba(240, 162, 58, 0.7);
+  }
+  :global(html.ld-on.motion-ok:not(.ld-go)) .ww .ww-frame-led { animation: ww-led-wait 0.8s steps(1, end) infinite; }
+  :global(html.ld-fail) .ww .ww-frame-led { animation: none; }
+  @keyframes ww-led-wait { 50% { opacity: 0.3; } }
   .ww[data-ww-power='armed'] .ww-frame-led {
     background: radial-gradient(circle at 40% 35%, #3c4a42 0 18%, #18241d 60%, #0b120e 100%);
     box-shadow: none;

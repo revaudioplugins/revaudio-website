@@ -459,6 +459,17 @@ reads through the hero and the translucent footer; solid section panels cover it
 
 ## 6. Motion
 
+**The home TV's loading stage** (Dan's pick 2026-12-08, look 2 of five, "I like the rev counter";
+`TempHero.astro`): until the line can tune in, the glass shows a rev counter in the TV's own ink with
+REVAUDIO on its face, drawn by the page itself. The needle rests 0.5 s (a quick visit never sees it
+move), idles with a small tremble, climbs as the type and then the code land, and kisses the redline as
+the tube comes on; the pilot LED blinks amber until then. Never a spinner or a percentage. The line
+never waits more than 5 s for the code, or past a failed script: it shows from the page itself, with
+the cabinet and the menu working without the scripts. Offline before the code: the needle drops to 0,
+CHECK CONNECTION, a Retry, and the page carries on by itself when the connection is back. The cabinet
+is never a bare rectangle: a 2 KB soft copy rides in the page until the real one lands. Pins to look
+at it on a fast line: `?ld=slow`, `?ld=offline`, `?ld=plain`.
+
 Canon = the crane door (`BuyButtonCrane.astro`): physics, feedback only, in the page. Its entrance
 surprises (Dan 2026-12-07, "the door should drop faster, it should surprise us"; his pick of four drops
 side by side): the spot stays empty 0.7 s, the door slams down in ~0.35 s (gravity, power3.in), the
