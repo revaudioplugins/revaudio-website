@@ -27,8 +27,17 @@ this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap i
   redline + tube at 6.5-6.8 s, Chrome + WebKit), offline, plain (+ wheel -> menu). Phone 390: dial, offline line fits.
   Christmas (Date faked to 12-15): roll 4 before paint, its soft copy, then its sharp cut. Repo tests: smoke +
   sale-bundle-tv 58/58.
-- Not checked: real Safari / a real iPhone, a real slow line, the offline helper file (not built, Dan's answer owed),
-  the site-wide "You're offline" strip (deferred, not built).
+- Round 2 (review): a scroll while the counter is still up goes to the menu with the counter gone and no late tune-in
+  (`ld.drop()`, `tuneIn` returns once the state is `out`; the menu's power-on replay is skipped while the first one is
+  armed or powering: two stuttered). Plain-mode keys skip inputs, keys and open dialogs. Checked: `?ld=slow` + wheel at
+  2.2 s -> menu, one power-on, no line; a fast load + wheel at 0.6 s -> one power-on. Christmas (Date faked to 12-15):
+  the soft roll 4 under the counter; an arrival from /about (logo) -> the present, no counter under it, line at 1.6 s.
+  Late module + whole-page scroll: 10/10 reveal items shown, no console errors but the local CF beacon. Tests 58/58.
+- To drop the counter and keep the fixes: delete the line `if (!H.classList.contains('xm-arrive')) H.classList.add('ld-on');`
+  in `TempHero.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
+- Not checked: real Safari / a real iPhone, a real slow line, the live site (CSP header: the preview sends none).
+  Not built: the offline helper file (a service worker; Dan's answer owed), look 3's LINK lamp, the site-wide
+  "You're offline" strip (deferred).
 
 ## 2026-12-08 — /drift: the keep-it TV ("Try it free for 30 days" + THE ROAD TO DEC 1) taken off the page (Claude Code `revaudio-78 [6c365b]`, Yoni's laptop 2) — main, PUSHED + LIVE 2026-12-08 on Yoni's "deploy leave the trial" (`8cd4129`, Deploy 48138774669 + Smoke 48138774165 green; live /drift has no keep-it TV, the trial copy stays)
 

@@ -108,6 +108,13 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
         setTimeout(redlined, 200);
         setTimeout(out, 260);
         return hold;
+      },
+      // the visitor went to the menu before the line came: the counter out at once, the tube free to come on
+      drop: function () {
+        clearTimeout(cap);
+        if (failed) { failed = false; H.classList.remove('ld-fail'); say.hidden = true; }
+        if (!gone) { gone = true; out(); }
+        redlined();
       }
     };
     // the code is late (5 s) or a script failed: the line from the page itself, the cabinet as without scripts, and
@@ -133,7 +140,8 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
       var touchY = 0, menu = function (e) {
         if (window.__thModule || !H.classList.contains('th-on')) return;
         if (e && e.type === 'wheel' && !(e.deltaY > 0)) return;
-        if (e && e.type === 'keydown' && !/^(ArrowDown|PageDown|End| )$/.test(e.key)) return;
+        if (e && e.type === 'keydown' && (!/^(ArrowDown|PageDown|End| )$/.test(e.key) || (e.target && e.target.closest && e.target.closest('input, textarea, select, button, a, [contenteditable]')))) return;
+        if (document.querySelector('dialog[open]')) return;
         if (e && e.type === 'touchmove' && !(e.touches[0] && e.touches[0].clientY < touchY - 6)) return;
         if (e && e.type === 'scroll' && scrollY <= 60) return;
         if (e && e.cancelable && e.type !== 'scroll') e.preventDefault();
@@ -173,7 +181,7 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
   const canvas = th?.querySelector<HTMLCanvasElement>('.th-px');
 
   if (th && wall && canvas && H.classList.contains('th-on')) {
-    const ld = (window as any).__thLd as { code(): void; go(): Promise<void> } | undefined;
+    const ld = (window as any).__thLd as { code(): void; go(): Promise<void>; drop(): void } | undefined;
     (window as any).__thModule = true; // the inline's plain-line fallback hands its gestures over
     ld?.code();
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -242,9 +250,11 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
     };
 
     const tuneIn = async () => {
+      if (state !== 'in') return; // (the visitor went to the menu first)
       th.hidden = false;
       if (still) { th.classList.add('is-crisp'); state = 'on'; return; }
       await faces();
+      if (state !== 'in') return;
       const full = paint();
       th.classList.add('is-px');
       for (const [px, a] of [[48, 0.35], [32, 0.6], [22, 0.85], [14, 1], [9, 1], [5, 1], [3, 1], [2, 1]]) {
@@ -261,7 +271,8 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
       if (state === 'out') return;
       state = 'out';
       removeListeners();
-      if (!still) {
+      ld?.drop(); // (still on the loading stage: the counter goes at once)
+      if (!still && !th.hidden) {
         await faces();
         const full = paint();
         th.classList.remove('is-crisp');
@@ -273,7 +284,10 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
       }
       th.hidden = true;
       H.classList.remove('th-on');
-      wall.dispatchEvent(new CustomEvent('ww:replay'));
+      // the tube's power-on on the menu; not while its first one is still to come or under way (WordWall: armed, held
+      // for the counter, or powering), which then lights the menu by itself: two would stutter
+      const pw = wall.dataset.wwPower;
+      if (!pw || pw === 'on') wall.dispatchEvent(new CustomEvent('ww:replay'));
     };
 
     // the visitor's first move on the line: the offer first if it is still to come, else the menu
@@ -329,7 +343,7 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
     wall.addEventListener('focusin', onFocus);
     th.addEventListener('click', go);
 
-    if (scrollY > 60) { ld?.go(); toMenu(); }
+    if (scrollY > 60) toMenu();
     else if (H.classList.contains('th-plain')) {
       // the line is already up from the page itself (the code came late): no tune-in, the gestures only
       th.hidden = false;
