@@ -71,7 +71,7 @@ for name, size in (('fd-miniknob.png', 128), ('fd-stomp-cap-v51.png', 128)):
 print('art: 16 pedals + mini knob / stomp sprites')
 
 # ---- fonts + the synthetic cab IR
-for f in ('SpecialElite-Regular.ttf', 'PermanentMarker-Regular.ttf'):
+for f in ('SpecialElite-Regular.ttf', 'PermanentMarker-Regular.ttf', 'GochiHand-Regular.ttf'):
     shutil.copy2(REPO / 'Source' / 'ui' / 'public' / 'fonts' / f, OUT / 'fonts' / f)
 shutil.copy2(REPO / 'Source' / 'dsp' / 'ir' / 'synth_close.wav', OUT / 'cab.wav')
 

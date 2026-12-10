@@ -6,13 +6,14 @@
  *      odometer rolls the factory presets and the grille's setlist tape names the one loaded. Guitar picks play riffs.
  *   2. THE GARAGE: the sixteen pedals on a board (the order is the signal path, as in the plugin) and a shelf.
  *   3. THE SETLIST: every factory preset (src/data/revamp-presets.json, from Presets.h), crossed off as it is played.
- *   4. THE ROAD CASE: what is in the plugin.  5. LAST CALL: the one ask (pre-open: the launch email).
- * The sound is a Web Audio sketch (src/lib/revamp/rig.ts) and the page says so (sketchNote). Pre-open: unlisted,
- * noindex, not in plugins.ts; state and words in src/data/revamp.ts. Styles src/styles/revamp.css (ra- classes).
+ *   4. THE ROAD CASE: what is in the plugin.  5. LAST CALL: the trial and buy keys on a backstage pass.
+ * The headline, the line under it and the trial / buy keys sit on a paper note taped onto the amp (the plugin's WELCOME note).
+ * The sound is a Web Audio sketch (src/lib/revamp/rig.ts) and the page says so (sketchNote). Live words (Gil 2026-12-10);
+ * state and words in src/data/revamp.ts, which also lists what checkout still needs. Styles src/styles/revamp.css (ra- classes).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RaPedal from '../components/revamp/RaPedal.astro';
-import { revamp, keys, ask, hero, sketchNote, PEDALS, DEFAULT_BOARD, BOARD_SLOTS, AMP_KNOBS, RIFFS, CASE, onceUrl } from '../data/revamp';
+import { revamp, keys, hero, sketchNote, PEDALS, DEFAULT_BOARD, BOARD_SLOTS, AMP_KNOBS, RIFFS, CASE } from '../data/revamp';
 import presets from '../data/revamp-presets.json';
 import '../styles/revamp.css';
 
@@ -32,7 +33,7 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
 ---
 <BaseLayout
   title="RevAmp: the amp that's been everywhere"
-  description="RevAmp: a road-worn tube combo with a sixteen-pedal garage, two cabinets and seventy level-matched presets. Coming soon from RevAudio."
+  description={`RevAmp: a road-worn tube combo with a sixteen-pedal garage, two cabinets and seventy level-matched presets. Free ${revamp.trialDays}-day trial, then $${revamp.priceUsd} one-time.`}
   index={revamp.listed}
 >
   <div class="ra" data-ra-page>
@@ -42,42 +43,30 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
     <section class="ra-stage" aria-labelledby="ra-title" data-ra-stage>
       <canvas class="ra-lights" data-ra-lights aria-hidden="true"></canvas>
       <div class="ra-truss" aria-hidden="true"></div>
-      <header class="ra-head">
-        <p class="ra-eyebrow">{hero.eyebrow}</p>
-        <h1 id="ra-title" class="ra-title" aria-label={hero.title.join(' ')}>
-          {hero.title.map((line, li) => (
-            <span class="ra-tline" aria-hidden="true">{[...line].map((ch, ci) => <span class="ra-ch" style={`--i:${li * 14 + ci}`}>{ch === ' ' ? '\u00a0' : ch}</span>)}</span>
-          ))}
-        </h1>
-        <p class="ra-sub">{hero.sub}</p>
-        {/* the two keys: real once the phase allows (src/data/revamp.ts keys()); pre-open they lead to the launch email */}
-        <div class="ra-keys" data-phase={revamp.phase}>
-          {k.trial.live ? (
-            <button type="button" class="rv-btn rv-btn--lg rv-btn--stack ra-key-trial"
+      {/* the note: paper taped onto the amp, the plugin's own WELCOME note idiom (Permanent Marker + Gochi Hand) */}
+      <header class="ra-note-wrap">
+        <div class="ra-note">
+          <i class="ra-note-tape ra-note-tape--a" aria-hidden="true"></i><i class="ra-note-tape ra-note-tape--b" aria-hidden="true"></i>
+          <h1 id="ra-title" class="ra-title" aria-label={hero.title.join(' ')}>
+            {hero.title.map((line, li) => (
+              <span class="ra-tline" aria-hidden="true">{[...line].map((ch, ci) => <span class="ra-ch" style={`--i:${li * 14 + ci}`}>{ch === ' ' ? '\u00a0' : ch}</span>)}</span>
+            ))}
+          </h1>
+          <p class="ra-sub">{hero.sub}</p>
+          {/* the keys (src/data/revamp.ts keys()): the trial = the site's TrialGateModal, Buy / Add to cart = the cart */}
+          <div class="ra-keys">
+            <button type="button" class="ra-nkey ra-nkey--trial"
               data-trial-gate-open data-plugin-name={revamp.name} data-plugin-slug={revamp.slug}>
-              <span class="rv-btn__label">{k.trial.label}</span><span class="rv-btn__sub">{k.trial.sub}</span>
+              <span class="ra-nkey-label">{k.trial.label}</span><span class="ra-nkey-sub">{k.trial.sub}</span>
             </button>
-          ) : (
-            <a class="rv-btn rv-btn--lg rv-btn--stack ra-key-trial" href="#last-call">
-              <span class="rv-btn__label">{k.trial.label}</span><span class="rv-btn__sub">{k.trial.sub}</span>
-            </a>
-          )}
-          {k.buy.live ? (
             <div class="ra-key-buy">
-              <button type="button" class="rv-btn rv-btn--lg rv-btn--ghost rv-btn--stack" data-add-to-cart data-cart-open
+              <button type="button" class="ra-nkey ra-nkey--buy" data-add-to-cart data-cart-open
                 data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>
-                <span class="rv-btn__label">{k.buy.label}</span><span class="rv-btn__sub">{k.buy.sub}</span>
+                <span class="ra-nkey-label">{k.buy.label}</span><span class="ra-nkey-sub">{k.buy.sub}</span>
               </button>
-              <button type="button" class="ra-addcart" data-add-to-cart data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>+ Add to cart</button>
+              <button type="button" class="ra-addcart" data-add-to-cart data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>+ add to cart</button>
             </div>
-          ) : (
-            <div class="ra-key-buy">
-              <span class="rv-btn rv-btn--lg rv-btn--ghost rv-btn--stack is-soon" aria-disabled="true">
-                <span class="rv-btn__label">{k.buy.label}</span><span class="rv-btn__sub">{k.buy.sub}</span>
-              </span>
-              <span class="ra-addcart is-soon" aria-disabled="true">+ Add to cart · at launch</span>
-            </div>
-          )}
+          </div>
         </div>
       </header>
 
@@ -231,25 +220,28 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
 
     {/* ===================== 5. LAST CALL ===================== */}
     <section class="ra-last" id="last-call" aria-labelledby="ra-last-h">
+      {/* the backstage corridor (Higgsfield, Gil 2026-12-10) and the pass hanging in it: the pass art is a blank laminate
+          (public/revamp/pass.webp: gold band 31.2-48.9 %, black card 48.9-99.2 % of its height), the words go on it */}
+      <img class="ra-backstage" src="/revamp/backstage-1400.webp" srcset="/revamp/backstage-1400.webp 1400w, /revamp/backstage.webp 2752w" sizes="100vw" alt="" loading="lazy" decoding="async" />
       <div class="ra-pass">
-        <span class="ra-lanyard" aria-hidden="true"></span>
+        <img class="ra-pass-img" src="/revamp/pass.webp" width="900" height="2122" alt="" loading="lazy" decoding="async" />
         <div class="ra-pass-face">
-          <p class="ra-pass-top">All access · Launch night</p>
+          <p class="ra-pass-top">All access · Tonight</p>
           <h2 id="ra-last-h" class="ra-pass-h">RevAmp</h2>
-          <p class="ra-pass-label">{ask.label}</p>
+          <p class="ra-pass-label">Take it home tonight</p>
         </div>
-        <form class="ra-form" data-ra-form novalidate action={onceUrl() + '?form=newsletter'} method="POST"
-          data-once-url={onceUrl()} data-msg-ok={ask.ok} data-msg-already={ask.already}>
-          <label class="sr-only" for="ra-email">Your email</label>
-          <input id="ra-email" type="email" name="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="your@email.com" required aria-describedby="ra-consent" />
-          <input type="hidden" name="source" value={ask.source} />
-          <input type="text" name="_gotcha" class="ra-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <button type="submit" class="rv-btn"><span data-face>{ask.key} <span aria-hidden="true">&#9656;</span></span></button>
-        </form>
-        <p class="ra-status" data-ra-status role="status" aria-live="polite" tabindex="-1"></p>
-        <p class="ra-consent" id="ra-consent">{ask.consent} · <a href="/privacy" data-open-legal="privacy">Privacy</a></p>
-        <p class="ra-note">{ask.note}</p>
-        <p class="ra-barcode" aria-hidden="true">RVAMP 0001 · ADMIT ONE</p>
+        <div class="ra-pass-body">
+          <div class="ra-pass-keys">
+            <button type="button" class="rv-btn rv-btn--lg rv-btn--stack" data-trial-gate-open data-plugin-name={revamp.name} data-plugin-slug={revamp.slug}>
+              <span class="rv-btn__label">{k.trial.label}</span><span class="rv-btn__sub">{k.trial.sub}</span>
+            </button>
+            <button type="button" class="rv-btn rv-btn--lg rv-btn--ghost rv-btn--stack" data-add-to-cart data-cart-open data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>
+              <span class="rv-btn__label">{k.buy.label}</span><span class="rv-btn__sub">{k.buy.sub}</span>
+            </button>
+            <button type="button" class="ra-addcart" data-add-to-cart data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>+ Add to cart</button>
+          </div>
+          <p class="ra-barcode" aria-hidden="true">RVAMP 0001 · ADMIT ONE</p>
+        </div>
       </div>
     </section>
 

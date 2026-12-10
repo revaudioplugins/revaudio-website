@@ -9,8 +9,10 @@
  * (src/data/revamp-presets.json). Never name the amp the plugin is modelled on: the launch plan (R7) keeps that word off
  * every customer surface.
  *
- * LAUNCH DAY (after the plugin's own launch plan, phase E): price + paddlePriceId, a plugins.ts entry, phase 'open' /
- * 'released', listed, '/revamp/' out of NOINDEX in astro.config.mjs, index on.
+ * Gil 2026-12-10: the page reads as LIVE (phase 'released', $49 per the launch plan). The page's words and keys are
+ * live; the money chain behind them is not yet: the Buy / Add to cart keys need paddlePriceId here AND a plugins.ts
+ * entry with the same id (Cart.astro only sells plugins.ts slugs with a paddlePriceId), and the trial key needs the
+ * licence worker's DL_PLUGINS.revamp (the TrialGateModal posts {email, plugin:'revamp'} to /download/register).
  */
 import { site } from './site';
 
@@ -19,12 +21,12 @@ export type RevampPhase = 'preopen' | 'open' | 'released';
 export const revamp = {
   slug: 'revamp',
   name: 'RevAmp',
-  phase: 'preopen' as RevampPhase,
+  phase: 'released' as RevampPhase, // Gil 2026-12-10: treat it as live
   /** launch plan: Yoni's $49 (2026-12-03). Shown only once Paddle sells it. */
-  priceUsd: null as number | null,
+  priceUsd: 49 as number | null, // launch plan 2026-12-03 (Yoni: $49)
   paddlePriceId: null as string | null,
   trialDays: 30,
-  listed: false,
+  listed: true,
   presetCount: 70, // Presets.h on main ba7b355 (66 + the four v0.56.0 METAL chug presets); sync.py prints it
 };
 
@@ -32,11 +34,12 @@ export const revamp = {
  *  DL_PLUGINS.revamp, the buy key a Paddle price + a plugins.ts entry); they go live with the phase. */
 export function keys() {
   const trialLive = revamp.phase !== 'preopen';
-  const buyLive = revamp.phase === 'released' && !!revamp.paddlePriceId && revamp.priceUsd != null;
+  // live with the phase; checkout itself needs paddlePriceId + the plugins.ts entry (see the header)
+  const buyLive = revamp.phase === 'released' && revamp.priceUsd != null;
   const price = revamp.priceUsd != null ? `$${revamp.priceUsd}` : null;
   return {
     trial: { live: trialLive, label: 'Start your free trial', sub: trialLive ? `${revamp.trialDays} days · full version · no card` : `${revamp.trialDays} days free · opens at launch` },
-    buy: { live: buyLive, label: buyLive ? `Buy now · ${price}` : 'Buy now', sub: buyLive ? 'One-time · yours to keep' : 'Price at launch' },
+    buy: { live: buyLive, label: buyLive ? `Buy now · ${price}` : 'Buy now', sub: buyLive ? 'one-time · yours to keep' : 'Price at launch' },
   };
 }
 
@@ -54,7 +57,6 @@ export const ask = {
 };
 
 export const hero = {
-  eyebrow: 'RevAudio · Coming soon',
   title: ["The amp that's", 'been everywhere.'],
   sub: 'RevAmp is a road-worn tube combo with a sixteen-pedal garage underneath. Switch it on and play it right here.',
   power: 'Switch it on',

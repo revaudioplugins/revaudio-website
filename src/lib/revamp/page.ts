@@ -397,25 +397,5 @@ export function initRevamp(root: HTMLElement) {
   // the gaffer tape slaps on as it comes into view
   $$('[data-ra-gaff]').forEach((x) => io.observe(x));
 
-  /* ---------------- the launch form (the house /form-once contract, src/lib/widebeam/capture.ts) ---------------- */
-  const form = $<HTMLFormElement>('[data-ra-form]')!, status = $('[data-ra-status]')!;
-  let busy = false;
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (busy) return;
-    const fields = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const show = (m: string, ok: boolean) => { status.textContent = m; status.classList.toggle('ok', ok); status.classList.toggle('err', !ok); };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email || '')) { show('That email looks off. Try again?', false); return; }
-    busy = true;
-    const face = form.querySelector<HTMLElement>('[data-face]')!, idle = face.innerHTML; face.textContent = 'Sending';
-    try {
-      const j = await (await fetch(form.dataset.onceUrl!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: 'newsletter', page: location.pathname, ...fields }) })).json().catch(() => null);
-      if (j && j.ok) { show(j.already ? form.dataset.msgAlready! : form.dataset.msgOk!, true); form.hidden = true; root.classList.add('is-punched'); }
-      else show((j && j.error) || 'Something went wrong. Try again, or email info@revaudio.net.', false);
-    } catch { show('Network hiccup. Try again in a moment.', false); }
-    face.innerHTML = idle; busy = false;
-    status.focus({ preventScroll: true });
-  });
-
   paintDyno();
 }
