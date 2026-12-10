@@ -68,7 +68,10 @@ for pid, png in PNG_OF.items():
 for name, size in (('fd-miniknob.png', 128), ('fd-stomp-cap-v51.png', 128)):
     im = Image.open(A / name).convert('RGBA')
     im.resize((size, size), Image.LANCZOS).save(OUT / (name[3:].replace('.png', '.webp').replace('-v51', '')), 'WEBP', quality=86, method=6)
-print('art: 16 pedals + mini knob / stomp sprites')
+# the patch: the garage's straight 1/4" TS plug (tip right) and the jack nut, at 2x their deck size
+Image.open(A / 'fd-plug-ts.png').convert('RGBA').resize((250, 44), Image.LANCZOS).save(OUT / 'plug-ts.webp', 'WEBP', quality=88, method=6)
+Image.open(A / 'fd-nut.png').convert('RGBA').resize((36, 101), Image.LANCZOS).save(OUT / 'nut.webp', 'WEBP', quality=88, method=6)
+print('art: 16 pedals + mini knob / stomp / plug / nut sprites')
 
 # ---- fonts + the synthetic cab IR
 for f in ('SpecialElite-Regular.ttf', 'PermanentMarker-Regular.ttf', 'GochiHand-Regular.ttf'):

@@ -3,6 +3,7 @@
  * with live cables), the setlist, the sticky pill and the launch form. The rig (rig.ts) is built on the first gesture:
  * browsers start audio only from one.
  */
+import { lenis } from '../motion';
 import { Rig } from './rig';
 import { Show } from './show';
 import { PEDALS, AMP_KNOBS, BOARD_SLOTS, RIFF_FOR_SET } from '../../data/revamp';
@@ -157,96 +158,216 @@ export function initRevamp(root: HTMLElement) {
     });
   });
 
+  const boardBox = $('[data-ra-board]')!;
+  // a re-hang: the patch is pulled while the pedals glide, then re-laid where they land
   function flip(run: () => void) {
     const els = $$('.ra-pedal'), first = new Map(els.map((e) => [e, e.getBoundingClientRect()]));
     run();
-    if (reduced()) { drawCables(); return; }
+    drawCables();
+    if (reduced()) return;
+    boardBox.classList.add('is-repatch');
+    setTimeout(() => boardBox.classList.remove('is-repatch'), 420);
     els.forEach((e) => {
       const a = first.get(e)!, b = e.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
       if (!dx && !dy) return;
       e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
     });
-    drawCables(); setTimeout(drawCables, 400);
   }
+  const nameOf = (el: Element) => el.querySelector('.ra-pname')!.textContent;
+  function offBoard(el: HTMLElement) {
+    const def = PEDALS.find((p) => p.id === +el.dataset.pedal!)!;
+    if (params[def.on]) { setParam(def.on, 0); paintStomp(def.id); }
+  }
+  // onto the board; a full board swaps out the pedal nearest the amp (a drag picks which one)
   function toBoard(el: HTMLElement, before?: Element | null) {
-    if (boardOrder().length >= BOARD_SLOTS) { say(`The board holds ${BOARD_SLOTS}. Take one off first.`); return false; }
+    if (boardOrder().length >= BOARD_SLOTS) return swapIn(el, $$('.ra-pedal', rail).at(-1)!);
     flip(() => rail.insertBefore(el, before ?? null));
-    syncBoard(); say(`${el.querySelector('.ra-pname')!.textContent} is on the board.`);
+    syncBoard(); say(`${nameOf(el)} is on the board.`);
+    return true;
+  }
+  function swapIn(el: HTMLElement, out: HTMLElement) {
+    flip(() => { const spot = document.createComment(''); el.replaceWith(spot); out.replaceWith(el); spot.replaceWith(out); });
+    offBoard(out); syncBoard(); say(`${nameOf(el)} in, ${nameOf(out)} back on the shelf.`);
     return true;
   }
   function toShelf(el: HTMLElement) {
-    const def = PEDALS.find((p) => p.id === +el.dataset.pedal!)!;
     flip(() => shelf.appendChild(el));
-    if (params[def.on]) { setParam(def.on, 0); paintStomp(def.id); }
-    syncBoard(); say(`${def.name} is back on the shelf.`);
+    offBoard(el); syncBoard(); say(`${nameOf(el)} is back on the shelf.`);
   }
-  const syncBoard = () => { rig?.setBoard(boardOrder()); drawCables(); };
+  const shelfCount = $('[data-ra-shelfcount]')!;
+  const syncBoard = () => { rig?.setBoard(boardOrder()); drawCables(); shelfCount.textContent = `${$$('.ra-pedal', shelf).length} more`; };
 
-  // drag to reorder on the board (or from the shelf onto it)
+  // drag: the pedal lifts out of its slot (a dashed slot keeps its place) and follows the pointer. Over the board the
+  // slot opens where it would land; a shelf pedal over a full board swaps with the pedal under it; over the shelf it goes home.
+  const within = (r: DOMRect, x: number, y: number, pad = 0) => x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
   $$('.ra-pedal').forEach((el) => {
-    let pid = -1, x0 = 0, y0 = 0, dragging = false, ghost: HTMLElement | null = null;
+    let pid = -1, x0 = 0, y0 = 0, sy0 = 0, px = 0, py = 0, raf = 0, dragging = false, ghost: HTMLElement | null = null, home: Comment | null = null, swap: HTMLElement | null = null;
+    const setSwap = (p: HTMLElement | null) => { if (swap === p) return; swap?.classList.remove('is-swap'); swap = p; swap?.classList.add('is-swap'); };
+    const lift = () => {
+      dragging = true;
+      const w = el.offsetWidth, l = el.offsetLeft, t = el.offsetTop;
+      home = document.createComment('home'); el.before(home);
+      ghost = document.createElement('div'); ghost.className = 'ra-ghost'; el.after(ghost);
+      Object.assign(el.style, { position: 'absolute', left: `${l}px`, top: `${t}px`, width: `${w}px`, margin: '0' });
+      el.classList.add('is-dragging'); boardBox.classList.add('is-lifting');
+      drawCables(); // the lifted pedal is unplugged: the chain closes over its empty slot
+      // near the top or bottom of the window the page scrolls under the held pedal (shelf -> top tier)
+      const edge = () => {
+        if (!dragging) return;
+        const m = 70, v = py < m ? -(m - py) / 3 : py > innerHeight - m ? (py - innerHeight + m) / 3 : 0;
+        if (v) { if (lenis) lenis.scrollTo(scrollY + v, { immediate: true }); else scrollBy(0, v); move(); }
+        raf = requestAnimationFrame(edge);
+      };
+      raf = requestAnimationFrame(edge);
+    };
     el.addEventListener('pointerdown', (e) => {
-      if ((e.target as Element).closest('button, [role="slider"], [role="radio"]')) return;
-      pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; dragging = false; el.setPointerCapture(pid);
+      if (e.button !== 0 || (e.target as Element).closest('button, [role="slider"], [role="radio"]')) return;
+      pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; sy0 = scrollY; dragging = false; el.setPointerCapture(pid);
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== pid || !el.hasPointerCapture(pid)) return;
-      const dx = e.clientX - x0, dy = e.clientY - y0;
-      if (!dragging && Math.hypot(dx, dy) > 6) {
-        dragging = true; el.classList.add('is-dragging');
-        ghost = document.createElement('div'); ghost.className = 'ra-ghost'; el.after(ghost);
-        ghost.style.width = el.offsetWidth + 'px'; ghost.style.height = el.offsetHeight + 'px';
-      }
-      if (!dragging) return;
-      el.style.transform = `translate(${dx}px, ${dy}px) rotate(${clamp(dx / 40, -6, 6)}deg)`;
-      // where would it land? the board pedal whose centre is nearest
-      const r = rail.getBoundingClientRect();
-      const over = e.clientY > r.top - 40 && e.clientY < r.bottom + 40;
-      const peers = $$('.ra-pedal', rail).filter((p) => p !== el);
-      let before: Element | null = null;
-      for (const p of peers) { const b = p.getBoundingClientRect(); if (e.clientY < b.bottom && e.clientX < b.left + b.width / 2) { before = p; break; } }
-      rail.classList.toggle('is-target', over);
-      if (over && ghost) { if (before) rail.insertBefore(ghost, before); else rail.appendChild(ghost); }
+      px = e.clientX; py = e.clientY;
+      if (!dragging) { if (Math.hypot(px - x0, py - y0) < 6) return; lift(); }
+      move();
     });
+    function move() {
+      const dx = px - x0, dy = py - y0 + scrollY - sy0;
+      el.style.transform = `translate(${dx}px, ${dy - 10}px) rotate(${clamp(dx / 40, -6, 6)}deg)`;
+      const fromShelf = home!.parentElement === shelf;
+      const overBoard = within(boardBox.getBoundingClientRect(), px, py, 30);
+      const overShelf = !overBoard && within(shelf.getBoundingClientRect(), px, py, 40);
+      const peers = $$('.ra-pedal', rail).filter((p) => p !== el);
+      let spot: [Node, Node | null] | null = null, target: HTMLElement | null = null;
+      if (overBoard && fromShelf && peers.length >= BOARD_SLOTS) {
+        // a full board: the board pedal nearest the pointer is the one it replaces
+        let best = Infinity;
+        for (const p of peers) { const b = p.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - px, b.top + b.height / 2 - py); if (d < best) { best = d; target = p; } }
+        spot = [home!.parentNode!, home!.nextSibling === el ? el.nextSibling : home!.nextSibling];
+      } else if (overBoard) {
+        // the slot opens before the first pedal (reading order) whose centre is past the pointer
+        let before: Element | null = null;
+        for (const p of peers) { const b = p.getBoundingClientRect(); if (py < b.bottom + 32 && (py < b.top - 32 || px < b.left + b.width / 2)) { before = p; break; } }
+        spot = [rail, before];
+      } else if (overShelf && !fromShelf) spot = [shelf, null];
+      else spot = [home!.parentNode!, home!.nextSibling === el ? el.nextSibling : home!.nextSibling];
+      setSwap(target);
+      rail.classList.toggle('is-target', overBoard && !target); shelf.classList.toggle('is-target', overShelf && !fromShelf);
+      const [parent, next] = spot;
+      if (ghost!.parentNode !== parent || (ghost!.nextSibling !== next && next !== ghost)) { parent.insertBefore(ghost!, next); drawCables(); }
+    }
     const end = (e: PointerEvent) => {
       if (e.pointerId !== pid) return;
       pid = -1;
       if (!dragging) return;
-      el.classList.remove('is-dragging'); el.style.transform = ''; rail.classList.remove('is-target');
-      const onBoard = ghost?.parentElement === rail;
-      if (onBoard && ghost) {
-        const from = el.parentElement;
-        if (from !== rail && boardOrder().length >= BOARD_SLOTS) say(`The board holds ${BOARD_SLOTS}. Take one off first.`);
-        else { flip(() => ghost!.replaceWith(el)); syncBoard(); }
-      } else if (el.parentElement === rail && e.clientY > rail.getBoundingClientRect().bottom + 80) toShelf(el);
-      ghost?.remove(); ghost = null; drawCables();
+      dragging = false; cancelAnimationFrame(raf);
+      const g = ghost!, h = home!, target = swap, wasOn = h.parentElement === rail;
+      setSwap(null); rail.classList.remove('is-target'); shelf.classList.remove('is-target'); boardBox.classList.remove('is-lifting');
+      const settle = () => { el.classList.remove('is-dragging'); ['position', 'left', 'top', 'width', 'margin', 'transform'].forEach((k) => el.style.removeProperty(k)); };
+      if (target) { flip(() => { settle(); g.remove(); h.replaceWith(el); }); swapIn(el, target); }
+      else {
+        flip(() => { settle(); g.replaceWith(el); h.remove(); });
+        const nowOn = el.parentElement === rail;
+        if (nowOn && !wasOn) say(`${nameOf(el)} is on the board.`);
+        if (!nowOn && wasOn) { offBoard(el); say(`${nameOf(el)} is back on the shelf.`); }
+        syncBoard();
+      }
+      ghost = null; home = null;
     };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   });
 
-  /* ---------------- cables: red tweed, re-laid when the order changes ---------------- */
-  const svg = $<SVGSVGElement>('[data-ra-cables]')!, boardBox = $('[data-ra-board]')!;
-  function drawCables() {
-    const B = boardBox.getBoundingClientRect();
-    svg.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`);
-    const pts: [number, number][] = [];
-    const plugIn = $('.ra-plug--in')!.getBoundingClientRect(), plugOut = $('.ra-plug--out')!.getBoundingClientRect();
-    pts.push([plugIn.right - B.left, plugIn.top + plugIn.height / 2 - B.top]);
-    $$('.ra-pedal', rail).forEach((p) => {
-      const r = p.getBoundingClientRect(), y = r.top + r.height * 0.42 - B.top;
-      pts.push([r.left - B.left + 2, y], [r.right - B.left - 2, y]);
-    });
-    pts.push([plugOut.left - B.left, plugOut.top + plugOut.height / 2 - B.top]);
-    let d = '';
-    for (let i = 0; i < pts.length; i += 2) {
-      const [ax, ay] = pts[i], [bx, by] = pts[i + 1] ?? pts[i];
-      const sag = Math.min(90, 26 + Math.abs(bx - ax) * 0.18 + Math.abs(by - ay) * 0.25);
-      const wrap = bx < ax; // the next row: the cable loops back under the board
-      d += wrap
-        ? `M${ax},${ay} C${ax + 70},${ay + sag * 1.6} ${bx - 70},${by - sag * 1.6} ${bx},${by} `
-        : `M${ax},${ay} C${ax + (bx - ax) * 0.35},${Math.max(ay, by) + sag} ${bx - (bx - ax) * 0.35},${Math.max(ay, by) + sag} ${bx},${by} `;
+  /* ---------------- cables: the plugin garage's own patch (RevAmp index.html layoutCables), scaled off its 260 px deck pedal ----------------
+   * red tweed painted in layers, a straight 1/4" TS plug seated in each jack nut (the shaft hides under the enclosure),
+   * the guitar coming in off the left edge, the amp lead going off the right, and each tier jump folding down behind its rack lip. */
+  const CABLE = { th: 11, sag: 120, jit: 1.1, sheen: 0.9, shadow: 0.8, tailDrop: 130, tailH: 120, foldR: 10, foldH: 34 };
+  const TWEED = { dark: '#5a1410', mid: '#9c2a20', hi: '#e0705f' };
+  const BODY = 198;                          // the enclosure body's width in deck px (the site art is cropped to the body)
+  const JACK_Y = 0.68;                       // the jack line, a share of the cropped art's height (deck 259 px)
+  const PLUG = { w: 107.1, h: 18.86, barrel: 66, cy: 0.4943 }; // fd-plug-ts on the deck: the barrel stays out, the shaft goes in
+  const NUT_FACE = 5.6;                      // the nut's outer face, outside the body edge
+  const LIP = 12;                            // the rack lip under each tier (css px)
+  const cnv = $<HTMLCanvasElement>('[data-ra-cables]')!, plugBox = $('[data-ra-plugs]')!;
+  const plugImgs: HTMLImageElement[] = [];
+  const rng = (seed: number) => { let s = seed * 9301 + 49297; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; };
+  type P = [number, number];
+  function bez(p0: P, p1: P, p2: P, p3: P, n = 48): P[] {
+    const out: P[] = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, v = 1 - t;
+      out.push([v * v * v * p0[0] + 3 * v * v * t * p1[0] + 3 * v * t * t * p2[0] + t * t * t * p3[0], v * v * v * p0[1] + 3 * v * v * t * p1[1] + 3 * v * t * t * p2[1] + t * t * t * p3[1]]);
     }
-    svg.innerHTML = `<path d="${d}" class="ra-cable-shadow"/><path d="${d}" class="ra-cable"/><path d="${d}" class="ra-cable-tweed"/>`;
+    return out;
+  }
+  function stroke(c: CanvasRenderingContext2D, pts: P[], w: number, col: string, dy = 0, alpha = 1, dash: number[] | null = null) {
+    c.save(); c.globalAlpha = alpha; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col;
+    if (dash) c.setLineDash(dash);
+    c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y + dy) : c.moveTo(x, y + dy))); c.stroke(); c.restore();
+  }
+  function run(c: CanvasRenderingContext2D, pts: P[], u: number) {
+    const th = CABLE.th * u;
+    stroke(c, pts, th + 5 * u, 'rgba(0,0,0,1)', 5 * u, CABLE.shadow * 0.6);
+    stroke(c, pts, th, TWEED.dark);
+    stroke(c, pts, th * 0.66, TWEED.mid, -th * 0.1);
+    stroke(c, pts, Math.max(1, th * 0.22), TWEED.hi, -th * 0.28, CABLE.sheen);
+    stroke(c, pts, th * 0.9, 'rgba(0,0,0,0.35)', 0, 0.75, [3 * u, 4 * u]);
+    stroke(c, pts, th * 0.9, 'rgba(255,240,190,0.20)', -1, 0.75, [2 * u, 5 * u]);
+  }
+  // a cable leaves each plug along its axis (t1, t2) and hangs as a loop below
+  function cable(c: CanvasRenderingContext2D, a: P, b: P, seed: number, t1: P, t2: P, u: number) {
+    const r = rng(seed), sag = CABLE.sag * u * (1 + CABLE.jit * (r() - 0.5) * 0.8) * 0.7;
+    run(c, bez(a, [a[0] + t1[0], a[1] + t1[1] + sag], [b[0] + t2[0], b[1] + t2[1] + sag], b), u);
+  }
+  // a tier jump: the end hooks beside its plug and drops behind the rack lip, where it vanishes
+  function fold(c: CanvasRenderingContext2D, p: P, dir: 1 | -1, yLip: number, seed: number, u: number) {
+    const r = rng(seed), xD = p[0] + dir * (CABLE.foldR + 4 * (r() - 0.5)) * u, H = CABLE.foldH * u, yC = Math.max(yLip, p[1] + 44 * u);
+    c.save(); c.beginPath(); c.rect(-50, -50, cnv.width, yC + LIP / 2 + 50); c.clip();
+    run(c, bez(p, [p[0] + dir * H, p[1]], [xD, Math.max(yC - 60 * u, p[1] + 24 * u)], [xD, yC + 60 * u], 40), u);
+    c.restore();
+  }
+  function drawCables() {
+    const W = boardBox.clientWidth, H = boardBox.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (cnv.width !== Math.round(W * dpr) || cnv.height !== Math.round(H * dpr)) { cnv.width = Math.round(W * dpr); cnv.height = Math.round(H * dpr); }
+    const c = cnv.getContext('2d')!;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    // rest geometry (offsets ignore transforms): a gliding or lifted pedal never drags its cables along
+    const els = $$('.ra-pedal', rail).filter((p) => !p.classList.contains('is-dragging'));
+    plugImgs.forEach((im) => { im.hidden = true; });
+    if (!els.length) return;
+    let k = 0;
+    const plug = (x: number, y: number, out: boolean, u: number): P => {
+      const pw = PLUG.w * u, ph = PLUG.h * u, face = out ? x + NUT_FACE * u : x - NUT_FACE * u;
+      const im = plugImgs[k] ?? plugBox.appendChild(Object.assign(document.createElement('img'), { src: '/revamp/plug-ts.webp', alt: '' }));
+      plugImgs[k++] = im; im.hidden = false;
+      const top = y - PLUG.cy * ph, left = out ? face - (pw - PLUG.barrel * u) : face - PLUG.barrel * u;
+      im.style.cssText = `left:${left}px;top:${top}px;width:${pw}px;height:${ph}px;${out ? 'transform:scaleX(-1);' : ''}`;
+      return [out ? face + PLUG.barrel * u : face - PLUG.barrel * u, top + ph / 2];
+    };
+    const jacks = els.map((el) => {
+      const x = rail.offsetLeft + el.offsetLeft, y = rail.offsetTop + el.offsetTop, w = el.offsetWidth, h = el.offsetHeight, u = w / BODY;
+      const jy = y + h * JACK_Y;
+      return { top: y, bottom: y + h, u, x, w, in: plug(x, jy, false, u), out: plug(x + w, jy, true, u) };
+    });
+    // the rack: one lip under each tier
+    const tiers: (typeof jacks)[] = [];
+    jacks.forEach((j) => { const t = tiers.find((r) => Math.abs(r[0].top - j.top) < 20); if (t) t.push(j); else tiers.push([j]); });
+    const lipOf = (j: (typeof jacks)[number]) => j.bottom + 6;
+    for (let i = 0; i < jacks.length - 1; i++) {
+      const a = jacks[i], b = jacks[i + 1], u = a.u;
+      if (Math.abs(a.top - b.top) < 20) {
+        const hd = Math.max(90 * u, Math.min(133 * u, Math.abs(b.in[0] - a.out[0]) * 1.3));
+        cable(c, a.out, b.in, 7 + i * 13, [hd, 0], [-hd, 0], u);
+      } else { fold(c, a.out, 1, lipOf(a), 61 + i, u); fold(c, b.in, -1, lipOf(b), 73 + i, u); }
+    }
+    const f = jacks[0], l = jacks[jacks.length - 1];
+    cable(c, f.in, [-40, f.in[1] + CABLE.tailDrop * f.u], 31, [-CABLE.tailH * f.u, 0], [CABLE.tailH * f.u * 0.9, -50 * f.u], f.u);      // guitar in
+    cable(c, l.out, [W + 40, l.out[1] + CABLE.tailDrop * l.u], 47, [CABLE.tailH * l.u, 0], [-CABLE.tailH * l.u * 0.9, -50 * l.u], l.u); // to the amp
+    for (const t of tiers) {
+      const x0 = t[0].x - 40 * t[0].u, x1 = t[t.length - 1].x + t[t.length - 1].w + 40 * t[0].u, y = lipOf(t[0]);
+      const g = c.createLinearGradient(0, y, 0, y + LIP);
+      g.addColorStop(0, '#7a6a55'); g.addColorStop(0.18, '#3b3229'); g.addColorStop(1, '#1a1511');
+      c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 10; c.shadowOffsetY = 4; c.fillStyle = g;
+      c.beginPath(); c.roundRect(x0, y, x1 - x0, LIP, 3); c.fill(); c.restore();
+    }
   }
   new ResizeObserver(() => drawCables()).observe(boardBox);
   drawCables();
@@ -392,8 +513,13 @@ export function initRevamp(root: HTMLElement) {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.08 });
   [rail, shelf, $('[data-ra-casebox]')!, ...$$('.ra-paper')].forEach((x) => io.observe(x));
   $$('.ra-pedal').forEach((p, i) => p.style.setProperty('--d', `${(i % 9) * 70}ms`));
-  // the cables are laid once the pedals have landed (the drop moves them while it runs)
-  rail.addEventListener('animationend', () => drawCables());
+  // the patch goes in once the pedals have landed; after that a pedal moved between board and shelf never replays the drop
+  const landed = (row: HTMLElement, ms: number) => new MutationObserver((_, mo) => {
+    if (!row.classList.contains('is-in')) return;
+    mo.disconnect();
+    setTimeout(() => { row.classList.add('is-landed'); if (row === rail) { drawCables(); boardBox.classList.add('is-wired'); } }, reduced() ? 0 : ms);
+  }).observe(row, { attributes: true, attributeFilter: ['class'] });
+  landed(rail, 1300); landed(shelf, 1400);
   // the gaffer tape slaps on as it comes into view
   $$('[data-ra-brk]').forEach((x) => io.observe(x));
   // the footswitches: stomp them; all three lit throws picks

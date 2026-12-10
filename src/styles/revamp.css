@@ -262,12 +262,14 @@
   border: 10px solid #2a231d;
   border-image: linear-gradient(#5a4a3a, #2a221b 40%, #3d3128) 1;
 }
-.ra-rail { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 56px 22px; min-height: calc(var(--pw) * 1.72); }
+.ra-rail { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 64px calc(var(--pw) * 0.8); min-height: calc(var(--pw) * 1.72); }
 .ra-rail.is-target { outline: 2px dashed rgba(232, 200, 120, 0.35); outline-offset: 12px; border-radius: 8px; }
-.ra-cables { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
-.ra-cable-shadow { fill: none; stroke: rgba(0, 0, 0, 0.55); stroke-width: 9; transform: translate(2px, 6px); filter: blur(3px); }
-.ra-cable { fill: none; stroke: #8f2a1c; stroke-width: 6; stroke-linecap: round; }
-.ra-cable-tweed { fill: none; stroke: #e5b9a0; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; opacity: 0.55; }
+/* the patch (page.ts drawCables): the tweed runs + rack lips on the canvas, the TS plugs under the pedals (the shaft hides in the jack) */
+.ra-cables, .ra-plugs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+.ra-cables { z-index: 1; } .ra-plugs { z-index: 2; }
+.ra-plugs img { position: absolute; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
+.ra-board.is-wired .ra-cables, .ra-board.is-wired .ra-plugs { opacity: 1; }
+.ra-board.is-wired.is-repatch .ra-cables, .ra-board.is-wired.is-repatch .ra-plugs { opacity: 0; transition-duration: 0.12s; }
 .ra-plug {
   position: absolute; z-index: 2; top: 50%; translate: 0 -50%;
   writing-mode: vertical-rl; font: 400 0.95rem/1 var(--font-display); letter-spacing: 0.24em; text-transform: uppercase;
@@ -279,11 +281,12 @@
 .ra-shelf { max-width: 1240px; margin: 40px auto 0; }
 .ra-shelf-row {
   --pw: clamp(104px, 9.6vw, 120px);
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 46px 18px; padding: 26px 20px 52px; border-radius: 10px;
+  position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 54px 18px; padding: 26px 20px 60px; border-radius: 10px;
   background: linear-gradient(#2c241d, #1d1814 12px, #16120f), #16120f;
   box-shadow: inset 0 12px 0 #3a3027, inset 0 14px 18px rgba(0, 0, 0, 0.6);
 }
 .ra-shelf-row .ra-pedal { filter: saturate(0.85) brightness(0.92); }
+.ra-shelf-row.is-target { box-shadow: inset 0 12px 0 #3a3027, inset 0 14px 18px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(232, 200, 120, 0.35); }
 .ra-shelf-row .ra-pedal:hover { filter: none; }
 
 /* a pedal: the plugin's enclosure art, live controls (sizes in cqw of the pedal's own width) */
@@ -293,7 +296,10 @@
   filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.6));
   color: #f4ecdc; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-.ra-pedal.is-dragging { z-index: 20; cursor: grabbing; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.7)); transition: none; }
+.ra-pedal.is-dragging { z-index: 30; cursor: grabbing; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.7)); transition: none; animation: none; opacity: 1; }
+/* a full board: the shelf pedal is dropped ON the board pedal it replaces */
+.ra-pedal.is-swap { filter: brightness(0.55) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); outline: 2px dashed rgba(232, 200, 120, 0.8); outline-offset: 6px; border-radius: 6px; }
+.ra-pedal.is-swap::after { content: 'Swap'; position: absolute; left: 50%; top: 42%; translate: -50% 0; padding: 4px 10px; border-radius: 4px; background: var(--ra-gold); color: #1b1612; font: 400 1rem/1 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; z-index: 5; }
 .ra-ghost { width: var(--pw); aspect-ratio: 320 / 550; border-radius: 8px; border: 2px dashed rgba(232, 200, 120, 0.45); background: rgba(232, 200, 120, 0.05); }
 .ra-pedal.is-ink-dark { color: #1e1a16; }
 .ra-pled {
@@ -344,10 +350,11 @@
 .ra-stomp i { position: absolute; inset: 8%; border-radius: 50%; background: url(/revamp/stomp-cap.webp) center / contain no-repeat; transition: transform 0.08s; }
 .ra-stomp:active i { transform: scale(0.92) translateY(1.5%); }
 .ra-stomp:focus-visible { outline: 3px solid var(--ra-gold); outline-offset: 2px; }
-.ra-jack { position: absolute; top: 40%; width: 5cqw; height: 9cqw; border-radius: 1cqw; background: linear-gradient(90deg, #9a958c, #e9e5dc 50%, #7b766e); }
-.ra-jack--in { left: -3.6cqw; } .ra-jack--out { right: -3.6cqw; }
+/* the jack nuts, the plugin's .jnut: centred on the jack line (68 % of the art), straddling the body edge */
+.ra-nut { position: absolute; top: 107.25cqw; width: 6.9cqw; height: 19.3cqw; pointer-events: none; background: url(/revamp/nut.webp) center / contain no-repeat; filter: drop-shadow(0 0.6cqw 1cqw rgba(0, 0, 0, 0.55)); }
+.ra-nut--in { left: -4.8cqw; } .ra-nut--out { left: 97.9cqw; transform: scaleX(-1); }
 .ra-pmove {
-  position: absolute; left: 50%; bottom: -30px; translate: -50% 0; white-space: nowrap; cursor: pointer;
+  position: absolute; left: 50%; bottom: -42px; translate: -50% 0; white-space: nowrap; cursor: pointer;
   padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(239, 233, 223, 0.18); background: rgba(10, 8, 7, 0.75);
   font: 600 0.68rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(239, 233, 223, 0.7);
   opacity: 0; transition: opacity 0.2s;
@@ -472,6 +479,7 @@
 .ra-shelf-row .ra-pedal { opacity: 0; transform: translateX(60px); }
 .ra-shelf-row.is-in .ra-pedal { animation: ra-pslide 0.6s cubic-bezier(.2, .9, .3, 1) both; animation-delay: var(--d, 0ms); opacity: 1; transform: none; }
 @keyframes ra-pslide { from { opacity: 0; transform: translateX(60px); } }
+.ra-rail.is-landed .ra-pedal, .ra-shelf-row.is-landed .ra-pedal { animation: none; opacity: 1; transform: none; }
 .ra-pedal.is-on { filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(10px + var(--lvl, 0) * 18px) rgba(255, 120, 60, calc(0.25 + var(--lvl, 0) * 0.4))); }
 .ra-paper { transform: translateY(40px); opacity: 0; transition: transform 0.9s cubic-bezier(.2, .9, .3, 1), opacity 0.6s; }
 .ra-paper.is-in { transform: none; opacity: 1; }
@@ -628,10 +636,10 @@
 .ra-pill-btn { padding: 8px 14px; border-radius: 999px; border: 0; background: var(--ra-gold); color: #1b1612; font: 700 0.78rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 
 @media (max-width: 760px) {
-  .ra-board { --pw: 128px; padding: 26px 34px 58px; border-width: 6px; }
-  .ra-rail { gap: 50px 18px; }
-  .ra-plug { font-size: 0.7rem; padding: 10px 4px; }
-  .ra-plug--in { left: 4px; } .ra-plug--out { right: 4px; }
+  /* two to a tier with room for the plugs either side: 2 bodies + the gap + 2 plug barrels + the folds */
+  .ra-board { --pw: 88px; padding: 26px 8px 58px; border-width: 6px; }
+  .ra-rail { gap: 64px calc(var(--pw) * 0.76); }
+  .ra-plug { display: none; }
   .ra-shelf-row { --pw: 104px; padding: 20px 8px 48px; }
   .ra-paper { rotate: 0deg; }
 }
