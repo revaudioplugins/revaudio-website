@@ -1,0 +1,1943 @@
+{
+ "count": 70,
+ "sets": [
+  {
+   "set": "CLEAN",
+   "presets": [
+    {
+     "name": "Showroom Floor",
+     "board": [
+      7,
+      15
+     ],
+     "params": {
+      "gain": 12.6,
+      "master": -1.4,
+      "bass": 1.0,
+      "mid": 0.5,
+      "treble": 2.5,
+      "reverb": 2.5,
+      "cp_on": 1.0,
+      "cp_sustain": 3.5,
+      "cp_level": 5.2,
+      "dy_on": 1.0,
+      "dy_b2": -1.5,
+      "dy_b3": -1.0,
+      "dy_b6": 1.5,
+      "dy_b7": 1.0
+     },
+     "desc": "Polished blackface clean, light comp"
+    },
+    {
+     "name": "Sunday Drive",
+     "board": [
+      7,
+      12
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 10.8,
+      "bass": 2.5,
+      "mid": 2.0,
+      "treble": -2.0,
+      "master": 1.6,
+      "reverb": 2.0,
+      "cp_on": 1.0,
+      "cp_sustain": 5.0,
+      "cp_level": 5.0,
+      "tr_on": 1.0,
+      "tr_rate": 3.5,
+      "tr_depth": 3.0
+     },
+     "desc": "Warm, round clean for easy chords"
+    },
+    {
+     "name": "Chrome and Glass",
+     "board": [
+      7,
+      1,
+      6
+     ],
+     "params": {
+      "gain": 14.4,
+      "master": 0.8,
+      "mid": -1.5,
+      "treble": 4.0,
+      "reverb": 3.0,
+      "drive": 0.5,
+      "cp_on": 1.0,
+      "cp_sustain": 3.0,
+      "cp_level": 5.0,
+      "ch_on": 1.0,
+      "ch_rate": 2.2,
+      "ch_depth": 4.5,
+      "ch_mix": 4.0,
+      "rv_on": 1.0,
+      "rv_mode": 0.0,
+      "rv_decay": 4.0,
+      "rv_mix": 2.8,
+      "rv_tone": 6.0
+     },
+     "desc": "Sparkly clean with chorus and plate"
+    },
+    {
+     "name": "Tremolo Boulevard",
+     "board": [
+      7,
+      2
+     ],
+     "params": {
+      "gain": 15.1,
+      "master": 2.3,
+      "bass": 1.5,
+      "treble": 3.0,
+      "reverb": 5.0,
+      "speed": 6.2,
+      "intensity": 5.5,
+      "cp_on": 1.0,
+      "cp_sustain": 3.0,
+      "cp_level": 5.0,
+      "dl_on": 1.0,
+      "dl_time": 2.5,
+      "dl_fb": 1.5,
+      "dl_mix": 2.5
+     },
+     "desc": "Classic amp tremolo, drenched spring"
+    },
+    {
+     "name": "Night Shift",
+     "board": [
+      7,
+      2,
+      6
+     ],
+     "params": {
+      "gain": 11.5,
+      "master": 0.7,
+      "bass": 2.0,
+      "mid": -1.0,
+      "treble": 1.0,
+      "reverb": 1.5,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "dl_on": 1.0,
+      "dl_time": 5.5,
+      "dl_fb": 3.5,
+      "dl_mix": 3.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 6.5,
+      "rv_mix": 4.0,
+      "rv_tone": 4.5
+     },
+     "desc": "Soft clean with slap echo and hall"
+    },
+    {
+     "name": "Cold Start",
+     "board": [
+      7,
+      10
+     ],
+     "params": {
+      "gain": 13.0,
+      "master": -1.6,
+      "mid": 1.0,
+      "treble": 3.5,
+      "cp_on": 1.0,
+      "cp_sustain": 6.0,
+      "cp_level": 5.0,
+      "af_on": 1.0,
+      "af_sens": 6.0,
+      "af_reso": 6.5,
+      "af_range": 8.0,
+      "af_mode": 0.0
+     },
+     "desc": "Funky auto-wah quack, clean amp"
+    },
+    {
+     "name": "Pedal Steel Cruise",
+     "board": [
+      7,
+      13,
+      6
+     ],
+     "params": {
+      "cab_type": 1.0,
+      "gain": 12.0,
+      "master": 5.0,
+      "bass": 1.0,
+      "treble": 2.0,
+      "reverb": 4.0,
+      "cp_on": 1.0,
+      "cp_sustain": 5.0,
+      "cp_level": 5.0,
+      "vb_on": 1.0,
+      "vb_speed": 2.0,
+      "vb_intensity": 4.0,
+      "vb_mode": 0.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 7.0,
+      "rv_mix": 4.5,
+      "rv_tone": 5.5
+     },
+     "desc": "Slow vibrato + hall, steel swells"
+    },
+    {
+     "name": "Garage Jangle",
+     "board": [
+      7,
+      5,
+      1
+     ],
+     "params": {
+      "gain": 15.0,
+      "master": -3.9,
+      "bass": -0.3,
+      "treble": 4.5,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "bo_on": 1.0,
+      "bo_boost": 2.5,
+      "bo_bright": 6.5,
+      "ch_on": 1.0,
+      "ch_rate": 3.0,
+      "ch_depth": 3.5,
+      "ch_mix": 4.0
+     },
+     "desc": "Bright jangle off a treble boost"
+    },
+    {
+     "name": "Bench Test",
+     "board": [],
+     "params": {
+      "master": 3.2,
+      "gain": 18.0
+     },
+     "desc": "The amp alone, every knob at noon"
+    },
+    {
+     "name": "Low Rider",
+     "board": [
+      7,
+      14
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 14.0,
+      "bass": 3.0,
+      "mid": -1.0,
+      "treble": 1.0,
+      "master": -0.9,
+      "cp_on": 1.0,
+      "cp_sustain": 5.5,
+      "cp_level": 5.5,
+      "ro_on": 1.0,
+      "ro_ramp": 4.0,
+      "ro_depth": 6.0,
+      "ro_mix": 5.0
+     },
+     "desc": "Fat, bassy clean with sustain"
+    }
+   ]
+  },
+  {
+   "set": "DIRTY",
+   "presets": [
+    {
+     "name": "Idle Rumble",
+     "board": [
+      12,
+      2
+     ],
+     "params": {
+      "master": 1.5,
+      "gain": 22.0,
+      "bass": 1.0,
+      "mid": 2.0,
+      "treble": 1.0,
+      "drive": 2.5,
+      "reverb": 1.5,
+      "tr_on": 1.0,
+      "tr_rate": 5.0,
+      "tr_depth": 4.0,
+      "dl_on": 1.0,
+      "dl_time": 2.5,
+      "dl_fb": 1.5,
+      "dl_mix": 2.0
+     },
+     "desc": "Edge of breakup, trem and slap"
+    },
+    {
+     "name": "Greenline Special",
+     "board": [
+      7,
+      0
+     ],
+     "params": {
+      "gain": 19.0,
+      "master": -7.7,
+      "mid": 2.0,
+      "drive": 1.5,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "od_on": 1.0,
+      "od_drive": 3.5,
+      "od_tone": 5.5,
+      "od_level": 6.0
+     },
+     "desc": "Green overdrive pushing the amp"
+    },
+    {
+     "name": "Two-Stroke",
+     "board": [
+      0,
+      5
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 23.0,
+      "master": -8.8,
+      "drive": 3.5,
+      "od_on": 1.0,
+      "od_drive": 5.0,
+      "od_tone": 5.0,
+      "od_level": 5.5,
+      "bo_on": 1.0,
+      "bo_boost": 4.0,
+      "bo_bright": 3.0
+     },
+     "desc": "Overdrive + boost rock rhythm"
+    },
+    {
+     "name": "Blues Cruiser",
+     "board": [
+      7,
+      0,
+      13
+     ],
+     "params": {
+      "gain": 24.0,
+      "master": -3.0,
+      "bass": 1.0,
+      "mid": 3.0,
+      "drive": 4.0,
+      "reverb": 2.5,
+      "cp_on": 1.0,
+      "cp_sustain": 4.5,
+      "cp_level": 5.0,
+      "od_on": 1.0,
+      "od_drive": 2.5,
+      "od_tone": 6.0,
+      "od_level": 5.5,
+      "vb_on": 1.0,
+      "vb_speed": 3.0,
+      "vb_intensity": 4.0
+     },
+     "desc": "Singing, mid-forward blues lead"
+    },
+    {
+     "name": "Backfire Alley",
+     "board": [
+      9,
+      8,
+      6
+     ],
+     "params": {
+      "gain": 20.0,
+      "master": -3.6,
+      "bass": 2.0,
+      "mid": 1.0,
+      "treble": 1.0,
+      "drive": 2.0,
+      "oc_on": 1.0,
+      "oc_down": 0.0,
+      "oc_up": 4.5,
+      "fz_on": 1.0,
+      "fz_fuzz": 7.0,
+      "fz_bias": 5.5,
+      "fz_level": 5.0,
+      "rv_on": 1.0,
+      "rv_mode": 2.0,
+      "rv_decay": 3.0,
+      "rv_mix": 2.0,
+      "rv_tone": 5.0
+     },
+     "desc": "Octave fuzz in a small room"
+    },
+    {
+     "name": "Starved Germanium",
+     "board": [
+      8,
+      3
+     ],
+     "params": {
+      "gain": 18.0,
+      "master": -0.2,
+      "drive": 1.0,
+      "gate": -46.0,
+      "fz_on": 1.0,
+      "fz_fuzz": 8.5,
+      "fz_bias": 1.5,
+      "fz_level": 4.5,
+      "ph_on": 1.0,
+      "ph_rate": 4.5,
+      "ph_depth": 7.0
+     },
+     "desc": "Sputtery gated fuzz, slow phaser"
+    },
+    {
+     "name": "Tarmac Crunch",
+     "board": [
+      3,
+      2
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 27.0,
+      "bass": 1.0,
+      "mid": 3.5,
+      "treble": 2.0,
+      "master": -1.9,
+      "drive": 6.0,
+      "reverb": 1.0,
+      "ph_on": 1.0,
+      "ph_rate": 3.5,
+      "ph_depth": 6.0,
+      "ph_reso": 3.0,
+      "dl_on": 1.0,
+      "dl_time": 4.0,
+      "dl_fb": 2.0,
+      "dl_mix": 2.0
+     },
+     "desc": "Cranked crunch, phaser and echo"
+    },
+    {
+     "name": "Grease and Grit",
+     "board": [
+      0,
+      2
+     ],
+     "params": {
+      "gain": 22.0,
+      "master": -0.8,
+      "drive": 3.0,
+      "speed": 4.5,
+      "intensity": 5.0,
+      "od_on": 1.0,
+      "od_drive": 4.0,
+      "od_tone": 5.0,
+      "od_level": 5.5,
+      "dl_on": 1.0,
+      "dl_time": 2.8,
+      "dl_fb": 1.5,
+      "dl_mix": 2.5
+     },
+     "desc": "Overdrive riding a slow tremolo"
+    },
+    {
+     "name": "Overtake",
+     "board": [
+      7,
+      0,
+      2
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 25.0,
+      "master": -11.8,
+      "mid": 4.0,
+      "drive": 4.5,
+      "reverb": 2.0,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "od_on": 1.0,
+      "od_drive": 6.0,
+      "od_tone": 6.0,
+      "od_level": 6.0,
+      "dl_on": 1.0,
+      "dl_time": 3.5,
+      "dl_fb": 3.0,
+      "dl_mix": 2.5
+     },
+     "desc": "Hot lead drive with a slap echo"
+    },
+    {
+     "name": "Diesel Torque",
+     "board": [
+      7,
+      9,
+      0
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 1.0,
+      "gain": 24.0,
+      "master": -9.3,
+      "bass": 3.0,
+      "mid": 1.5,
+      "drive": 3.5,
+      "cp_on": 1.0,
+      "cp_sustain": 5.0,
+      "cp_level": 5.0,
+      "oc_on": 1.0,
+      "oc_down": 3.5,
+      "oc_dry": 7.5,
+      "od_on": 1.0,
+      "od_drive": 3.0,
+      "od_tone": 6.0,
+      "od_level": 5.0
+     },
+     "desc": "Low, chunky overdrive"
+    },
+    {
+     "name": "Funk Wagon",
+     "board": [
+      5,
+      10,
+      0,
+      8
+     ],
+     "params": {
+      "master": -3.9,
+      "cab_type": 4.0,
+      "mic_blend": 2.1,
+      "bo_on": 1.0,
+      "bo_boost": 4.6,
+      "bo_bright": 3.0,
+      "af_on": 1.0,
+      "af_down": 1.0,
+      "af_range": 5.5,
+      "af_reso": 8.1,
+      "af_sens": 1.3,
+      "od_drive": 2.4,
+      "od_tone": 7.3,
+      "od_level": 3.9,
+      "fz_on": 1.0
+     },
+     "desc": "Boosted envelope-filter funk"
+    },
+    {
+     "name": "Chop Shop",
+     "board": [
+      7,
+      5,
+      10,
+      4,
+      8,
+      2,
+      9
+     ],
+     "params": {
+      "gain": 13.3,
+      "master": -4.0,
+      "bass": -0.5,
+      "mid": 2.3,
+      "treble": -2.4,
+      "cab_type": 3.0,
+      "mic_blend": 9.3,
+      "cp_on": 1.0,
+      "mt_on": 1.0,
+      "bo_boost": 4.6,
+      "bo_bright": 3.0,
+      "af_down": 1.0,
+      "af_range": 5.5,
+      "af_reso": 8.1,
+      "af_sens": 1.3,
+      "dl_sync": 1.0,
+      "dl_time": 5.3,
+      "dl_fb": 5.3,
+      "dl_mix": 7.9,
+      "oc_down": 2.8,
+      "oc_up": 2.4
+     },
+     "desc": "Tight distortion, scooped mids"
+    },
+    {
+     "name": "Voodoo Child",
+     "board": [
+      7,
+      4,
+      10,
+      5,
+      8,
+      2,
+      9
+     ],
+     "params": {
+      "gain": 13.3,
+      "master": -4.6,
+      "bass": -0.5,
+      "mid": 2.3,
+      "treble": -2.4,
+      "cab_type": 3.0,
+      "mic_blend": 9.3,
+      "cp_on": 1.0,
+      "mt_on": 1.0,
+      "af_on": 1.0,
+      "af_mode": 2.0,
+      "af_down": 1.0,
+      "af_range": 5.2,
+      "af_reso": 10.0,
+      "af_sens": 2.4,
+      "bo_boost": 4.6,
+      "bo_bright": 3.0,
+      "dl_sync": 1.0,
+      "dl_time": 5.3,
+      "dl_fb": 5.3,
+      "dl_mix": 7.9,
+      "oc_down": 2.8,
+      "oc_up": 2.4
+     },
+     "desc": "Wah-voiced heavy lead"
+    },
+    {
+     "name": "Scuttle Buttin'",
+     "board": [
+      0
+     ],
+     "params": {
+      "gain": 16.0,
+      "drive": 3.0,
+      "bass": -5.3,
+      "mid": -3.0,
+      "treble": -3.0,
+      "master": -6.7,
+      "reverb": 1.0,
+      "cab_type": 2.0,
+      "mic_blend": 1.0,
+      "od_on": 1.0,
+      "od_drive": 3.0,
+      "od_tone": 9.0,
+      "od_level": 9.0
+     },
+     "desc": "Texas blues: TS into a clean Fender"
+    }
+   ]
+  },
+  {
+   "set": "METAL",
+   "presets": [
+    {
+     "name": "Redline Rev",
+     "board": [
+      5,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 26.0,
+      "master": -11.5,
+      "bass": 4.0,
+      "mid": -2.0,
+      "treble": 4.0,
+      "drive": 4.0,
+      "gate": -52.0,
+      "bo_on": 1.0,
+      "bo_boost": 3.0,
+      "bo_bright": 4.0,
+      "mt_on": 1.0,
+      "mt_gain": 6.5,
+      "mt_scoop": 6.0,
+      "mt_level": 5.0
+     },
+     "desc": "Boosted distortion, tight + bright"
+    },
+    {
+     "name": "Piston Slap",
+     "board": [
+      5,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 24.0,
+      "master": -11.1,
+      "bass": 5.0,
+      "mid": -3.0,
+      "treble": 3.5,
+      "drive": 3.0,
+      "gate": -48.0,
+      "bo_on": 1.0,
+      "bo_boost": 4.0,
+      "bo_bright": 2.0,
+      "mt_on": 1.0,
+      "mt_gain": 7.0,
+      "mt_scoop": 7.0,
+      "mt_level": 5.0
+     },
+     "desc": "Scooped chug for palm mutes"
+    },
+    {
+     "name": "Scoop Out",
+     "board": [
+      4,
+      15
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 25.0,
+      "master": -10.5,
+      "bass": 4.5,
+      "mid": -6.0,
+      "treble": 5.0,
+      "gate": -50.0,
+      "mt_on": 1.0,
+      "mt_gain": 7.5,
+      "mt_scoop": 7.0,
+      "mt_level": 5.0,
+      "dy_on": 1.0,
+      "dy_b1": 1.5,
+      "dy_b3": -1.0,
+      "dy_b4": -1.5,
+      "dy_b6": 1.5,
+      "dy_b7": 1.0
+     },
+     "desc": "Deep mid scoop, classic thrash"
+    },
+    {
+     "name": "Mid Forward",
+     "board": [
+      5,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 5.0,
+      "gain": 26.0,
+      "master": -11.5,
+      "bass": 3.0,
+      "mid": 3.0,
+      "treble": 3.0,
+      "gate": -46.0,
+      "bo_on": 1.0,
+      "bo_boost": 5.0,
+      "bo_bright": 3.0,
+      "mt_on": 1.0,
+      "mt_gain": 6.0,
+      "mt_scoop": 2.0,
+      "mt_level": 5.5
+     },
+     "desc": "Mid-heavy distortion that cuts"
+    },
+    {
+     "name": "Blast Radius",
+     "board": [
+      5,
+      4,
+      6
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 30.0,
+      "master": -11.9,
+      "bass": 4.0,
+      "mid": -1.0,
+      "treble": 4.0,
+      "drive": 6.0,
+      "gate": -44.0,
+      "bo_on": 1.0,
+      "bo_boost": 5.0,
+      "bo_bright": 3.0,
+      "mt_on": 1.0,
+      "mt_gain": 9.0,
+      "mt_scoop": 5.5,
+      "mt_level": 4.5,
+      "rv_on": 1.0,
+      "rv_mode": 0.0,
+      "rv_decay": 3.0,
+      "rv_mix": 1.5,
+      "rv_tone": 6.0
+     },
+     "desc": "All the gain, a touch of plate"
+    },
+    {
+     "name": "Lead Wire",
+     "board": [
+      7,
+      5,
+      4,
+      2
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 5.0,
+      "gain": 27.0,
+      "master": -12.0,
+      "bass": 2.0,
+      "mid": 4.0,
+      "treble": 3.0,
+      "gate": -50.0,
+      "cp_on": 1.0,
+      "cp_sustain": 6.5,
+      "cp_level": 5.0,
+      "bo_on": 1.0,
+      "bo_boost": 4.5,
+      "bo_bright": 4.0,
+      "mt_on": 1.0,
+      "mt_gain": 7.0,
+      "mt_scoop": 3.0,
+      "mt_level": 5.0,
+      "dl_on": 1.0,
+      "dl_time": 3.0,
+      "dl_fb": 3.5,
+      "dl_mix": 2.5
+     },
+     "desc": "Compressed, sustaining metal lead"
+    },
+    {
+     "name": "Drop Tune Crawl",
+     "board": [
+      9,
+      5,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 25.0,
+      "master": -10.9,
+      "bass": 6.0,
+      "mid": -1.0,
+      "treble": 2.5,
+      "gate": -46.0,
+      "oc_on": 1.0,
+      "oc_down": 3.0,
+      "oc_dry": 8.0,
+      "bo_on": 1.0,
+      "bo_boost": 5.0,
+      "bo_bright": 1.0,
+      "mt_on": 1.0,
+      "mt_gain": 7.5,
+      "mt_scoop": 4.5,
+      "mt_level": 5.0
+     },
+     "desc": "Thick low end for drop tunings"
+    },
+    {
+     "name": "Octane Injection",
+     "board": [
+      9,
+      5,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 26.0,
+      "master": -10.0,
+      "bass": 4.0,
+      "mid": -1.5,
+      "treble": 3.5,
+      "gate": -48.0,
+      "oc_on": 1.0,
+      "oc_down": 6.0,
+      "oc_up": 0.0,
+      "oc_dry": 6.5,
+      "bo_on": 1.0,
+      "bo_boost": 3.0,
+      "bo_bright": 3.0,
+      "mt_on": 1.0,
+      "mt_gain": 7.0,
+      "mt_scoop": 6.0,
+      "mt_level": 5.0
+     },
+     "desc": "Octave-down doubled riffs"
+    },
+    {
+     "name": "Industrial Yard",
+     "board": [
+      4,
+      12
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 27.0,
+      "master": -7.9,
+      "bass": 4.0,
+      "mid": -2.0,
+      "treble": 4.0,
+      "gate": -46.0,
+      "mt_on": 1.0,
+      "mt_gain": 7.5,
+      "mt_scoop": 7.0,
+      "mt_level": 5.0,
+      "tr_on": 1.0,
+      "tr_rate": 5.0,
+      "tr_depth": 8.0,
+      "tr_mode": 2.0,
+      "tr_sync": 1.0
+     },
+     "desc": "Distortion chopped to the tempo"
+    },
+    {
+     "name": "Heavy Haul",
+     "board": [
+      7,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 26.0,
+      "master": -11.8,
+      "bass": 4.0,
+      "treble": 3.0,
+      "gate": -50.0,
+      "cp_on": 1.0,
+      "cp_sustain": 5.0,
+      "cp_level": 5.0,
+      "mt_on": 1.0,
+      "mt_gain": 5.5,
+      "mt_scoop": 3.0,
+      "mt_level": 5.0
+     },
+     "desc": "Heavy, compressed crunch"
+    },
+    {
+     "name": "Drivers From Hell",
+     "board": [
+      7,
+      5,
+      0,
+      4,
+      15,
+      3,
+      1,
+      6
+     ],
+     "params": {
+      "gain": 14.4,
+      "master": -5.0,
+      "bass": -0.3,
+      "mid": -1.9,
+      "treble": -2.0,
+      "gate": -70.3,
+      "cab_type": 7.0,
+      "mic_blend": 1.2,
+      "mic_x": 0.048,
+      "mic_y": -0.102,
+      "cp_on": 1.0,
+      "cp_sustain": 5.8,
+      "bo_on": 1.0,
+      "bo_boost": 4.6,
+      "bo_bright": 3.2,
+      "od_on": 1.0,
+      "od_drive": 4.4,
+      "od_level": 5.8,
+      "od_tone": 5.6,
+      "mt_on": 1.0,
+      "mt_level": 5.5,
+      "mt_scoop": 5.4,
+      "dy_on": 1.0,
+      "dy_b1": -2.7,
+      "dy_b2": 0.7,
+      "dy_b5": -4.0,
+      "dy_b6": -4.0,
+      "dy_b7": -3.8,
+      "dy_level": 5.4,
+      "dy_width": 7.2,
+      "ph_depth": 5.0,
+      "ph_rate": 0.0,
+      "ph_reso": 7.6,
+      "ch_on": 1.0,
+      "ch_depth": 6.5,
+      "ch_mix": 6.7,
+      "ch_rate": 2.4,
+      "rv_on": 1.0,
+      "rv_decay": 5.7,
+      "rv_mix": 3.1,
+      "rv_tone": 7.1
+     },
+     "desc": "Stacked drives with chorus + room"
+    },
+    {
+     "name": "Hum Killer",
+     "board": [
+      7,
+      5,
+      0,
+      4,
+      6,
+      15
+     ],
+     "params": {
+      "gain": 14.4,
+      "master": -6.6,
+      "bass": -0.3,
+      "mid": -1.8,
+      "treble": 1.3,
+      "gate": -70.3,
+      "cab_type": 2.0,
+      "mic_blend": 9.2,
+      "cp_on": 1.0,
+      "cp_sustain": 5.8,
+      "bo_on": 1.0,
+      "bo_boost": 4.6,
+      "bo_bright": 3.2,
+      "od_on": 1.0,
+      "od_drive": 4.4,
+      "od_level": 5.8,
+      "od_tone": 5.6,
+      "mt_on": 1.0,
+      "mt_gain": 6.8,
+      "mt_level": 5.5,
+      "mt_scoop": 3.4,
+      "rv_mix": 2.6,
+      "rv_tone": 6.2,
+      "dy_on": 1.0,
+      "dy_b1": -2.7,
+      "dy_b2": 0.7,
+      "dy_b5": -4.0,
+      "dy_b6": -4.0,
+      "dy_b7": -3.8,
+      "dy_level": 5.4,
+      "dy_width": 7.2
+     },
+     "desc": "Stacked drives, tight and quiet"
+    },
+    {
+     "name": "Timing Belt",
+     "board": [
+      7,
+      0,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 5.0,
+      "mic_x": 0.0,
+      "mic_y": 0.0,
+      "gain": 24.0,
+      "master": -11.3,
+      "bass": 2.0,
+      "mid": 1.0,
+      "treble": 4.0,
+      "drive": 1.5,
+      "gate": -40.0,
+      "cp_on": 1.0,
+      "cp_sustain": 3.0,
+      "cp_level": 5.0,
+      "od_on": 1.0,
+      "od_drive": 0.5,
+      "od_tone": 7.0,
+      "od_level": 9.0,
+      "mt_on": 1.0,
+      "mt_gain": 6.0,
+      "mt_scoop": 3.0,
+      "mt_level": 5.0
+     },
+     "desc": "TS-boosted djent, hard gate, mids up"
+    },
+    {
+     "name": "Impact Wrench",
+     "board": [
+      15,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 6.0,
+      "mic_x": 0.14,
+      "mic_y": -0.14,
+      "gain": 22.0,
+      "master": -9.3,
+      "bass": 1.5,
+      "mid": 2.0,
+      "treble": 3.5,
+      "gate": -38.0,
+      "dy_on": 1.0,
+      "dy_b1": -6.0,
+      "dy_b2": -4.0,
+      "dy_b5": 4.0,
+      "dy_b6": 3.0,
+      "mt_on": 1.0,
+      "mt_gain": 6.5,
+      "mt_scoop": 2.0,
+      "mt_level": 5.0
+     },
+     "desc": "Snappy djent, lows cut, upper bite"
+    },
+    {
+     "name": "Track Day",
+     "board": [
+      15,
+      5,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 26.0,
+      "master": -11.0,
+      "bass": 4.0,
+      "mid": -1.0,
+      "treble": 3.5,
+      "drive": 2.0,
+      "gate": -44.0,
+      "dy_on": 1.0,
+      "dy_b1": -5.0,
+      "dy_b2": -2.0,
+      "dy_b4": 1.5,
+      "bo_on": 1.0,
+      "bo_boost": 4.0,
+      "bo_bright": 3.0,
+      "mt_on": 1.0,
+      "mt_gain": 8.0,
+      "mt_scoop": 5.5,
+      "mt_level": 5.0
+     },
+     "desc": "Modern tight rhythm, cleaned lows"
+    },
+    {
+     "name": "Paint Booth",
+     "board": [
+      0,
+      4,
+      6
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 1.0,
+      "gain": 20.0,
+      "master": -11.4,
+      "bass": 3.0,
+      "treble": 3.0,
+      "drive": 1.0,
+      "gate": -46.0,
+      "od_on": 1.0,
+      "od_drive": 0.0,
+      "od_tone": 6.0,
+      "od_level": 10.0,
+      "mt_on": 1.0,
+      "mt_gain": 7.0,
+      "mt_scoop": 4.5,
+      "mt_level": 4.0,
+      "rv_on": 1.0,
+      "rv_mode": 2.0,
+      "rv_decay": 2.0,
+      "rv_mix": 1.5,
+      "rv_tone": 5.0
+     },
+     "desc": "Modern chug, tight, small room"
+    }
+   ]
+  },
+  {
+   "set": "EXPERIMENTAL",
+   "presets": [
+    {
+     "name": "Mirage Haze",
+     "board": [
+      11,
+      6
+     ],
+     "params": {
+      "gain": 16.0,
+      "master": 8.1,
+      "reverb": 3.0,
+      "ps_on": 1.0,
+      "ps_trip": 5.0,
+      "ps_drift": 4.5,
+      "ps_mix": 5.0,
+      "ps_mode": 0.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 6.0,
+      "rv_mix": 4.0,
+      "rv_tone": 5.0
+     },
+     "desc": "Pitch drift melting into a hall"
+    },
+    {
+     "name": "Ring Swirl",
+     "board": [
+      11,
+      2
+     ],
+     "params": {
+      "gain": 15.0,
+      "master": 8.6,
+      "ps_on": 1.0,
+      "ps_trip": 7.0,
+      "ps_drift": 3.0,
+      "ps_mix": 6.0,
+      "ps_mode": 1.0,
+      "dl_on": 1.0,
+      "dl_time": 4.0,
+      "dl_fb": 5.0,
+      "dl_mix": 3.5
+     },
+     "desc": "Ring-mod swirl with echoes"
+    },
+    {
+     "name": "Reverse Melt",
+     "board": [
+      11,
+      6
+     ],
+     "params": {
+      "gain": 14.0,
+      "master": 12.0,
+      "ps_on": 1.0,
+      "ps_trip": 6.0,
+      "ps_drift": 6.0,
+      "ps_mix": 7.0,
+      "ps_mode": 2.0,
+      "rv_on": 1.0,
+      "rv_mode": 3.0,
+      "rv_decay": 7.0,
+      "rv_mix": 5.0,
+      "rv_tone": 6.0
+     },
+     "desc": "Backwards pitch into shimmer"
+    },
+    {
+     "name": "Gearbox Grind",
+     "board": [
+      9,
+      8,
+      10
+     ],
+     "params": {
+      "gain": 18.0,
+      "master": -1.1,
+      "oc_on": 1.0,
+      "oc_down": 6.0,
+      "oc_up": 5.0,
+      "oc_dry": 4.0,
+      "fz_on": 1.0,
+      "fz_fuzz": 6.0,
+      "fz_bias": 5.0,
+      "fz_level": 4.5,
+      "af_on": 1.0,
+      "af_sens": 6.0,
+      "af_reso": 7.0,
+      "af_range": 8.0,
+      "af_mode": 0.0
+     },
+     "desc": "Octave fuzz under a filter sweep"
+    },
+    {
+     "name": "Throttle Body",
+     "board": [
+      7,
+      10,
+      2
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 1.0,
+      "gain": 17.0,
+      "master": -2.5,
+      "cp_on": 1.0,
+      "cp_sustain": 5.0,
+      "cp_level": 5.0,
+      "af_on": 1.0,
+      "af_sens": 7.5,
+      "af_reso": 8.0,
+      "af_range": 7.0,
+      "af_mode": 2.0,
+      "af_down": 1.0,
+      "dl_on": 1.0,
+      "dl_time": 3.0,
+      "dl_fb": 6.0,
+      "dl_mix": 3.0
+     },
+     "desc": "Down-sweep filter with delay"
+    },
+    {
+     "name": "Feedback Loop",
+     "board": [
+      0,
+      2
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 20.0,
+      "master": -1.9,
+      "drive": 2.0,
+      "od_on": 1.0,
+      "od_drive": 3.0,
+      "od_tone": 5.0,
+      "od_level": 5.0,
+      "dl_on": 1.0,
+      "dl_time": 6.0,
+      "dl_fb": 8.0,
+      "dl_mix": 4.5
+     },
+     "desc": "Runaway delay feedback"
+    },
+    {
+     "name": "Broken Radio",
+     "board": [
+      8,
+      12,
+      6
+     ],
+     "params": {
+      "gain": 19.0,
+      "master": 1.3,
+      "bass": -0.6,
+      "mid": 3.0,
+      "treble": -3.0,
+      "fz_on": 1.0,
+      "fz_fuzz": 7.0,
+      "fz_bias": 4.0,
+      "fz_level": 4.5,
+      "tr_on": 1.0,
+      "tr_rate": 7.0,
+      "tr_depth": 9.0,
+      "tr_mode": 2.0,
+      "rv_on": 1.0,
+      "rv_mode": 2.0,
+      "rv_decay": 2.5,
+      "rv_mix": 2.5,
+      "rv_tone": 3.5
+     },
+     "desc": "Lo-fi fuzz, chopped tremolo"
+    },
+    {
+     "name": "Camshaft Phase Lab",
+     "board": [
+      3,
+      10,
+      2
+     ],
+     "params": {
+      "gain": 17.0,
+      "master": 6.3,
+      "ph_on": 1.0,
+      "ph_rate": 1.5,
+      "ph_depth": 10.0,
+      "ph_reso": 7.0,
+      "af_on": 1.0,
+      "af_sens": 5.0,
+      "af_reso": 7.5,
+      "af_range": 9.0,
+      "af_mode": 0.0,
+      "dl_on": 1.0,
+      "dl_time": 4.0,
+      "dl_fb": 4.0,
+      "dl_mix": 3.0
+     },
+     "desc": "Deep phaser into a filter"
+    },
+    {
+     "name": "Doppler Yard",
+     "board": [
+      14,
+      11
+     ],
+     "params": {
+      "gain": 16.0,
+      "master": 9.3,
+      "ro_on": 1.0,
+      "ro_ramp": 7.0,
+      "ro_depth": 8.0,
+      "ro_mix": 7.0,
+      "ro_mode": 1.0,
+      "ps_on": 1.0,
+      "ps_trip": 3.0,
+      "ps_drift": 7.0,
+      "ps_mix": 3.5,
+      "ps_mode": 0.0
+     },
+     "desc": "Rotary speaker + pitch drift"
+    },
+    {
+     "name": "Tape Bend",
+     "board": [
+      13,
+      2
+     ],
+     "params": {
+      "cab_type": 7.0,
+      "gain": 18.0,
+      "master": 1.0,
+      "drive": 2.5,
+      "vb_on": 1.0,
+      "vb_speed": 5.5,
+      "vb_intensity": 8.0,
+      "vb_mode": 1.0,
+      "dl_on": 1.0,
+      "dl_time": 5.5,
+      "dl_fb": 6.0,
+      "dl_mix": 4.0
+     },
+     "desc": "Warbly tape vibrato with echo"
+    },
+    {
+     "name": "Desert Jazz",
+     "board": [
+      7,
+      13,
+      15,
+      6,
+      11
+     ],
+     "params": {
+      "gain": 12.0,
+      "master": 9.3,
+      "bass": -0.7,
+      "treble": 2.0,
+      "drive": 2.7,
+      "reverb": 4.0,
+      "cp_on": 1.0,
+      "vb_on": 1.0,
+      "vb_intensity": 5.4,
+      "vb_speed": 2.0,
+      "dy_on": 1.0,
+      "dy_b1": -5.0,
+      "dy_b2": -4.8,
+      "dy_b3": -4.8,
+      "dy_b4": -2.1,
+      "dy_b5": 1.7,
+      "dy_b6": -3.8,
+      "dy_b7": -4.8,
+      "dy_level": 5.9,
+      "dy_width": 6.9,
+      "rv_on": 1.0,
+      "rv_decay": 5.6,
+      "rv_mix": 4.6,
+      "rv_mode": 3.0,
+      "rv_sync": 1.0,
+      "rv_tone": 2.6,
+      "ps_on": 1.0,
+      "ps_drift": 7.1,
+      "ps_mix": 6.5,
+      "ps_trip": 6.4
+     },
+     "desc": "Warm jazz in a wavering haze"
+    },
+    {
+     "name": "Holding Pattern",
+     "board": [
+      5,
+      7,
+      13,
+      15,
+      11,
+      6,
+      8
+     ],
+     "params": {
+      "gain": 15.1,
+      "master": 5.2,
+      "bass": -3.4,
+      "mid": 0.2,
+      "treble": 1.4,
+      "drive": 2.0,
+      "reverb": 2.4,
+      "gate": -67.3,
+      "bo_on": 1.0,
+      "bo_boost": 2.2,
+      "bo_bright": 3.9,
+      "cp_on": 1.0,
+      "cp_level": 4.8,
+      "cp_sustain": 4.1,
+      "vb_on": 1.0,
+      "vb_intensity": 5.4,
+      "vb_speed": 2.0,
+      "dy_on": 1.0,
+      "dy_b1": -8.6,
+      "dy_b2": -4.8,
+      "dy_b3": -1.0,
+      "dy_b4": -0.7,
+      "dy_b5": -1.2,
+      "dy_b6": -3.8,
+      "dy_b7": -4.8,
+      "dy_level": 5.9,
+      "dy_width": 7.1,
+      "ps_on": 1.0,
+      "ps_drift": 4.5,
+      "ps_mix": 4.8,
+      "ps_trip": 2.9,
+      "rv_on": 1.0,
+      "rv_mix": 3.1,
+      "rv_sync": 1.0,
+      "fz_on": 1.0,
+      "fz_bias": 2.4,
+      "fz_fuzz": 3.5,
+      "fz_level": 5.8
+     },
+     "desc": "Fuzzed vibrato circling in a haze"
+    }
+   ]
+  },
+  {
+   "set": "SPACEY",
+   "presets": [
+    {
+     "name": "Tunnel Vision",
+     "board": [
+      7,
+      3,
+      6
+     ],
+     "params": {
+      "gain": 13.0,
+      "master": 3.5,
+      "reverb": 2.0,
+      "cp_on": 1.0,
+      "cp_sustain": 5.0,
+      "cp_level": 5.0,
+      "ph_on": 1.0,
+      "ph_rate": 1.5,
+      "ph_depth": 7.0,
+      "ph_reso": 3.0,
+      "rv_on": 1.0,
+      "rv_mode": 3.0,
+      "rv_decay": 8.5,
+      "rv_mix": 5.5,
+      "rv_tone": 6.5
+     },
+     "desc": "Endless phased shimmer wash"
+    },
+    {
+     "name": "Open Highway",
+     "board": [
+      7,
+      2,
+      6
+     ],
+     "params": {
+      "gain": 12.5,
+      "master": 0.9,
+      "cp_on": 1.0,
+      "cp_sustain": 4.5,
+      "cp_level": 5.0,
+      "dl_on": 1.0,
+      "dl_time": 7.0,
+      "dl_fb": 5.5,
+      "dl_mix": 3.5,
+      "dl_sync": 1.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 7.5,
+      "rv_mix": 4.5,
+      "rv_tone": 5.5
+     },
+     "desc": "Tempo delay into a big hall"
+    },
+    {
+     "name": "Aurora Deck",
+     "board": [
+      1,
+      6
+     ],
+     "params": {
+      "gain": 13.0,
+      "master": 9.4,
+      "ch_on": 1.0,
+      "ch_rate": 1.8,
+      "ch_depth": 6.0,
+      "ch_mix": 5.5,
+      "rv_on": 1.0,
+      "rv_mode": 3.0,
+      "rv_decay": 9.0,
+      "rv_mix": 6.0,
+      "rv_tone": 7.0
+     },
+     "desc": "Chorus floating into shimmer"
+    },
+    {
+     "name": "Slow Orbit",
+     "board": [
+      13,
+      6
+     ],
+     "params": {
+      "cab_type": 7.0,
+      "gain": 12.0,
+      "master": 10.2,
+      "vb_on": 1.0,
+      "vb_speed": 1.5,
+      "vb_intensity": 5.5,
+      "vb_mode": 0.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 8.0,
+      "rv_mix": 5.0,
+      "rv_tone": 5.0
+     },
+     "desc": "Slow vibrato adrift in a hall"
+    },
+    {
+     "name": "Gravity Well",
+     "board": [
+      9,
+      6
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "cab_type": 2.0,
+      "gain": 12.0,
+      "master": 6.5,
+      "oc_on": 1.0,
+      "oc_down": 0.0,
+      "oc_up": 5.5,
+      "oc_dry": 7.0,
+      "rv_on": 1.0,
+      "rv_mode": 3.0,
+      "rv_decay": 9.5,
+      "rv_mix": 6.5,
+      "rv_tone": 6.5
+     },
+     "desc": "Octave-up shimmer bed"
+    },
+    {
+     "name": "Headlight Trails",
+     "board": [
+      7,
+      12,
+      2,
+      6
+     ],
+     "params": {
+      "gain": 14.0,
+      "master": 0.3,
+      "treble": 3.0,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "tr_on": 1.0,
+      "tr_rate": 3.0,
+      "tr_depth": 3.0,
+      "tr_sync": 1.0,
+      "dl_on": 1.0,
+      "dl_time": 4.5,
+      "dl_fb": 4.5,
+      "dl_mix": 3.5,
+      "dl_sync": 1.0,
+      "rv_on": 1.0,
+      "rv_mode": 0.0,
+      "rv_decay": 5.0,
+      "rv_mix": 3.0,
+      "rv_tone": 6.0
+     },
+     "desc": "Tempo pulses and echoes on a plate"
+    },
+    {
+     "name": "Cathedral Garage",
+     "board": [
+      7,
+      14,
+      6
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 11.5,
+      "master": 3.7,
+      "cp_on": 1.0,
+      "cp_sustain": 7.5,
+      "cp_level": 5.5,
+      "ro_on": 1.0,
+      "ro_ramp": 5.0,
+      "ro_depth": 5.0,
+      "ro_mix": 5.0,
+      "rv_on": 1.0,
+      "rv_mode": 0.0,
+      "rv_decay": 9.5,
+      "rv_mix": 6.5,
+      "rv_tone": 5.0
+     },
+     "desc": "Huge plate, soft attack, slow rotor"
+    },
+    {
+     "name": "Drift Layer",
+     "board": [
+      3,
+      2,
+      6
+     ],
+     "params": {
+      "cab_type": 3.0,
+      "gain": 12.0,
+      "master": 10.8,
+      "ph_on": 1.0,
+      "ph_rate": 1.0,
+      "ph_depth": 8.0,
+      "ph_reso": 3.0,
+      "dl_on": 1.0,
+      "dl_time": 6.0,
+      "dl_fb": 6.0,
+      "dl_mix": 3.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 8.0,
+      "rv_mix": 5.0,
+      "rv_tone": 5.0
+     },
+     "desc": "Phaser + delay + hall pad"
+    },
+    {
+     "name": "Ion Trail",
+     "board": [
+      14,
+      6
+     ],
+     "params": {
+      "gain": 13.0,
+      "master": 9.6,
+      "ro_on": 1.0,
+      "ro_ramp": 2.0,
+      "ro_depth": 6.0,
+      "ro_mix": 6.5,
+      "ro_mode": 0.0,
+      "rv_on": 1.0,
+      "rv_mode": 3.0,
+      "rv_decay": 8.0,
+      "rv_mix": 5.0,
+      "rv_tone": 6.0
+     },
+     "desc": "Slow rotary inside shimmer"
+    },
+    {
+     "name": "Underpass",
+     "board": [
+      7,
+      1,
+      12,
+      6
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 13.0,
+      "master": 2.9,
+      "bass": 2.0,
+      "mid": -1.0,
+      "treble": 1.0,
+      "cp_on": 1.0,
+      "cp_sustain": 5.0,
+      "cp_level": 5.0,
+      "ch_on": 1.0,
+      "ch_rate": 1.5,
+      "ch_depth": 4.0,
+      "ch_mix": 3.5,
+      "tr_on": 1.0,
+      "tr_rate": 2.5,
+      "tr_depth": 3.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 6.0,
+      "rv_mix": 3.0,
+      "rv_tone": 4.0
+     },
+     "desc": "Low chorus ambience, slow pulse"
+    }
+   ]
+  },
+  {
+   "set": "BEGINNER",
+   "presets": [
+    {
+     "name": "First Gear",
+     "board": [
+      7,
+      1
+     ],
+     "params": {
+      "gain": 12.0,
+      "master": 1.0,
+      "bass": 2.0,
+      "mid": 1.0,
+      "treble": 1.5,
+      "reverb": 2.5,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "ch_on": 1.0,
+      "ch_rate": 2.5,
+      "ch_depth": 3.5,
+      "ch_mix": 4.0
+     },
+     "desc": "Warm clean. Start here"
+    },
+    {
+     "name": "Easy Rider",
+     "board": [
+      7,
+      14,
+      6
+     ],
+     "params": {
+      "gain": 13.0,
+      "master": 0.9,
+      "bass": 1.5,
+      "treble": 2.5,
+      "reverb": 1.0,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "ro_on": 1.0,
+      "ro_ramp": 4.0,
+      "ro_depth": 5.0,
+      "ro_mix": 4.0,
+      "rv_on": 1.0,
+      "rv_mode": 0.0,
+      "rv_decay": 4.5,
+      "rv_mix": 3.0,
+      "rv_tone": 5.0
+     },
+     "desc": "Pretty clean, slow spin, big reverb"
+    },
+    {
+     "name": "Edge of Town",
+     "board": [
+      3,
+      2
+     ],
+     "params": {
+      "gain": 24.0,
+      "master": 2.0,
+      "bass": 1.0,
+      "mid": 2.0,
+      "treble": 2.0,
+      "reverb": 2.0,
+      "ph_on": 1.0,
+      "ph_rate": 3.0,
+      "ph_depth": 5.0,
+      "ph_reso": 3.0,
+      "dl_on": 1.0,
+      "dl_time": 2.5,
+      "dl_fb": 1.5,
+      "dl_mix": 2.0
+     },
+     "desc": "Clean that growls when you dig in"
+    },
+    {
+     "name": "Garage Riff",
+     "board": [
+      7,
+      0
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 21.0,
+      "master": -8.1,
+      "mid": 2.0,
+      "drive": 2.0,
+      "cp_on": 1.0,
+      "cp_sustain": 3.0,
+      "cp_level": 5.0,
+      "od_on": 1.0,
+      "od_drive": 4.0,
+      "od_tone": 5.5,
+      "od_level": 5.5
+     },
+     "desc": "Classic crunch for riffs"
+    },
+    {
+     "name": "Highway Solo",
+     "board": [
+      7,
+      0,
+      2,
+      6
+     ],
+     "params": {
+      "gain": 23.0,
+      "master": -9.6,
+      "mid": 3.0,
+      "drive": 3.0,
+      "cp_on": 1.0,
+      "cp_sustain": 4.0,
+      "cp_level": 5.0,
+      "od_on": 1.0,
+      "od_drive": 5.0,
+      "od_tone": 6.0,
+      "od_level": 5.5,
+      "dl_on": 1.0,
+      "dl_time": 4.5,
+      "dl_fb": 3.0,
+      "dl_mix": 2.5,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 4.5,
+      "rv_mix": 2.5,
+      "rv_tone": 5.0
+     },
+     "desc": "Singing lead with echo"
+    },
+    {
+     "name": "Dream Cruise",
+     "board": [
+      7,
+      1,
+      2,
+      6
+     ],
+     "params": {
+      "gain": 12.0,
+      "master": 1.5,
+      "bass": 1.0,
+      "treble": 2.0,
+      "cp_on": 1.0,
+      "cp_sustain": 4.5,
+      "cp_level": 5.0,
+      "ch_on": 1.0,
+      "ch_rate": 2.0,
+      "ch_depth": 4.0,
+      "ch_mix": 3.0,
+      "dl_on": 1.0,
+      "dl_time": 6.0,
+      "dl_fb": 4.5,
+      "dl_mix": 3.0,
+      "rv_on": 1.0,
+      "rv_mode": 1.0,
+      "rv_decay": 7.0,
+      "rv_mix": 4.0,
+      "rv_tone": 4.5
+     },
+     "desc": "Dreamy chords with lots of space"
+    },
+    {
+     "name": "Funky Wheels",
+     "board": [
+      7,
+      10
+     ],
+     "params": {
+      "gain": 13.0,
+      "master": -1.4,
+      "treble": 3.0,
+      "cp_on": 1.0,
+      "cp_sustain": 6.0,
+      "cp_level": 5.0,
+      "af_on": 1.0,
+      "af_sens": 6.0,
+      "af_reso": 6.5,
+      "af_range": 8.0,
+      "af_mode": 0.0
+     },
+     "desc": "Funky wah that follows your picking"
+    },
+    {
+     "name": "Heavy Lifting",
+     "board": [
+      7,
+      4
+     ],
+     "params": {
+      "cab_model": 1.0,
+      "gain": 24.0,
+      "master": -11.2,
+      "bass": 4.0,
+      "mid": -2.0,
+      "treble": 3.5,
+      "gate": -55.0,
+      "cp_on": 1.0,
+      "cp_sustain": 3.0,
+      "cp_level": 5.0,
+      "mt_on": 1.0,
+      "mt_gain": 5.0,
+      "mt_scoop": 5.0,
+      "mt_level": 5.0
+     },
+     "desc": "Easy heavy rock on the 4x12"
+    }
+   ]
+  }
+ ]
+}

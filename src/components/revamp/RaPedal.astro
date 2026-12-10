@@ -1,0 +1,43 @@
+---
+/**
+ * One RevAmp pedal, built the way the plugin's garage builds it: the enclosure art (public/revamp/pedal-<id>.webp,
+ * synced from the plugin by tools/revamp/sync.py) with live labels, knobs, mode keys and a stomp on top.
+ * src/lib/revamp/page.ts moves it between the board and the shelf and wires every control to the rig.
+ */
+import type { PedalDef } from '../../data/revamp';
+interface Props { p: PedalDef }
+const { p } = Astro.props;
+const dial = (v: number) => v.toFixed(1);
+---
+<div
+  class:list={['ra-pedal', p.ink === 'dark' && 'is-ink-dark', p.id === 4 && 'is-redline']}
+  data-pedal={p.id} data-on={p.on}
+  style={`--art:url(/revamp/pedal-${p.id}.webp)`}
+>
+  <span class="ra-pled" aria-hidden="true"></span>
+  <div class:list={['ra-pknobs', p.knobs.length === 4 && 'is-four']}>
+    {p.knobs.map(([param, label, def]) => (
+      <div class="ra-pk" role="slider" tabindex="0" data-param={param} data-def={def} data-min="0" data-max="10"
+        aria-label={`${p.name} ${label}`} aria-valuemin="0" aria-valuemax="10" aria-valuenow={def}>
+        <i class="ra-pk-body" aria-hidden="true" style={`--r:${(def / 10) * 270 - 135}deg`}></i>
+        <b>{label}</b><em>{dial(def)}</em>
+      </div>
+    ))}
+  </div>
+  {p.id === 15 && (
+    <div class="ra-dyno" aria-hidden="true">
+      {['100', '200', '400', '800', '1.6K', '3.2K', '6.4K'].map((f, i) => <span data-band={i + 1}><i></i><b>{f}</b></span>)}
+    </div>
+  )}
+  {p.modes && (
+    <div class="ra-modes" role="radiogroup" aria-label={`${p.name} mode`}>
+      {p.modes.list.map((m, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-param={p.modes!.param} data-v={i}>{m}</button>)}
+    </div>
+  )}
+  <p class="ra-pname">{p.name}</p>
+  <p class="ra-ptype">{p.type}</p>
+  <button type="button" class="ra-stomp" aria-pressed="false" aria-label={`Stomp ${p.name}`}><i aria-hidden="true"></i></button>
+  <span class="ra-jack ra-jack--in" aria-hidden="true"></span><span class="ra-jack ra-jack--out" aria-hidden="true"></span>
+  <button type="button" class="ra-pmove" data-move aria-label={`Move ${p.name}`}><span data-to-shelf>Off the board</span><span data-to-board>On the board</span></button>
+  <p class="ra-pdesc">{p.desc}</p>
+</div>

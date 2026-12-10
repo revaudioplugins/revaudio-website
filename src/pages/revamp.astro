@@ -1,0 +1,209 @@
+---
+/**
+ * /revamp: the RevAmp page, "SOUNDCHECK". The page is a gig night and the visitor plays the rig:
+ *   1. THE STAGE: the plugin's own face (rendered from Source/ui/public, synced by tools/revamp/sync.py) under a stage
+ *      light. Its parts work: the jewel switches it on, the ten knobs turn, the meter bridge reads IN / OUT, the
+ *      odometer rolls the factory presets and the grille's setlist tape names the one loaded. Guitar picks play riffs.
+ *   2. THE GARAGE: the sixteen pedals on a board (the order is the signal path, as in the plugin) and a shelf.
+ *   3. THE SETLIST: every factory preset (src/data/revamp-presets.json, from Presets.h), crossed off as it is played.
+ *   4. THE ROAD CASE: what is in the plugin.  5. LAST CALL: the one ask (pre-open: the launch email).
+ * The sound is a Web Audio sketch (src/lib/revamp/rig.ts) and the page says so (sketchNote). Pre-open: unlisted,
+ * noindex, not in plugins.ts; state and words in src/data/revamp.ts. Styles src/styles/revamp.css (ra- classes).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RaPedal from '../components/revamp/RaPedal.astro';
+import { revamp, ask, hero, sketchNote, PEDALS, DEFAULT_BOARD, BOARD_SLOTS, AMP_KNOBS, RIFFS, CASE, onceUrl } from '../data/revamp';
+import presets from '../data/revamp-presets.json';
+import '../styles/revamp.css';
+
+// the plugin's face, 1400 x 900 (its UI at 1x): where each live part sits (measured from the DOM, 2026-12-10)
+const W = 1400, H = 900;
+const KNOB_X = [309, 385, 462, 539, 616, 698, 779, 856, 938, 1015], KNOB_Y = 250, KNOB_D = 75;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(4)}%`;
+const box = (x: number, y: number, w: number, h: number) => `left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}`;
+// the knob's own crop of the face, rotated on top of it (background-size / -position in % of the container)
+const knobBg = (x: number) => `background-size:${((W / KNOB_D) * 100).toFixed(3)}% ${((H / KNOB_D) * 100).toFixed(3)}%;background-position:${((x / (W - KNOB_D)) * 100).toFixed(4)}% ${((KNOB_Y / (H - KNOB_D)) * 100).toFixed(4)}%`;
+const dialOf = (k: (typeof AMP_KNOBS)[number]) => ((k.def - k.range[0]) / (k.range[1] - k.range[0])) * 10;
+
+const board = DEFAULT_BOARD.map((id) => PEDALS.find((p) => p.id === id)!);
+const shelf = PEDALS.filter((p) => !DEFAULT_BOARD.includes(p.id));
+const sets = presets.sets as { set: string; presets: { name: string; desc: string }[] }[];
+---
+<BaseLayout
+  title="RevAmp: the amp that's been everywhere"
+  description="RevAmp: a road-worn tube combo with a sixteen-pedal garage, two cabinets and seventy level-matched presets. Coming soon from RevAudio."
+  index={revamp.listed}
+>
+  <div class="ra" data-ra-page>
+    <script is:inline type="application/json" id="ra-presets" set:html={JSON.stringify(presets)}></script>
+
+    {/* ===================== 1. THE STAGE ===================== */}
+    <section class="ra-stage" aria-labelledby="ra-title" data-ra-stage>
+      <canvas class="ra-dust" data-ra-dust aria-hidden="true"></canvas>
+      <div class="ra-light" aria-hidden="true"></div>
+      <header class="ra-head">
+        <p class="ra-eyebrow">{hero.eyebrow}</p>
+        <h1 id="ra-title" class="ra-title"><span>{hero.title[0]}</span> <span>{hero.title[1]}</span></h1>
+        <p class="ra-sub">{hero.sub}</p>
+      </header>
+
+      <div class="ra-ampwrap">
+        <div class="ra-amp" data-ra-amp>
+          <img class="ra-face" src="/revamp/amp-1400.webp" srcset="/revamp/amp-1400.webp 1400w, /revamp/amp.webp 2800w"
+            sizes="(min-width: 1240px) 1180px, 96vw" width="1400" height="900" alt="RevAmp: a worn black tube combo with a meter bridge and a preset odometer on top, ten knobs, a PEDAL GARAGE plate and a red jewel lamp" fetchpriority="high" />
+
+          {AMP_KNOBS.map((k, i) => (
+            <div class="ra-knob" role="slider" tabindex="0" data-param={k.param} data-min={k.range[0]} data-max={k.range[1]} data-def={k.def}
+              aria-label={k.label} aria-valuemin="0" aria-valuemax="10" aria-valuenow={dialOf(k).toFixed(1)}
+              style={`${box(KNOB_X[i], KNOB_Y, KNOB_D, KNOB_D)};${knobBg(KNOB_X[i])};--r:${dialOf(k) * 27}deg`}>
+            </div>
+          ))}
+
+          <canvas class="ra-meter" data-ra-meter style={box(206, 82, 156, 50)} aria-hidden="true"></canvas>
+
+          <div class="ra-odo" style={box(1059, 79, 112, 37)} data-ra-odo aria-live="polite">
+            <span class="ra-odo-set" data-ra-odo-set>PRESETS</span>
+            <span class="ra-odo-name"><span data-ra-odo-name>ROLL TO PICK</span></span>
+          </div>
+          <button type="button" class="ra-odo-btn" style={box(1194, 69, 21, 21)} data-ra-odo-step="-1" aria-label="Previous preset"></button>
+          <button type="button" class="ra-odo-btn" style={box(1194, 94, 21, 21)} data-ra-odo-step="1" aria-label="Next preset"></button>
+
+          <p class="ra-tape" style={box(451, 397, 430, 48)} data-ra-tape aria-hidden="true"></p>
+
+          <a class="ra-garagebtn" href="#garage" style={box(1110, 250, 118, 90)} data-ra-garage-link><span class="sr-only">Open the pedal garage</span></a>
+
+          <button type="button" class="ra-jewel" style={box(1232, 257, 56, 56)} data-ra-power aria-pressed="false">
+            <span class="sr-only">Power</span>
+          </button>
+          <span class="ra-powercue" aria-hidden="true">{hero.power}</span>
+        </div>
+      </div>
+
+      {/* the knobs again, big enough for a thumb (phones) */}
+      <div class="ra-strip" aria-label="Amp controls">
+        {AMP_KNOBS.map((k) => (
+          <label class="ra-strip-k"><span>{k.label}</span>
+            <input type="range" min="0" max="10" step="0.1" value={dialOf(k).toFixed(1)} data-ra-strip={k.param} />
+          </label>
+        ))}
+      </div>
+
+      <div class="ra-guitar">
+        <p class="ra-guitar-label">Play it</p>
+        <div class="ra-picks" role="group" aria-label="Riffs">
+          {RIFFS.map((r) => (
+            <button type="button" class="ra-pick" data-ra-riff={r.id} aria-pressed="false"><span>{r.label}</span><kbd>{r.key}</kbd></button>
+          ))}
+          <button type="button" class="ra-pick ra-pick--stop" data-ra-riff="" aria-label="Stop"><span>Stop</span><kbd>Space</kbd></button>
+        </div>
+      </div>
+      <p class="ra-sketch">{sketchNote}</p>
+    </section>
+
+    {/* ===================== 2. THE GARAGE ===================== */}
+    <section class="ra-garage" id="garage" aria-labelledby="ra-garage-h">
+      <header class="ra-sechead">
+        <p class="ra-kicker">Under the amp</p>
+        <h2 id="ra-garage-h" class="ra-h2">Pedal <span>garage</span></h2>
+        <p class="ra-lede">Sixteen pedals. Stomp them, turn them, drag them into a new order: the order on the board is the order your signal runs through, guitar on the left, amp on the right.</p>
+      </header>
+
+      <div class="ra-board" data-ra-board aria-label="The pedalboard, in signal order">
+        <svg class="ra-cables" data-ra-cables aria-hidden="true"></svg>
+        <span class="ra-plug ra-plug--in" aria-hidden="true">Guitar</span>
+        <div class="ra-rail" data-ra-rail data-slots={BOARD_SLOTS}>
+          {board.map((p) => <RaPedal p={p} />)}
+        </div>
+        <span class="ra-plug ra-plug--out" aria-hidden="true">Amp</span>
+      </div>
+      <p class="ra-boardnote" data-ra-boardnote role="status" aria-live="polite"></p>
+
+      <div class="ra-shelf">
+        <h3 class="ra-h3">The shelf <span>{shelf.length} more</span></h3>
+        <div class="ra-shelf-row" data-ra-shelf>
+          {shelf.map((p) => <RaPedal p={p} />)}
+        </div>
+      </div>
+    </section>
+
+    {/* ===================== 3. THE SETLIST ===================== */}
+    <section class="ra-setlist" id="setlist" aria-labelledby="ra-setlist-h">
+      <header class="ra-sechead">
+        <p class="ra-kicker">{revamp.presetCount} factory presets</p>
+        <h2 id="ra-setlist-h" class="ra-h2">Tonight's <span>setlist</span></h2>
+        <p class="ra-lede">Pick a song. The amp, the board and the riff change with it. Every preset is level-matched, so nothing jumps out of the mix when you switch.</p>
+      </header>
+      <div class="ra-paper">
+        <i class="ra-tapebit ra-tapebit--a" aria-hidden="true"></i><i class="ra-tapebit ra-tapebit--b" aria-hidden="true"></i>
+        <p class="ra-paper-title" aria-hidden="true">REVAMP · LIVE</p>
+        <div class="ra-sets">
+          {sets.map((s, si) => (
+            <div class="ra-set">
+              <h3 class="ra-set-h">{s.set}</h3>
+              <ol>
+                {s.presets.map((p, pi) => (
+                  <li><button type="button" class="ra-song" data-ra-preset={`${si}:${pi}`} title={p.desc}>{p.name}</button></li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+        <p class="ra-paper-desc" data-ra-desc aria-live="polite">Hover a song for what it is.</p>
+      </div>
+    </section>
+
+    {/* ===================== 4. THE ROAD CASE ===================== */}
+    <section class="ra-case" aria-labelledby="ra-case-h">
+      <header class="ra-sechead">
+        <p class="ra-kicker">What's in the case</p>
+        <h2 id="ra-case-h" class="ra-h2">Packed for <span>the road</span></h2>
+      </header>
+      <div class="ra-flight">
+        {CASE.map((c) => (
+          <article class="ra-bay">
+            <p class="ra-stencil" aria-hidden="true">{c.stencil}</p>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {/* ===================== 5. LAST CALL ===================== */}
+    <section class="ra-last" id="last-call" aria-labelledby="ra-last-h">
+      <div class="ra-pass">
+        <span class="ra-lanyard" aria-hidden="true"></span>
+        <div class="ra-pass-face">
+          <p class="ra-pass-top">All access · Launch night</p>
+          <h2 id="ra-last-h" class="ra-pass-h">RevAmp</h2>
+          <p class="ra-pass-label">{ask.label}</p>
+        </div>
+        <form class="ra-form" data-ra-form novalidate action={onceUrl() + '?form=newsletter'} method="POST"
+          data-once-url={onceUrl()} data-msg-ok={ask.ok} data-msg-already={ask.already}>
+          <label class="sr-only" for="ra-email">Your email</label>
+          <input id="ra-email" type="email" name="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="your@email.com" required aria-describedby="ra-consent" />
+          <input type="hidden" name="source" value={ask.source} />
+          <input type="text" name="_gotcha" class="ra-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button type="submit" class="rv-btn"><span data-face>{ask.key} <span aria-hidden="true">&#9656;</span></span></button>
+        </form>
+        <p class="ra-status" data-ra-status role="status" aria-live="polite" tabindex="-1"></p>
+        <p class="ra-consent" id="ra-consent">{ask.consent} · <a href="/privacy" data-open-legal="privacy">Privacy</a></p>
+        <p class="ra-note">{ask.note}</p>
+        <p class="ra-barcode" aria-hidden="true">RVAMP 0001 · ADMIT ONE</p>
+      </div>
+    </section>
+
+    {/* the rig, while the stage is off screen */}
+    <div class="ra-pill" data-ra-pill hidden>
+      <span class="ra-pill-lamp" aria-hidden="true"></span>
+      <span class="ra-pill-name" data-ra-pill-name>RevAmp</span>
+      <button type="button" class="ra-pill-btn" data-ra-pill-toggle>Stop</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initRevamp } from '../lib/revamp/page';
+  const el = document.querySelector<HTMLElement>('[data-ra-page]');
+  if (el) initRevamp(el);
+</script>
