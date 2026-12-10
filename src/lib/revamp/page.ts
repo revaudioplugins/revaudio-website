@@ -4,6 +4,7 @@
  * browsers start audio only from one.
  */
 import { Rig } from './rig';
+import { Show } from './show';
 import { PEDALS, AMP_KNOBS, BOARD_SLOTS, RIFF_FOR_SET } from '../../data/revamp';
 
 type Params = Record<string, number>;
@@ -35,6 +36,11 @@ export function initRevamp(root: HTMLElement) {
   let rig: Rig | null = null;
   let current = -1;
   const stage = $('[data-ra-stage]')!;
+  const show = new Show(root, stage);
+  show.onPluck = (st, vel) => {
+    if (!rig) { if (vel < 0.5) return; ensureRig(); if (current < 0) loadPreset(0, false); }
+    rig!.pluck(st, vel);
+  };
 
   /* ---------------- power ---------------- */
   const jewel = $<HTMLButtonElement>('[data-ra-power]')!;
@@ -43,14 +49,16 @@ export function initRevamp(root: HTMLElement) {
     rig = new Rig(params);
     rig.setBoard(boardOrder());
     rig.onBeat = (riff) => paintRiff(riff);
+    show.attach(rig);
     root.classList.add('is-on'); jewel.setAttribute('aria-pressed', 'true');
     rig.resume().then(() => rig?.powerOn());
-    startMeter(); startDust();
+    show.burst(160);
+    startMeter();
     return rig;
   };
   const powerOff = () => {
     if (!rig) return;
-    rig.dispose(); rig = null;
+    rig.dispose(); rig = null; show.attach(null);
     root.classList.remove('is-on'); jewel.setAttribute('aria-pressed', 'false'); paintRiff(null);
   };
   jewel.addEventListener('click', () => {
@@ -139,6 +147,7 @@ export function initRevamp(root: HTMLElement) {
       e.stopPropagation(); ensureRig();
       if (el.parentElement !== rail) { if (!toBoard(el)) return; }
       setParam(def.on, params[def.on] ? 0 : 1); paintStomp(id); drawCables();
+      stompFx(el, !!params[def.on]);
       if (!rig!.playing) rig!.play(guessRiff());
     });
     el.querySelectorAll<HTMLButtonElement>('[role="radio"]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); ensureRig(); setParam(b.dataset.param!, +b.dataset.v!); }));
@@ -269,6 +278,7 @@ export function initRevamp(root: HTMLElement) {
     const song = $(`[data-ra-preset="${p.key}"]`); song?.setAttribute('aria-current', 'true'); song?.classList.add('is-played');
     desc.textContent = `${p.name}: ${p.desc}`;
     $('[data-ra-pill-name]')!.textContent = p.name;
+    show.setMood(p.set);
     if (autoplay && rig) rig.play(RIFF_FOR_SET[p.set] ?? 'chords');
   }
   const guessRiff = () => (current >= 0 ? RIFF_FOR_SET[flat[current].set] : 'chords') ?? 'chords';
@@ -290,12 +300,14 @@ export function initRevamp(root: HTMLElement) {
     const r = b.dataset.raRiff || null;
     if (!r) { rig?.play(null); return; }
     ensureRig(); if (current < 0) loadPreset(0, false); rig!.play(r);
+    show.setMood(RIFF_MOOD[r]); pickBurst(b);
   }));
   const keyRiff: Record<string, string> = { '1': 'chords', '2': 'blues', '3': 'chug', '4': 'arps' };
+  const RIFF_MOOD: Record<string, string> = { chords: 'CLEAN', blues: 'DIRTY', chug: 'METAL', arps: 'SPACEY' };
   addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (t.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (keyRiff[e.key]) { ensureRig(); if (current < 0) loadPreset(0, false); rig!.play(keyRiff[e.key]); }
+    if (keyRiff[e.key]) { ensureRig(); if (current < 0) loadPreset(0, false); rig!.play(keyRiff[e.key]); show.setMood(RIFF_MOOD[keyRiff[e.key]]); }
     else if (e.key === ' ' && rig?.playing && !t.closest('button, a, [role="slider"]')) { e.preventDefault(); rig.play(null); }
   });
   $('[data-ra-pill-toggle]')!.addEventListener('click', () => { if (!rig) return; rig.play(rig.playing ? null : guessRiff()); });
@@ -343,34 +355,53 @@ export function initRevamp(root: HTMLElement) {
     requestAnimationFrame(frame);
   }
 
-  /* ---------------- dust in the stage light ---------------- */
-  const dust = $<HTMLCanvasElement>('[data-ra-dust]')!;
-  let dustOn = false;
-  function startDust() {
-    if (dustOn || reduced()) return; dustOn = true;
-    const ctx = dust.getContext('2d')!;
-    const motes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.6, vx: (Math.random() - 0.5) * 0.0004, vy: -0.0001 - Math.random() * 0.0003, p: Math.random() * 6 }));
-    let vis = true;
-    new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(stage);
-    const frame = () => {
-      if (!rig) { dustOn = false; ctx.clearRect(0, 0, dust.width, dust.height); return; }
-      if (vis) {
-        const W = dust.width = dust.clientWidth, H = dust.height = dust.clientHeight;
-        ctx.clearRect(0, 0, W, H);
-        for (const m of motes) {
-          m.x += m.vx; m.y += m.vy; m.p += 0.02; if (m.y < 0) { m.y = 1; m.x = Math.random(); }
-          // only inside the cone of light from the top centre
-          const cone = Math.abs(m.x - 0.5) / (0.1 + m.y * 0.38);
-          if (cone > 1) continue;
-          ctx.globalAlpha = (1 - cone) * (0.35 + 0.3 * Math.sin(m.p)) * Math.min(1, m.y * 3);
-          ctx.fillStyle = '#f3e2c0'; ctx.beginPath(); ctx.arc(m.x * W, m.y * H, m.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
-      requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
+  /* ---------------- FX: stomp shockwave, pick burst, drop-in, the case lid, the bands ---------------- */
+  const motion = () => !reduced();
+  function stompFx(el: HTMLElement, on: boolean) {
+    if (!motion()) return;
+    const st = el.querySelector<HTMLElement>('.ra-stomp')!;
+    const ring = document.createElement('span'); ring.className = 'ra-shock' + (on ? '' : ' is-off'); st.appendChild(ring);
+    ring.addEventListener('animationend', () => ring.remove());
+    for (let i = 0; i < (on ? 14 : 6); i++) {
+      const sp = document.createElement('i'); sp.className = 'ra-spark';
+      const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+      sp.style.setProperty('--dx', `${Math.cos(a) * d}px`); sp.style.setProperty('--dy', `${Math.sin(a) * d - 20}px`);
+      st.appendChild(sp); sp.addEventListener('animationend', () => sp.remove());
+    }
+    if (on) boardBox.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(-1px,1px)' }, { transform: 'none' }], { duration: 260 });
+    el.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(4px) scale(.985)' }, { transform: 'none' }], { duration: 160 });
   }
+  function pickBurst(from: HTMLElement) {
+    if (!motion()) return;
+    const r = from.getBoundingClientRect();
+    const cols = ['#c8452f', '#2f6fa8', '#e8c878', '#4f8a4a', '#efe9df'];
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('i'); p.className = 'ra-flypick';
+      p.style.left = `${r.left + r.width / 2}px`; p.style.top = `${r.top + r.height / 2}px`; p.style.background = cols[i % cols.length];
+      document.body.appendChild(p);
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 160 + Math.random() * 260;
+      const dx = Math.cos(a) * v, dy = Math.sin(a) * v, rot = (Math.random() - 0.5) * 1080;
+      p.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * 0.6}px), calc(-50% + ${dy * 0.7}px)) rotate(${rot * 0.6}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy * 0.2 + 260}px)) rotate(${rot}deg)`, opacity: 0 },
+      ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.5,1)' }).onfinish = () => p.remove();
+    }
+  }
+  // pedals drop onto the board, the case lid swings open, as each comes into view
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.25 });
+  [rail, shelf, $('[data-ra-casebox]')!, ...$$('.ra-paper')].forEach((x) => io.observe(x));
+  $$('.ra-pedal').forEach((p, i) => p.style.setProperty('--d', `${(i % 9) * 70}ms`));
+  // the bands lean into the scroll
+  let lastY = scrollY, lean = 0;
+  const bands = $$('[data-ra-band]');
+  const tickBands = () => {
+    const v = scrollY - lastY; lastY = scrollY;
+    lean += (Math.max(-14, Math.min(14, v * 0.5)) - lean) * 0.12;
+    bands.forEach((b) => b.style.setProperty('--lean', `${lean.toFixed(2)}deg`));
+    requestAnimationFrame(tickBands);
+  };
+  if (motion()) requestAnimationFrame(tickBands);
 
   /* ---------------- the launch form (the house /form-once contract, src/lib/widebeam/capture.ts) ---------------- */
   const form = $<HTMLFormElement>('[data-ra-form]')!, status = $('[data-ra-status]')!;

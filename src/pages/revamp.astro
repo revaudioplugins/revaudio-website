@@ -39,16 +39,21 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
 
     {/* ===================== 1. THE STAGE ===================== */}
     <section class="ra-stage" aria-labelledby="ra-title" data-ra-stage>
-      <canvas class="ra-dust" data-ra-dust aria-hidden="true"></canvas>
-      <div class="ra-light" aria-hidden="true"></div>
+      <canvas class="ra-lights" data-ra-lights aria-hidden="true"></canvas>
+      <div class="ra-truss" aria-hidden="true"></div>
       <header class="ra-head">
         <p class="ra-eyebrow">{hero.eyebrow}</p>
-        <h1 id="ra-title" class="ra-title"><span>{hero.title[0]}</span> <span>{hero.title[1]}</span></h1>
+        <h1 id="ra-title" class="ra-title" aria-label={hero.title.join(' ')}>
+          {hero.title.map((line, li) => (
+            <span class="ra-tline" aria-hidden="true">{[...line].map((ch, ci) => <span class="ra-ch" style={`--i:${li * 14 + ci}`}>{ch === ' ' ? '\u00a0' : ch}</span>)}</span>
+          ))}
+        </h1>
         <p class="ra-sub">{hero.sub}</p>
       </header>
 
       <div class="ra-ampwrap">
         <div class="ra-amp" data-ra-amp>
+          <span class="ra-cone" aria-hidden="true"></span>
           <img class="ra-face" src="/revamp/amp-1400.webp" srcset="/revamp/amp-1400.webp 1400w, /revamp/amp.webp 2800w"
             sizes="(min-width: 1240px) 1180px, 96vw" width="1400" height="900" alt="RevAmp: a worn black tube combo with a meter bridge and a preset odometer on top, ten knobs, a PEDAL GARAGE plate and a red jewel lamp" fetchpriority="high" />
 
@@ -79,6 +84,13 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
         </div>
       </div>
 
+      <canvas class="ra-crowd" data-ra-crowd aria-hidden="true"></canvas>
+
+      <div class="ra-neck">
+        <p class="ra-neck-label" aria-hidden="true">Strum me</p>
+        <canvas class="ra-strings" data-ra-strings aria-label="Guitar strings: drag across them to strum" role="img"></canvas>
+      </div>
+
       {/* the knobs again, big enough for a thumb (phones) */}
       <div class="ra-strip" aria-label="Amp controls">
         {AMP_KNOBS.map((k) => (
@@ -99,6 +111,11 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
       </div>
       <p class="ra-sketch">{sketchNote}</p>
     </section>
+
+
+    <div class="ra-band " aria-hidden="true" data-ra-band>
+      <div class="ra-band-track">{[0, 1].map(() => <span>{['LOUD', 'WORN', 'ALIVE', '16 PEDALS', '2 CABS', '70 PRESETS', 'ONE AMP'].map((w, i) => <b class={i % 2 ? 'is-fill' : ''}>{w}</b>)}</span>)}</div>
+    </div>
 
     {/* ===================== 2. THE GARAGE ===================== */}
     <section class="ra-garage" id="garage" aria-labelledby="ra-garage-h">
@@ -126,6 +143,11 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
       </div>
     </section>
 
+
+    <div class="ra-band ra-band--rev" aria-hidden="true" data-ra-band>
+      <div class="ra-band-track">{[0, 1].map(() => <span>{['STOMP IT', 'DRAG IT', 'CHAIN IT', 'CRANK IT'].map((w, i) => <b class={i % 2 ? 'is-fill' : ''}>{w}</b>)}</span>)}</div>
+    </div>
+
     {/* ===================== 3. THE SETLIST ===================== */}
     <section class="ra-setlist" id="setlist" aria-labelledby="ra-setlist-h">
       <header class="ra-sechead">
@@ -152,12 +174,19 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
       </div>
     </section>
 
+
+    <div class="ra-band ra-band--gold" aria-hidden="true" data-ra-band>
+      <div class="ra-band-track">{[0, 1].map(() => <span>{['ONE MORE SONG', 'ENCORE', 'ONE MORE SONG', 'ENCORE'].map((w, i) => <b class={i % 2 ? 'is-fill' : ''}>{w}</b>)}</span>)}</div>
+    </div>
+
     {/* ===================== 4. THE ROAD CASE ===================== */}
     <section class="ra-case" aria-labelledby="ra-case-h">
       <header class="ra-sechead">
         <p class="ra-kicker">What's in the case</p>
         <h2 id="ra-case-h" class="ra-h2">Packed for <span>the road</span></h2>
       </header>
+      <div class="ra-casebox" data-ra-casebox>
+      <div class="ra-lid" aria-hidden="true"><span class="ra-lid-stencil">REVAMP · FRAGILE · THIS SIDE UP</span><i class="ra-latch ra-latch--l"></i><i class="ra-latch ra-latch--r"></i></div>
       <div class="ra-flight">
         {CASE.map((c) => (
           <article class="ra-bay">
@@ -166,6 +195,7 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
             <p>{c.body}</p>
           </article>
         ))}
+      </div>
       </div>
     </section>
 

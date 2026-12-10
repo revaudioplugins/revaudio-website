@@ -211,6 +211,7 @@ const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
 
 class Guitar {
   cache = new Map<string, AudioBuffer>();
+  onNote?: (string: number, when: number, vel: number) => void;
   constructor(private ctx: AudioContext, private out: AudioNode) {}
   note(midi: number, mute: boolean): AudioBuffer {
     const k = midi + (mute ? 'm' : '');
@@ -235,15 +236,17 @@ class Guitar {
     this.cache.set(k, b);
     return b;
   }
-  play(midi: number, when: number, vel = 0.8, mute = false) {
+  play(midi: number, when: number, vel = 0.8, mute = false, string = -1) {
+    if (string < 0) { string = 0; for (let i = 0; i < 6; i++) if (midi >= STR[i]) string = i; }
+    this.onNote?.(string, when, vel);
     const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
     src.buffer = this.note(midi, mute); g.gain.value = vel * 0.55;
     src.connect(g).connect(this.out); src.start(when);
     return src;
   }
   strum(shape: (number | null)[], when: number, down = true, vel = 0.8, mute = false) {
-    const notes = shape.map((fret, s) => (fret === null ? null : STR[s] + fret)).filter((n): n is number => n !== null);
-    (down ? notes : notes.reverse()).forEach((n, i) => this.play(n, when + i * (mute ? 0.006 : 0.014), vel * (0.85 + Math.random() * 0.2), mute));
+    const notes = shape.map((fret, s) => (fret === null ? null : [STR[s] + fret, s])).filter((n): n is number[] => n !== null);
+    (down ? notes : notes.reverse()).forEach(([n, s], i) => this.play(n, when + i * (mute ? 0.006 : 0.014), vel * (0.85 + Math.random() * 0.2), mute, s));
   }
 }
 
@@ -268,9 +271,11 @@ const RIFFS: Record<string, { bpm: number; bars: number; step: Step }> = {
     const ch = [Am, C, G, E][Math.floor(b / 8) % 4];
     const order = [1, 2, 3, 4, 5, 4, 3, 2], s = order[b % 8];
     const fret = ch[s] ?? ch.find((x) => x !== null)!;
-    g.play(STR[s] + fret, t, 0.75);
+    g.play(STR[s] + fret, t, 0.75, false, s);
   } },
 };
+
+const PLUCK_FRETS: Record<string, (number | null)[]> = { chords: E, blues: [0, 0, 2, 2, 2, 0], chug: [0, 2, 2, 0, 0, 0], arps: [0, 0, 2, 2, 1, 0] };
 
 /* ------------------------------------------------------------------ the rig */
 export class Rig {
@@ -287,6 +292,9 @@ export class Rig {
   private riff: string | null = null;
   private nextT = 0; private beat = 0; private timer = 0; private raf = 0;
   onBeat?: (riff: string | null) => void;
+  /** the show (show.ts): every note as it sounds, every eighth as it lands (audio-clock times) */
+  onNote?: (string: number, when: number, vel: number) => void;
+  onStep?: (beat: number, when: number, riff: string) => void;
 
   constructor(params: Params) {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -316,6 +324,7 @@ export class Rig {
       .catch(() => { cab.buffer = noiseIR(ctx, 0.02, 6, { bright: 0.25 }); });
 
     this.guitar = new Guitar(ctx, this.guitarIn);
+    this.guitar.onNote = (st, when, vel) => this.onNote?.(st, when, vel);
     for (let id = 0; id < 16; id++) this.pedals.set(id, makePedal(ctx, id, this));
     this.applyAmp(); this.pedals.forEach((p) => p.set(this.params));
     this.setBoard([]);
@@ -395,6 +404,7 @@ export class Rig {
     const sched = () => {
       while (this.nextT < this.ctx.currentTime + 0.15) {
         R.step(this.guitar, this.nextT, this.beat);
+        this.onStep?.(this.beat, this.nextT, riff);
         this.beat = (this.beat + 1) % (R.bars * 8); this.nextT += eighth;
       }
     };
@@ -402,8 +412,8 @@ export class Rig {
     this.onBeat?.(riff);
   }
 
-  /** a single strum for a click on the strings */
-  strike() { this.guitar.strum(E, this.ctx.currentTime + 0.01, true, 0.9); }
+  /** one open string, plucked on the page's strings (fret: the riff's chord when one plays) */
+  pluck(string: number, vel = 0.85) { this.guitar.play(STR[string] + (PLUCK_FRETS[this.riff ?? ''] ?? E)[string]!, this.ctx.currentTime + 0.005, vel, false, string); }
 
   dispose() { clearInterval(this.timer); cancelAnimationFrame(this.raf); this.ctx.close(); }
 }
