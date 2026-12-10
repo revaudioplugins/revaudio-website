@@ -132,8 +132,9 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
     </section>
 
 
-    <div class="ra-gaff " aria-hidden="true" data-ra-gaff>
-      <p class="ra-gaff-tape">Loud · worn · alive</p>
+    {/* break 1: a strip of the amp's tolex with gold piping; a Dymo label screwed on, punched letter by letter */}
+    <div class="ra-brk ra-brk--tolex" aria-hidden="true" data-ra-brk>
+      <div class="ra-dymo"><i class="ra-screw"></i>{[...'LOUD · WORN · ALIVE'].map((c, i) => <b style={`--i:${i}`}>{c === ' ' ? '\u00a0' : c}</b>)}<i class="ra-screw"></i></div>
     </div>
 
     {/* ===================== 2. THE GARAGE ===================== */}
@@ -163,8 +164,17 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
     </section>
 
 
-    <div class="ra-gaff ra-gaff--rev" aria-hidden="true" data-ra-gaff>
-      <p class="ra-gaff-tape">Stomp it · drag it · crank it</p>
+    {/* break 2: three footswitches on a strip of board; they light in turn as they arrive, and they stomp */}
+    <div class="ra-brk ra-brk--stomps" data-ra-brk>
+      <div class="ra-fsrow" data-ra-fsrow>
+        {['Stomp it', 'Drag it', 'Crank it'].map((w, i) => (
+          <button type="button" class="ra-fs" style={`--i:${i}`} aria-pressed="false" data-ra-fs>
+            <span class="ra-fs-led" aria-hidden="true"></span>
+            <span class="ra-fs-cap" aria-hidden="true"></span>
+            <span class="ra-fs-dymo">{w}</span>
+          </button>
+        ))}
+      </div>
     </div>
 
     {/* ===================== 3. THE SETLIST ===================== */}
@@ -194,8 +204,13 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
     </section>
 
 
-    <div class="ra-gaff ra-gaff--gold" aria-hidden="true" data-ra-gaff>
-      <p class="ra-gaff-tape">One more song!</p>
+    {/* break 3: a neon bar sign on the brick, it flickers on */}
+    <div class="ra-brk ra-brk--neon" aria-hidden="true" data-ra-brk>
+      <div class="ra-neon">
+        <i class="ra-neon-wire ra-neon-wire--l"></i><i class="ra-neon-wire ra-neon-wire--r"></i>
+        <p class="ra-neon-main">One more song</p>
+        <p class="ra-neon-sub">ENCORE</p>
+      </div>
     </div>
 
     {/* ===================== 4. THE ROAD CASE ===================== */}
@@ -205,7 +220,23 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
         <h2 id="ra-case-h" class="ra-h2">Packed for <span>the road</span></h2>
       </header>
       <div class="ra-casebox" data-ra-casebox>
-      <div class="ra-lid" aria-hidden="true"><span class="ra-lid-stencil">REVAMP · FRAGILE · THIS SIDE UP</span><i class="ra-latch ra-latch--l"></i><i class="ra-latch ra-latch--r"></i></div>
+      {/* the lid: a real flight case's, until it swings open */}
+      <div class="ra-lid" aria-hidden="true">
+        <i class="ra-corner ra-corner--tl"></i><i class="ra-corner ra-corner--tr"></i><i class="ra-corner ra-corner--bl"></i><i class="ra-corner ra-corner--br"></i>
+        <span class="ra-lid-handle"></span>
+        <p class="ra-lid-name">RevAmp</p>
+        <p class="ra-lid-fragile"><span>Fragile</span><small>Handle with care · tubes inside</small></p>
+        <p class="ra-lid-up"><b>↑↑</b> This side up <b>↑↑</b></p>
+        <div class="ra-lid-label">
+          <p><em>From</em> RevAudio</p>
+          <p><em>To</em> your DAW</p>
+          <p><em>Contents</em> 1 amp · 2 cabs · 16 pedals</p>
+        </div>
+        <span class="ra-sticker ra-sticker--a">ALL ACCESS</span>
+        <span class="ra-sticker ra-sticker--b">70 PRESETS</span>
+        <span class="ra-sticker ra-sticker--c">CREW</span>
+        <i class="ra-latch ra-latch--l"></i><i class="ra-latch ra-latch--r"></i>
+      </div>
       <div class="ra-flight">
         {CASE.map((c) => (
           <article class="ra-bay">

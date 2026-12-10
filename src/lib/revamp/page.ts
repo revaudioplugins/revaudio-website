@@ -389,13 +389,26 @@ export function initRevamp(root: HTMLElement) {
     }
   }
   // pedals drop onto the board, the case lid swings open, as each comes into view
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.25 });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.08 });
   [rail, shelf, $('[data-ra-casebox]')!, ...$$('.ra-paper')].forEach((x) => io.observe(x));
   $$('.ra-pedal').forEach((p, i) => p.style.setProperty('--d', `${(i % 9) * 70}ms`));
   // the cables are laid once the pedals have landed (the drop moves them while it runs)
   rail.addEventListener('animationend', () => drawCables());
   // the gaffer tape slaps on as it comes into view
-  $$('[data-ra-gaff]').forEach((x) => io.observe(x));
+  $$('[data-ra-brk]').forEach((x) => io.observe(x));
+  // the footswitches: stomp them; all three lit throws picks
+  const fss = $$<HTMLButtonElement>('[data-ra-fs]');
+  fss.forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    if (motion()) b.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(3px) scale(.98)' }, { transform: 'none' }], { duration: 140 });
+    if (on && fss.every((x) => x.getAttribute('aria-pressed') === 'true')) pickBurst(b);
+  }));
+  // they light in turn as the row arrives
+  new IntersectionObserver((es, o) => es.forEach((e) => {
+    if (!e.isIntersecting) return; o.disconnect();
+    fss.forEach((b, i) => setTimeout(() => b.setAttribute('aria-pressed', 'true'), motion() ? 350 + i * 320 : 0));
+  }), { threshold: 0.6 }).observe($('[data-ra-fsrow]')!);
 
   paintDyno();
 }
