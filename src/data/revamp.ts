@@ -28,6 +28,18 @@ export const revamp = {
   presetCount: 70, // Presets.h on main ba7b355 (66 + the four v0.56.0 METAL chug presets); sync.py prints it
 };
 
+/** The hero's two keys. Pre-open both lead to the launch email (the trial gate needs the licence worker's
+ *  DL_PLUGINS.revamp, the buy key a Paddle price + a plugins.ts entry); they go live with the phase. */
+export function keys() {
+  const trialLive = revamp.phase !== 'preopen';
+  const buyLive = revamp.phase === 'released' && !!revamp.paddlePriceId && revamp.priceUsd != null;
+  const price = revamp.priceUsd != null ? `$${revamp.priceUsd}` : null;
+  return {
+    trial: { live: trialLive, label: 'Start your free trial', sub: trialLive ? `${revamp.trialDays} days · full version · no card` : `${revamp.trialDays} days free · opens at launch` },
+    buy: { live: buyLive, label: buyLive ? `Buy now · ${price}` : 'Buy now', sub: buyLive ? 'One-time · yours to keep' : 'Price at launch' },
+  };
+}
+
 export const onceUrl = () => site.downloadGate.workerUrl + '/form-once';
 
 /** The page's one ask while pre-open (the widebeam.ts askFor('preopen') words, for RevAmp). */

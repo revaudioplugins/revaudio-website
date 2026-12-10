@@ -12,7 +12,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RaPedal from '../components/revamp/RaPedal.astro';
-import { revamp, ask, hero, sketchNote, PEDALS, DEFAULT_BOARD, BOARD_SLOTS, AMP_KNOBS, RIFFS, CASE, onceUrl } from '../data/revamp';
+import { revamp, keys, ask, hero, sketchNote, PEDALS, DEFAULT_BOARD, BOARD_SLOTS, AMP_KNOBS, RIFFS, CASE, onceUrl } from '../data/revamp';
 import presets from '../data/revamp-presets.json';
 import '../styles/revamp.css';
 
@@ -25,6 +25,7 @@ const box = (x: number, y: number, w: number, h: number) => `left:${pct(x, W)};t
 const knobBg = (x: number) => `background-size:${((W / KNOB_D) * 100).toFixed(3)}% ${((H / KNOB_D) * 100).toFixed(3)}%;background-position:${((x / (W - KNOB_D)) * 100).toFixed(4)}% ${((KNOB_Y / (H - KNOB_D)) * 100).toFixed(4)}%`;
 const dialOf = (k: (typeof AMP_KNOBS)[number]) => ((k.def - k.range[0]) / (k.range[1] - k.range[0])) * 10;
 
+const k = keys();
 const board = DEFAULT_BOARD.map((id) => PEDALS.find((p) => p.id === id)!);
 const shelf = PEDALS.filter((p) => !DEFAULT_BOARD.includes(p.id));
 const sets = presets.sets as { set: string; presets: { name: string; desc: string }[] }[];
@@ -49,6 +50,35 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
           ))}
         </h1>
         <p class="ra-sub">{hero.sub}</p>
+        {/* the two keys: real once the phase allows (src/data/revamp.ts keys()); pre-open they lead to the launch email */}
+        <div class="ra-keys" data-phase={revamp.phase}>
+          {k.trial.live ? (
+            <button type="button" class="rv-btn rv-btn--lg rv-btn--stack ra-key-trial"
+              data-trial-gate-open data-plugin-name={revamp.name} data-plugin-slug={revamp.slug}>
+              <span class="rv-btn__label">{k.trial.label}</span><span class="rv-btn__sub">{k.trial.sub}</span>
+            </button>
+          ) : (
+            <a class="rv-btn rv-btn--lg rv-btn--stack ra-key-trial" href="#last-call">
+              <span class="rv-btn__label">{k.trial.label}</span><span class="rv-btn__sub">{k.trial.sub}</span>
+            </a>
+          )}
+          {k.buy.live ? (
+            <div class="ra-key-buy">
+              <button type="button" class="rv-btn rv-btn--lg rv-btn--ghost rv-btn--stack" data-add-to-cart data-cart-open
+                data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>
+                <span class="rv-btn__label">{k.buy.label}</span><span class="rv-btn__sub">{k.buy.sub}</span>
+              </button>
+              <button type="button" class="ra-addcart" data-add-to-cart data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>+ Add to cart</button>
+            </div>
+          ) : (
+            <div class="ra-key-buy">
+              <span class="rv-btn rv-btn--lg rv-btn--ghost rv-btn--stack is-soon" aria-disabled="true">
+                <span class="rv-btn__label">{k.buy.label}</span><span class="rv-btn__sub">{k.buy.sub}</span>
+              </span>
+              <span class="ra-addcart is-soon" aria-disabled="true">+ Add to cart · at launch</span>
+            </div>
+          )}
+        </div>
       </header>
 
       <div class="ra-ampwrap">
@@ -113,8 +143,8 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
     </section>
 
 
-    <div class="ra-band " aria-hidden="true" data-ra-band>
-      <div class="ra-band-track">{[0, 1].map(() => <span>{['LOUD', 'WORN', 'ALIVE', '16 PEDALS', '2 CABS', '70 PRESETS', 'ONE AMP'].map((w, i) => <b class={i % 2 ? 'is-fill' : ''}>{w}</b>)}</span>)}</div>
+    <div class="ra-gaff " aria-hidden="true" data-ra-gaff>
+      <p class="ra-gaff-tape">Loud · worn · alive</p>
     </div>
 
     {/* ===================== 2. THE GARAGE ===================== */}
@@ -144,8 +174,8 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
     </section>
 
 
-    <div class="ra-band ra-band--rev" aria-hidden="true" data-ra-band>
-      <div class="ra-band-track">{[0, 1].map(() => <span>{['STOMP IT', 'DRAG IT', 'CHAIN IT', 'CRANK IT'].map((w, i) => <b class={i % 2 ? 'is-fill' : ''}>{w}</b>)}</span>)}</div>
+    <div class="ra-gaff ra-gaff--rev" aria-hidden="true" data-ra-gaff>
+      <p class="ra-gaff-tape">Stomp it · drag it · crank it</p>
     </div>
 
     {/* ===================== 3. THE SETLIST ===================== */}
@@ -175,8 +205,8 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
     </section>
 
 
-    <div class="ra-band ra-band--gold" aria-hidden="true" data-ra-band>
-      <div class="ra-band-track">{[0, 1].map(() => <span>{['ONE MORE SONG', 'ENCORE', 'ONE MORE SONG', 'ENCORE'].map((w, i) => <b class={i % 2 ? 'is-fill' : ''}>{w}</b>)}</span>)}</div>
+    <div class="ra-gaff ra-gaff--gold" aria-hidden="true" data-ra-gaff>
+      <p class="ra-gaff-tape">One more song!</p>
     </div>
 
     {/* ===================== 4. THE ROAD CASE ===================== */}

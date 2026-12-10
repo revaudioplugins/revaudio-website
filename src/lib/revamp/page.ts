@@ -392,16 +392,10 @@ export function initRevamp(root: HTMLElement) {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.25 });
   [rail, shelf, $('[data-ra-casebox]')!, ...$$('.ra-paper')].forEach((x) => io.observe(x));
   $$('.ra-pedal').forEach((p, i) => p.style.setProperty('--d', `${(i % 9) * 70}ms`));
-  // the bands lean into the scroll
-  let lastY = scrollY, lean = 0;
-  const bands = $$('[data-ra-band]');
-  const tickBands = () => {
-    const v = scrollY - lastY; lastY = scrollY;
-    lean += (Math.max(-14, Math.min(14, v * 0.5)) - lean) * 0.12;
-    bands.forEach((b) => b.style.setProperty('--lean', `${lean.toFixed(2)}deg`));
-    requestAnimationFrame(tickBands);
-  };
-  if (motion()) requestAnimationFrame(tickBands);
+  // the cables are laid once the pedals have landed (the drop moves them while it runs)
+  rail.addEventListener('animationend', () => drawCables());
+  // the gaffer tape slaps on as it comes into view
+  $$('[data-ra-gaff]').forEach((x) => io.observe(x));
 
   /* ---------------- the launch form (the house /form-once contract, src/lib/widebeam/capture.ts) ---------------- */
   const form = $<HTMLFormElement>('[data-ra-form]')!, status = $('[data-ra-status]')!;
