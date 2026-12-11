@@ -33,6 +33,14 @@ this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap i
   2.2 s -> menu, one power-on, no line; a fast load + wheel at 0.6 s -> one power-on. Christmas (Date faked to 12-15):
   the soft roll 4 under the counter; an arrival from /about (logo) -> the present, no counter under it, line at 1.6 s.
   Late module + whole-page scroll: 10/10 reveal items shown, no console errors but the local CF beacon. Tests 58/58.
+- LIVE since 2026-12-09 on Dan's push (`588fa2d`; Deploy 48346406347, Smoke 48346406098, Site watch 48347125567 green). Re-measured
+  live 12-11, Christmas on: line crisp at 2.15 s in WebKit 1141x636 (was 4.19 s); scripts aborted = the line shows.
+- Round 3 (Dan 2026-12-11: "yes move the dial up"): the cookie bar covered REVAUDIO on the dial for first-time visitors (all of it at
+  1141x636, with and without Christmas; not the Christmas strip alone). The counter's box is now the glass above the cookie bar
+  (`.th-ld` height from 100svh - nav - sale strip - 190 px). Measured 12 cases (1312x734, 1141x636, 1280x600, 1728x1000, 390x844,
+  375x667, Christmas on / off): REVAUDIO 24 px or more clear of the bar in all. WebKit laptop, offline and phone looked at. Tests 58/58
+  (57 on a first run, all on the re-run).
+- Next: five designs of the counter for Dan on a bench (a claude.ai page), his pick, then the bake.
 - To drop the counter and keep the fixes: delete the line `if (!H.classList.contains('xm-arrive')) H.classList.add('ld-on');`
   in `TempHero.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
 - Not checked: real Safari / a real iPhone, a real slow line, the live site (CSP header: the preview sends none).
