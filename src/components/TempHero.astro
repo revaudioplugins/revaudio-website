@@ -648,49 +648,59 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     --ck-delay: 900;
     --ck-dur: 460ms;
     --ck-travel: 16px;
+    --ck-measure: 160ch;
+    --ck-key-fill: 0;
+    --ck-sides: 1;
+    --ck-head-font: var(--font-display);
+    --ck-align: left;
+    --ck-keys-flow: column;
   }
   /* ── end of the bench block ── */
   .th-ck { position: absolute; z-index: 2; left: var(--ck-x); bottom: var(--ck-y); width: var(--ck-w); translate: -50% var(--ck-travel);
     display: grid; grid-template-columns: var(--ck-cols); align-items: center; gap: var(--ck-gap); padding: var(--ck-pad-y) var(--ck-pad-x);
-    font-size: calc(16px * var(--ck-scale)); text-align: left; cursor: default; opacity: 0;
+    font-size: calc(16px * var(--ck-scale)); text-align: var(--ck-align); cursor: default; opacity: 0;
     background: rgb(0 0 0 / var(--ck-bg)); border: var(--ck-line) solid var(--ww-ink); border-radius: var(--ck-radius);
+    border-width: var(--ck-line) calc(var(--ck-line) * var(--ck-sides));
     box-shadow: 0 0 calc(12px * var(--ck-glow)) var(--ww-glow), inset 0 0 18px rgb(0 0 0 / .35);
     transition: opacity var(--ck-dur) cubic-bezier(.22, 1, .36, 1), translate var(--ck-dur) cubic-bezier(.22, 1, .36, 1); }
   .th-ck[hidden] { display: none; }
   .th-ck.is-in { opacity: 1; translate: -50% 0; }
   .th.is-ck .th-down { opacity: 0; pointer-events: none; transition: opacity .3s; }
-  .ck-t { font: 400 var(--ck-title)/1 var(--font-display); letter-spacing: .08em; color: var(--ww-ink-hot); white-space: nowrap;
+  .ck-t { font: 400 var(--ck-title)/1 var(--ck-head-font); letter-spacing: .08em; text-transform: uppercase; color: var(--ww-ink-hot); white-space: nowrap;
     text-shadow: 0 0 calc(12px * var(--ck-glow)) var(--ww-glow-hot); }
   .ck-emoji { display: var(--ck-emoji); transform-origin: center bottom; }
   :global(html.motion-ok) .ck-emoji { animation: ck-wobble 2.4s ease-in-out infinite; }
   @keyframes ck-wobble { 0%, 100% { transform: rotate(0) scale(1); } 15% { transform: rotate(-12deg) scale(1.15); } 30% { transform: rotate(10deg) scale(1.1); }
     45% { transform: rotate(-8deg) scale(1.05); } 60% { transform: rotate(6deg) scale(1.02); } 75% { transform: rotate(-3deg) scale(1); } }
-  .ck-b { margin: 0; font: 400 var(--ck-text)/1.5 var(--ck-font); color: var(--ww-ink-text); text-wrap: pretty; }
+  .ck-b { margin: 0; max-width: var(--ck-measure); justify-self: var(--ck-align); font: 400 var(--ck-text)/1.5 var(--ck-font); color: var(--ww-ink-text);
+    text-wrap: pretty; }
   .ck-b em { font-style: italic; }
   .ck-pp { color: var(--ww-ink-hot); text-decoration: underline; text-underline-offset: 2px; }
   .ck-pp:hover, .ck-pp:focus-visible { color: var(--ww-ink-text); }
   .ck-short { display: none; }
-  .ck-keys { display: flex; gap: var(--ck-keys-gap); align-items: center; }
-  /* the two keys: the same size and strength, outlined in the channel's light; the one under the hand or the focus in inverse video,
-     like the menu's lit ALL key */
+  .ck-keys { display: grid; grid-auto-flow: var(--ck-keys-flow); grid-auto-columns: minmax(0, 1fr); gap: var(--ck-keys-gap); align-items: center; justify-self: var(--ck-align); }
+  /* the two keys: the same width, size and strength, outlined (or both filled) in the channel's light; the one under the hand or the
+     focus in inverse video, like the menu's lit ALL key */
   .ck-key { appearance: none; cursor: pointer; min-height: var(--ck-key-h); padding: 0 var(--ck-key-px); border: 0; border-radius: var(--ck-radius);
-    background: transparent; color: var(--ww-ink-hot); font: 400 var(--ck-key-fs)/1 var(--font-display); letter-spacing: .06em;
+    background: color-mix(in srgb, var(--ww-ink-hot) calc(var(--ck-key-fill) * 100%), transparent);
+    color: color-mix(in srgb, var(--ww-ink-on) calc(var(--ck-key-fill) * 100%), var(--ww-ink-hot)); font: 400 var(--ck-key-fs)/1 var(--ck-head-font); letter-spacing: .06em;
     text-transform: uppercase; white-space: nowrap; box-shadow: inset 0 0 0 1.5px var(--ww-ink), 0 0 calc(10px * var(--ck-glow)) var(--ww-glow);
     transition: color 120ms ease, background-color 120ms ease, box-shadow 160ms ease; }
   .ck-key:is(:hover, :focus-visible, .is-pressed) { color: var(--ww-ink-on); background: var(--ww-ink-hot);
-    box-shadow: 0 0 0 1px var(--ww-ink-hot), 0 0 calc(22px * var(--ck-glow)) var(--ww-glow-hot); }
+    box-shadow: 0 0 0 1px var(--ww-ink-hot), 0 0 calc(22px * var(--ck-glow)) var(--ww-glow-hot); filter: brightness(1.12); }
   .ck-key:focus-visible { outline: 2px solid var(--ww-ink-hot); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { .th-ck { transition: none; } }
   /* phones and narrow windows: stacked, today's short line, keys for a thumb; the box owns the foot of the screen while it is up, as
      the bar does today (the cart button steps aside) */
   @media (max-width: 860px) {
     .th { --ck-cols: 1fr; --ck-gap: 0.6em; }
-    .ck-keys .ck-key { flex: 1; }
+    .th-ck { padding-inline: min(var(--ck-pad-x), 1.25em); }
+    .ck-keys { justify-self: stretch; grid-auto-flow: column; }
   }
   @media (max-width: 720px) {
     .ck-full { display: none; }
     .ck-short { display: inline; }
-    .ck-key { min-height: max(var(--ck-key-h), 48px); }
+    .ck-key { min-height: max(var(--ck-key-h), 48px); padding: 0 min(var(--ck-key-px), 0.8em); }
     :global(html:has(.th-ck.is-in) .cart-fab) { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
   }
 </style>
