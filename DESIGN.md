@@ -459,16 +459,21 @@ reads through the hero and the translucent footer; solid section panels cover it
 
 ## 6. Motion
 
-**The home TV's loading stage** (Dan's pick 2026-12-08, look 2 of five, "I like the rev counter";
-`TempHero.astro`): until the line can tune in, the glass shows a rev counter in the TV's own ink with
-REVAUDIO on its face, drawn by the page itself. The needle rests 0.5 s (a quick visit never sees it
-move), idles with a small tremble, climbs as the type and then the code land, and kisses the redline as
-the tube comes on; the pilot LED blinks amber until then. Never a spinner or a percentage. The line
-never waits more than 5 s for the code, or past a failed script: it shows from the page itself, with
-the cabinet and the menu working without the scripts. Offline before the code: the needle drops to 0,
-CHECK CONNECTION, a Retry, and the page carries on by itself when the connection is back. The cabinet
-is never a bare rectangle: a 2 KB soft copy rides in the page until the real one lands. Pins to look
-at it on a fast line: `?ld=slow`, `?ld=offline`, `?ld=plain`.
+**The home TV's loading stage** (Dan's pick 2026-12-08, the rev counter; then RevLimiter's own gauge, tuned and
+approved by him on the bench https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT, 2026-12-13; `TempHero.astro`): the
+TV frame comes first, alone; then RevLimiter's real gauge (the plugin's own pictures) shows on the glass, drawn
+through the TV's pixels, centred, 62% of the visible glass high. Its needle does the plugin's opening sweep, climbs
+as the type and then the code land, and goes to the red when everything is in; the gauge breaks up in blocks, the
+tube switches on (on the glass alone) and the line tunes in. A page that is ready before the gauge's turn goes from
+the frame straight to the switch-on, so a quick visit never waits for it. The pilot LED blinks amber until then.
+Never a spinner or a percentage. The line never waits more than 5 s for the code, or past a failed script: it shows
+from the page itself, with the cabinet and the menu working without the scripts. Offline before the code: the
+needle falls to 0, RevLimiter's check engine lamp blinks, the glass dims, "Connection lost" with a Retry, and the
+page carries on by itself when the connection is back. The cookie bar waits for the line. The cabinet is never a
+bare rectangle: a 2 KB soft copy rides in the page until the real one lands. The gauge's numbers in
+`TempHero.astro` are Dan's bench save as it is: change them on the bench and bake the new save, never by hand. A
+browser without AVIF gets no gauge (the frame, then the switch-on). Pins to look at it on a fast line: `?ld=slow`,
+`?ld=offline`, `?ld=plain`.
 
 Canon = the crane door (`BuyButtonCrane.astro`): physics, feedback only, in the page. Its entrance
 surprises (Dan 2026-12-07, "the door should drop faster, it should surprise us"; his pick of four drops

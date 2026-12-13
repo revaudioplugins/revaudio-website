@@ -139,8 +139,12 @@
       initGoogleAds();
     } else {
       denyGoogle();
-      // No decision yet: show the banner once the page settles.
-      if (stored !== 'declined') setTimeout(showBanner, 800);
+      // No decision yet: show the banner once the page settles. Under the home TV's loading stage (TempHero.astro,
+      // window.__thLd) it would lie over the gauge's foot: it comes 0.9 s after the TV's headline, by 12 s at the latest.
+      var ld = window.__thLd, once = false, show = function () { if (!once) { once = true; showBanner(); } };
+      if (stored === 'declined') {}
+      else if (ld && ld.stage && ld.line) { ld.line.then(function () { setTimeout(show, 900); }); setTimeout(show, 12000); }
+      else setTimeout(showBanner, 800);
     }
 
     var acceptBtn = document.getElementById('cookie-accept');

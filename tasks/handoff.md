@@ -2,7 +2,8 @@
 
 Claim: OPEN 2026-12-08, "RevAudio loading page options" [ac62ee]. Files: `src/components/TempHero.astro`, `src/components/WordWall.astro`
 (the boot only: power-on, the art loader, the no-script frame), `src/layouts/BaseLayout.astro` (one inline head line: a script-failure flag),
-this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap intended, rebase at push.
+this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its start only), `src/pages/index.astro` (two inline lines),
+`src/lib/loading-stage.ts`, `src/lib/revlimiter-gauge.js`, `src/assets/loading-gauge/`, `DESIGN.md` §6 (the loading paragraph). Gil's Christmas skin (`ca9927e` and before) is on main: no overlap intended, rebase at push.
 - Dan, 12-08: five looks for the loading stage on https://claude.ai/artifact/ApSQRZx7jC66i6QQHxAaFw; his pick: "I like the rev counter"
   (look 2). Held, not answered: the offline page for returning visitors (a service worker) and look 3's LINK lamp.
 - Measured on live (Chrome 1312x734): the glass is empty brown with no cabinet at 1.0 s, the line tunes in from ~2.5 s; scripts
@@ -42,14 +43,35 @@ this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap i
   (57 on a first run, all on the re-run).
 - Benches (Dan 2026-12-11): five designs of the counter (https://claude.ai/artifact/Wki9YZvpZWjc4eH1v1boiq); then Dan asked for the real
   RevLimiter gauge, pixelated as part of the TV, with RevLimiter's own needle: the TV frame first, then the gauge, the switch-on only inside the
-  frame. Bench: https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT (his settings save into its db doc `bench/dan`, still empty on 12-13).
+  frame. Bench: https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT (his settings save into its db doc `bench/dan`).
   Source, decisions, two review rounds and the bake notes: `~/workspace/revaudio/stages/04_website/output/2026-12-08-home-tv-loading.md`
   (round 3). No site file changed for it.
-- Next: Dan tunes and approves the gauge on that bench, then the bake (`TempHero.astro` + `WordWall.astro`, `DESIGN.md` §6, tests), then
-  his push (it carries `c464452` too).
-- To drop the counter and keep the fixes: delete the line `if (!H.classList.contains('xm-arrive')) H.classList.add('ld-on');`
-  in `TempHero.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
-- Not checked: real Safari / a real iPhone, a real slow line, the live site (CSP header: the preview sends none).
+- Round 4, the bake (Dan 2026-12-13, "Approve this gauge", pressed on the bench; `bench/dan` version 29, `ok` 08:23:30Z, re-read at
+  the commit): his save goes into `TempHero.astro` as it is (`P`, checked equal: the bench's "Sharp" look, face marks 85, centred, his
+  order = the gauge, then the switch-on), drawn by `src/lib/revlimiter-gauge.js` (the bench's `src/engine.js`, byte for byte, inlined
+  into the page) from RevLimiter's own pictures: 512 px cuts in `src/assets/loading-gauge/`, 66 KB (ring + ticks AVIF, the rest WebP;
+  closer to the bench than a 124 KB all-WebP set: mean 1.8 of 255 off, at most 12). The frame alone first (`html.ld-fr` once the sharp
+  cabinet is in, 600 ms cap), the gauge in a canvas inside `.ww-screen` (under the TV's lines), the needle's sweep, the climb, the red,
+  the kick, the break-up in blocks, then WordWall's power-on at once (the 120 ms wait only without the stage) and the line at 0.92 of
+  it. A page ready before the gauge's turn: the frame, then the switch-on. `src/lib/loading-stage.ts` decides the stage and sends for
+  the pictures from the head (`STAGE_ART`, ahead of the stylesheets) and before the TV (`STAGE_START`), both from `index.astro`. The
+  cookie bar waits for the line (+0.9 s, 12 s cap). Without AVIF: no gauge. `c464452`'s box rule is gone (the gauge sits in the glass).
+- Checks (production build on :8942, Chrome 1312x734 unless noted): the bench beside the site with the needle at the same spot, the same
+  glass box to the pixel at 1141x636 (Chrome + WebKit) and 390x844, 1.2-1.3 of 255 off on average, 94-99% of the visible differences
+  the site's snow: https://claude.ai/artifact/4oEQMHQmw2DwkKPiDHDZkZ (pictures in
+  `~/Pictures/project-renders/revaudio/2026-12-13-gauge-bench-vs-site/`). Fast line: no gauge, line at 1.78-1.87 s (live 1.80-1.92).
+  200 KB/s: frame 1.4 s, gauge 1.9 s, line 4.7-5.3 s (live 4.1-4.2). 50 KB/s: gauge 6.3 s, the plain line at the 5 s cap, ~7.9 s (live
+  7.3-7.8). CPU x4 + 200 KB/s, 6 runs each: page ready +0.2 s with the gauge. One gauge frame: 10 ms (laptop 2x), 30-36 ms at CPU x4.
+  Looked at: films of a 200 KB/s load, offline mid-gauge, reduced motion, phone 390x844, a resize, a wheel before and after the code,
+  the three pins, a blocked ring picture (no gauge), a blocked module (plain line), `#plugins`, a Christmas arrival, WebKit fast and
+  `?ld=slow`; no page errors. Tests smoke + sale-bundle-tv: 57/58 on the first run (mobile-safari, Black Friday "Add all" on
+  /plugins: the 10%-off popup, armed 2 s after load and opened by the scroll past 35%, covered the button under load; no gauge on
+  /plugins), then that file 12/12 (x3).
+- Next: Dan's push to main (it carries `c464452` + `b3507fd` too). Then: keep or delete the bench.
+- To drop the gauge and keep the fixes: in `src/lib/loading-stage.ts` (`STAGE_START`) delete `H.classList.add('ld-on');`, and the
+  `STAGE_ART` line in `index.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
+- Not checked: Dan's own Safari (at his 115% zoom: does the canvas follow it), a real iPhone, a real slow line, the live site (CSP
+  header: the preview sends none).
   Not built: the offline helper file (a service worker; Dan's answer owed), look 3's LINK lamp, the site-wide
   "You're offline" strip (deferred).
 

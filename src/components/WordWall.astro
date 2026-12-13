@@ -1471,7 +1471,8 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       wall.dataset.wwPower = 'powering';
       window.setTimeout(() => (wall.dataset.wwPower = 'on'), 750);
     };
-    // the home's loading stage (TempHero.astro, window.__thLd): the tube comes on once its rev counter hits the redline;
+    // the home's loading stage (TempHero.astro, window.__thLd): the tube comes on the moment the stage hands over (its
+    // gauge gone, or straight from the frame on a quick page), not 120 ms later: the stage times the line by it;
     // a line the page put up by itself (html.th-plain: the scripts came late) gets no power-on under it
     const ld = document.documentElement.classList.contains('th-on') ? (window as any).__thLd as { hold: Promise<void> } | undefined : undefined;
     if (document.documentElement.classList.contains('th-plain')) {
@@ -1485,7 +1486,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
         io.disconnect();
         (ld?.hold ?? Promise.resolve()).then(() => {
           if (document.documentElement.classList.contains('th-plain')) { wall.dataset.wwPower = 'on'; return; } // (the ?ld=plain pin)
-          window.setTimeout(powerOn, 120);
+          if (ld) powerOn(); else window.setTimeout(powerOn, 120);
           window.setTimeout(warm, 1200); // the other windows, once the tube is lit
         });
       }, { rootMargin: '0px 0px -20% 0px' }).observe(wall);
@@ -2511,9 +2512,8 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     background: radial-gradient(circle at 40% 35%, #d2f7df 0 18%, #4fbf82 45%, var(--emerald) 100%);
     box-shadow: 0 0 6px 1px rgba(79, 191, 130, 0.75), 0 0 16px 3px rgba(79, 191, 130, 0.3);
   }
-  /* the home's loading stage (TempHero.astro): the glass dim under the rev counter, the pilot LED amber and blinking,
-     until the counter hits the redline and the tube comes on */
-  :global(html.ld-on:not(.ld-go)) .ww:not([data-ww-power='powering']) .ww-screen-glow { opacity: 0.3; }
+  /* the home's loading stage (TempHero.astro, which also sets the glass's light under its gauge): the pilot LED amber
+     and blinking until the tube comes on */
   :global(html.ld-on:not(.ld-go)) .ww .ww-frame-led {
     background: radial-gradient(circle at 40% 35%, #ffe2b0 0 18%, #f0a23a 50%, #8a4d10 100%);
     box-shadow: 0 0 6px 1px rgba(240, 162, 58, 0.7);

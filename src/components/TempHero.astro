@@ -8,29 +8,24 @@
 // and closing it changes the channel.
 // Not where the garage plays (html.ho-on: its walk ends on the TV), high contrast (the plain list), a link straight
 // to a plugin (?plugin= / ?cat= / #...), or a page that opens already scrolled.
-// Taking it off = <WordWall /> again in src/pages/index.astro (and the TempHero import).
+// Taking it off = <WordWall /> again in src/pages/index.astro (and the TempHero import, and STAGE_START there).
 //
-// The loading stage (Dan's pick 2026-12-08, look 2 of five on https://claude.ai/artifact/ApSQRZx7jC66i6QQHxAaFw): until
-// the line can tune in, the glass shows a rev counter with REVAUDIO on its face, drawn by the page itself (no file to
-// wait for). Its needle rests for 0.5 s (a quick visit never sees it move), idles with a tremble, and climbs as each
-// part lands: the type, then the code; it kisses the redline as the tube comes on. The line never waits more than 5 s
-// for the code, or past a failed script: then it shows from the page itself, without the tune-in, and "scroll for the
-// plugins" works from the inline script (html.th-plain). Offline before the code: the needle drops to 0, CHECK
-// CONNECTION, a Retry, and the page reloads by itself when the connection is back. Reduced motion: the face, still.
-// Pins for a look on a fast line: ?ld=slow (the code at 3.5 s, the tube at 6.5 s), ?ld=offline, ?ld=plain.
-const ticks: string[] = [];
-for (let r = 0; r <= 8; r += 0.5) {
-  const a = ((-120 + r * 30) * Math.PI) / 180, big = r % 1 === 0, r1 = big ? 66 : 70;
-  const p = (R: number) => [100 + R * Math.sin(a), 100 - R * Math.cos(a)].map((v) => v.toFixed(1));
-  const [x1, y1] = p(r1), [x2, y2] = p(78);
-  ticks.push(`<line class="th-tk${r >= 7 ? ' is-red' : ''}${big ? ' is-big' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
-  if (big) { const [tx, ty] = p(55); ticks.push(`<text class="th-num" x="${tx}" y="${(+ty + 4).toFixed(1)}">${r}</text>`); }
-}
-const arc = (r0: number, r1: number, R: number) => {
-  const pt = (r: number) => { const a = ((-120 + r * 30) * Math.PI) / 180; return `${(100 + R * Math.sin(a)).toFixed(1)} ${(100 - R * Math.cos(a)).toFixed(1)}`; };
-  return `M${pt(r0)} A${R} ${R} 0 0 1 ${pt(r1)}`;
-};
-const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
+// The loading stage (Dan's pick 2026-12-08: the rev counter, look 2 of five on
+// https://claude.ai/artifact/ApSQRZx7jC66i6QQHxAaFw; then his gauge, tuned and approved on the bench
+// https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT, 2026-12-13). In his order: the TV frame first, alone; then
+// RevLimiter's own gauge on the glass, drawn through the TV's pixels (src/lib/revlimiter-gauge.js, the bench's code as
+// it is, with his settings below), while the page is still on its way: its needle does the plugin's opening sweep,
+// climbs as each part lands (the type, then the code) and goes to the red when everything is in; the gauge breaks up
+// in blocks, the tube switches on (WordWall's power-on, on the glass only) and the line tunes in 0.92 of the way into
+// it. A page that is ready before the gauge's turn goes from the frame straight to the switch-on. The stage is
+// decided, and its pictures sent for, before the TV is in the page (src/lib/loading-stage.ts, from index.astro).
+// The line never waits more than 5 s for the code, or past a failed script: then it shows from the page itself,
+// without the tune-in, and "scroll for the plugins" works from the inline script (html.th-plain). Offline before the
+// code: the needle drops to 0, RevLimiter's check engine lamp blinks, a Retry, and the page reloads by itself when the
+// connection is back. Reduced motion: the same order, nothing moving. The cookie bar waits for the line
+// (CookieBanner.astro). Pins for a look on a fast line: ?ld=slow (the code at 3.5 s, the line ready at 6.5 s),
+// ?ld=offline, ?ld=plain.
+import gaugeCode from '../lib/revlimiter-gauge.js?raw';
 ---
 
 <div class="th" data-temp-hero hidden>
@@ -44,77 +39,228 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
 </div>
 
 <div class="th-ld" data-th-ld>
-  <svg class="th-dial" viewBox="0 0 200 150" aria-hidden="true">
-    <Fragment set:html={dialFace} />
-    <text class="th-unit" x="100" y="80">RPM × 1000</text>
-    <text class="th-chk" x="100" y="80">● CHECK CONNECTION</text>
-    <text class="th-brand" x="102" y="146">REVAUDIO</text>
-    <g class="th-shake"><g class="th-ndl"><line class="th-ndl-glow" x1="100" y1="110" x2="100" y2="32" /><line x1="100" y1="110" x2="100" y2="32" /></g></g>
-    <circle class="th-hub" cx="100" cy="100" r="5" />
-  </svg>
+  <canvas class="th-ld-g" aria-hidden="true"></canvas>
   <p class="th-ld-say" role="status" hidden>Connection lost. RevAudio carries on by itself when you're back. <button type="button" class="th-ld-retry">Retry</button></p>
 </div>
 
 <script is:inline>
-  // before the first paint (the TV's menu never shows under the line first); after HomeOpening's gate, which sets ho-on
+  // before the first paint (the TV's menu never shows under the line first). The stage itself was decided before the
+  // TV (src/lib/loading-stage.ts: html.th-on, and html.ld-on unless a Christmas arrival plays)
   (function () {
     var H = document.documentElement, q = location.search;
-    if (H.classList.contains('ho-on') || H.classList.contains('hc') || location.hash || /[?&](plugin|cat)=/.test(q)) return;
-    H.classList.add('th-on');
+    if (!H.classList.contains('th-on')) return;
 
-    // the loading stage (see the top of this file): window.__thLd is read by this file's module and WordWall's
+    // the loading stage (see the top of this file): window.__thLd is read by this file's module, WordWall's and the
+    // cookie bar's
     var box = document.querySelector('[data-th-ld]'), th = document.querySelector('[data-temp-hero]');
-    if (!box || !th) return;
+    var wall = box && box.closest('.ww'), glass = wall && wall.querySelector('.ww-screen'), cv = box && box.querySelector('.th-ld-g');
+    if (!box || !th || !wall || !glass || !cv) { H.classList.remove('ld-on'); return; }
     var pin = (q.match(/[?&]ld=(slow|offline|plain)\b/) || [])[1] || '';
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var t0 = Date.now(), type = false, code = false, gone = false, failed = false, plain = false, redlined;
-    var hold = new Promise(function (r) { redlined = r; });
+    var stage = H.classList.contains('ld-on');
+    var t0 = performance.now(), clock = function () { return performance.now() - t0; };
+
+    // Dan's gauge, word for word as he approved it on the bench (its db doc bench/dan, version 29, 2026-12-13 08:23 UTC):
+    // the Sharp look, face marks 85, in the middle of the glass a visitor sees. order 'a' = the gauge, then the
+    // switch-on (the bench's swapped order is not built here). ms: fa frame alone, ff frame fades in, ti gauge tunes in,
+    // min gauge stays, on the switch-on (= WordWall's ww-scr-on, 700 ms: they change together), spd the needle
+    var P = {"after":0,"bn":50,"bri":105,"con":100,"dust":1,"fa":200,"ff":260,"fl":0,"fps":60,"gap":0,"gl":30,"marks":85,"min":0,"name":1,"nb":100,"num":1,"on":700,"order":"a","q":6,"red":1,"s":62,"scan":0,"see":0,"sl":45,"spd":450,"steps":0,"sweep":1,"ti":420,"tint":0,"tr":87,"x":0,"y":0};
+    var ff = still ? 0 : P.ff, ti = still ? 0 : P.ti, on = still ? 0 : P.on, kick = still ? 0 : P.spd * .55 + 200, aw = still ? 0 : 250;
+    var across = Math.round(260 * Math.pow(28 / 260, P.q / 100)), look = {}; // pixelation 0 to 100 -> pixels across the gauge
+    for (var k in P) look[k] = P[k];
+    look.steps = [0, 16, 12, 10, 8, 6, 5, 4, 3][P.steps];
+    var TUNE = [[48, .35], [32, .6], [22, .85], [14, 1], [9, 1], [5, 1], [3, 1], [2, 1]], AWAY = [[3, 1], [7, 1], [14, .8], [26, .5], [44, .2]];
+
+    var type = false, code = false, gone = false, failed = false, plain = false;
+    var ready = -1, fr = -1, g0 = -1, show = null, red = -1, out = -1, s0 = -1, drop = -1; // ms on this stage's clock
+    var redlined, lineUp, hold = new Promise(function (r) { redlined = r; }), line = new Promise(function (r) { lineUp = r; });
+    var at = function (fn, ms) { setTimeout(fn, Math.max(0, ms - clock())); }; // (timers, not frames: a tab in the back still gets its line)
+    var later = function (fn, ms) { var d = ms - clock(); if (d > 0) { setTimeout(fn, d); return true; } return false; };
     var say = box.querySelector('.th-ld-say');
-    var rpm = function (v) { box.style.setProperty('--ld-rpm', String(v)); };
-    var level = function () { if (!gone && !failed && box.classList.contains('is-idle')) rpm(code ? 4.2 : type ? 2.4 : 0.9); };
-    // the Christmas present (BaseLayout's xm-arrive) is the wait on an arrival from another page: no counter under it
-    if (!H.classList.contains('xm-arrive')) H.classList.add('ld-on');
-    setTimeout(function () { box.classList.add('is-idle'); level(); }, still ? 0 : 500);
-    var faces = Promise.all(['400 1em "Bebas Neue"', '400 1em Yellowtail'].map(function (f) {
-      try { return document.fonts.load(f).catch(function () {}); } catch (e) { return null; }
-    }));
-    faces.then(function () { type = true; level(); });
-    var out = function () {
-      H.classList.add('ld-go');
-      setTimeout(function () { H.classList.remove('ld-on', 'ld-go'); }, 450);
+    H.style.setProperty('--ld-ff', ff + 'ms');
+    // the glass's own light under the gauge (WordWall's glow): Dan's "screen light", in and out with the gauge
+    var glow = function (v, ms) { H.style.setProperty('--ld-gl-t', ms + 'ms'); H.style.setProperty('--ld-gl', String(v)); };
+    try {
+      Promise.all(['400 1em "Bebas Neue"', '400 1em Yellowtail'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+        .then(function () { type = true; });
+    } catch (e) {}
+
+    // 1. The frame, alone: the set (cabinet, glass, its glare) fades in once its sharp cabinet is decoded (the cut
+    //    WordWall's script picks, fetched from here: that script is part of what the stage covers), at the latest at
+    //    0.6 s on the soft one; then it stands alone
+    var frameIn = function () {
+      if (fr >= 0 || !stage) return;
+      fr = clock();
+      H.classList.add('ld-fr');
+      g0 = fr + ff + Math.max(P.fa, 34);
+      at(decide, g0);
     };
-    var later = function (fn, at) { var d = t0 + at - Date.now(); if (d > 0) { setTimeout(fn, d); return true; } return false; };
+    if (stage) {
+      setTimeout(frameIn, 600);
+      try {
+        var art = JSON.parse(wall.dataset.wwArt || '{}'), n = wall.dataset.wwFrame || '', roll = art.frame && art.frame[n];
+        var fe = wall.querySelector('.ww-frame');
+        var u = fe ? parseFloat(getComputedStyle(fe).paddingLeft) / parseFloat(getComputedStyle(wall).getPropertyValue('--wf-zl')) : NaN;
+        if (roll && u > 0) {
+          var need = roll.w * u * (devicePixelRatio || 1);
+          var c = roll.cuts.filter(function (x) { return x[0] >= need; })[0] || roll.cuts[roll.cuts.length - 1];
+          var put = function (url, next) {
+            var im = new Image(); im.src = url;
+            im.decode().then(function () {
+              wall.style.setProperty('--wf' + n + '-img', 'url(' + url + ')');
+              wall.style.setProperty('--wf' + n + '-sl', c[3] || '');
+              frameIn();
+            }, next);
+          };
+          put(c[1], function () { put(c[2], frameIn); }); // AVIF, or the WebP where it isn't decoded
+        }
+      } catch (e) {}
+    }
+
+    // the gauge's pictures (sent for before the TV: src/lib/loading-stage.ts): all of them in, or no gauge
+    var L = window.__thArt || {}, G = null, pics = false;
+    Promise.all(Object.keys(L).map(function (k) { return L[k].decode(); })).then(function () {
+      pics = Object.keys(L).length > 0;
+      if (g0 >= 0 && clock() >= g0) decide();
+    }, function () {});
+    var engine = function () {
+      if (!G && pics && window.__thGauge) { try { G = window.__thGauge(L); } catch (e) { pics = false; } }
+      return G;
+    };
+
+    // its place: Dan's size and place on the glass a visitor sees (the glass, down to the window's foot), in whole
+    // pixels of this screen (its density, at most 3)
+    var gm = null, drawn = '';
+    var geo = function () {
+      var r = glass.getBoundingClientRect(), d = devicePixelRatio || 1, R = Math.min(3, d);
+      var vh = Math.max(1, Math.min(r.height, innerHeight - (r.top + scrollY)));
+      var S = P.s / 100 * Math.min(vh, 1.29 * r.width), D = S * d;
+      var w = Math.max(1, Math.round(r.width * R)), h = Math.max(1, Math.round(r.height * R));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      gm = { cx: r.width * (.5 + P.x / 100), cy: vh * (.5 + P.y / 100), S: S, R: R, d: d, eff: D / Math.max(1, Math.round(D / across)) };
+      box.style.setProperty('--ld-vh', vh + 'px');
+      drawn = '';
+    };
+
+    // 2. The gauge, while the page is still on its way (a page that is ready by now goes from the frame to the
+    //    switch-on). Its pictures late: they ask again when they come
+    var decide = function () {
+      if (show !== null || gone || fr < 0) return;
+      if (ready >= 0) { show = false; at(switchOn, Math.max(ready, g0)); return; }
+      if (!engine()) return;
+      show = true;
+      g0 = Math.max(g0, clock());
+      glass.appendChild(cv); // in the glass, under the TV's lines, like everything the tube shows
+      geo();
+      H.classList.add('ld-g');
+      glow(P.sl / 100 * (failed ? .55 : 1), ti);
+      var w0 = innerWidth, d0 = devicePixelRatio;
+      addEventListener('resize', function () { if (innerWidth !== w0 || devicePixelRatio !== d0) { w0 = innerWidth; d0 = devicePixelRatio; geo(); } }); // (a phone's own bars come and go: no new size for that)
+      if (window.ResizeObserver) new ResizeObserver(function () { geo(); }).observe(glass);
+      requestAnimationFrame(paint);
+    };
+
+    // 3. Everything is in: the needle to the red; then the gauge breaks up and its light goes with it
+    var redline = function () {
+      red = Math.max(ready, g0 + ti + P.min);
+      out = red + kick;
+      at(function () { glow(0, aw); }, out);
+      at(switchOn, out + aw); // (once the gauge's last blocks are gone: a tube shrunk to a line shows no picture)
+    };
+
+    // 4. The tube switches on (WordWall's power-on, on the glass only) and the line tunes in 0.92 of the way into it
+    var switchOn = function () {
+      if (s0 >= 0) return;
+      s0 = clock();
+      H.classList.remove('ld-on', 'ld-fr', 'ld-g');
+      cv.remove();
+      redlined();
+      at(lineUp, s0 + on * .92);
+    };
+    // the stage stops where it is (the visitor went to the menu, or the line comes from the page itself)
+    var quit = function () {
+      if (s0 >= 0) return;
+      s0 = clock();
+      H.classList.add('ld-go');
+      setTimeout(function () { H.classList.remove('ld-on', 'ld-go', 'ld-fr', 'ld-g'); cv.remove(); }, 450);
+      redlined();
+      lineUp();
+    };
+
+    // the needle: where it wants to be, 0 to 1 over the whole scale ([value, straight there]), and a spring towards it
+    var needleAt = function (t) {
+      if (failed) return [0, still ? 1 : 0];
+      if (still) return [.08, 1];
+      var r = t - g0 - ti * .6;
+      if (P.sweep && r > 0 && r < 1200 && (red < 0 || t < red)) return [(1 - Math.cos(r / 1200 * 2 * Math.PI)) / 2, 1]; // the plugin's own opening sweep
+      if (r < 0) return [0, 1];
+      if (red >= 0 && t >= red) return [.95];
+      return [code ? .58 : type ? .42 : .08]; // (between the numbers, and never along the foot of the name)
+    };
+    var sp = null, last = 0;
+    var needle = function (t, ts) {
+      var w = needleAt(t), want = w[0];
+      if (!sp) sp = { v: want, d: 0, at: ts };
+      var dt = Math.min(.05, Math.max(.001, (ts - sp.at) / 1000)); sp.at = ts;
+      if (w[1]) { sp.d = (want - sp.v) / dt * .2; sp.v = want; }
+      else {
+        var W = 5600 / P.spd, z = 1 - .78 * P.bn / 100;
+        for (var i = 0; i < 4; i++) { var h = dt / 4; sp.d += (W * W * (want - sp.v) - 2 * z * W * sp.d) * h; sp.v += sp.d * h; }
+        sp.v = Math.max(-.03, Math.min(1.02, sp.v));
+      }
+      return sp.v;
+    };
+    var rnd = function (n) { var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+    // one picture a frame, while the stage is up (frames only paint: the order runs on the timers above)
+    var paint = function (ts) {
+      if (s0 >= 0 || !G) return;
+      requestAnimationFrame(paint);
+      var t = ts - t0, g = cv.getContext('2d'), a = 1, cell = 0, base = gm.S / gm.eff, s, i;
+      if (t < g0 || (out >= 0 && t > out + aw)) a = 0;
+      else if (t < g0 + ti) { s = TUNE.filter(function (b) { return b[0] > base * 1.3; }); i = Math.min(s.length - 1, Math.floor((t - g0) / ti * s.length)); if (s.length) { cell = s[i][0]; a = s[i][1]; } }
+      else if (out >= 0 && t > out) { s = AWAY.filter(function (b) { return b[0] > base * 1.2; }); i = Math.min(s.length - 1, Math.floor((t - out) / aw * s.length)); if (s.length) { cell = s[i][0]; a = s[i][1]; } }
+      if (!a) { if (drawn !== 'no') { g.clearRect(0, 0, cv.width, cv.height); drawn = 'no'; G.reset(); } return; }
+      var v = needle(t, ts);
+      var fps = Math.floor(ts / 1000 * P.fps), sig = still ? 'still|' + cell + '|' + failed : P.fps < 60 ? fps + '|' + cell : ''; // (reduced motion: one picture until something changes)
+      if (sig && drawn === sig) return;
+      drawn = sig || 'x';
+      var jig = still || failed ? 0 : P.tr / 100 * 1.3 * (Math.sin(ts / 1000 * 47) * .6 + Math.sin(ts / 1000 * 71 + 1) * .4); // the engine's shake
+      var dim = P.fl / 100 * (still ? 0 : .16 * rnd(Math.floor(ts / 70)) + (rnd(Math.floor(ts / 90) + 9) > .93 ? .28 : 0));
+      var fall = failed ? Math.min(1, (t - drop) / 600) : 0, f = ts - (last || ts); last = ts;
+      g.clearRect(0, 0, cv.width, cv.height);
+      G.draw(g, gm.cx * gm.R, gm.cy * gm.R, gm.S * gm.R, cell ? Math.max(5, gm.S / cell) : gm.eff, -135 + 270 * v + jig, look,
+        { light: (1 - dim) * (1 - .45 * fall), alpha: a, lamp: fall * (still || (t - drop) % 1600 < 1050 ? 1 : .12), dt: Math.min(.1, f / 1000), zoom: gm.R / gm.d });
+    };
+
     var ld = window.__thLd = {
-      hold: hold,
+      hold: hold, // the moment the tube may come on (WordWall)
+      line: line, // the moment the line may tune in (this file's module, the cookie bar)
+      stage: stage, // the stage plays (not under a Christmas arrival): the cookie bar waits for the line
       // the code is here (this file's module, first thing)
       code: function () {
         if (pin === 'slow' && later(ld.code, 3500)) return;
         if (pin === 'plain' || pin === 'offline') return; // (the pins play a script that never came)
         code = true;
         clearTimeout(cap);
-        if (failed) { failed = false; H.classList.remove('ld-fail'); say.hidden = true; box.classList.add('is-idle'); }
-        level();
+        if (failed) { failed = false; drop = -1; H.classList.remove('ld-fail'); say.hidden = true; if (show) glow(P.sl / 100, 0); }
       },
-      // the line is ready to tune in: the needle to the redline, the tube on, the counter out
-      // (returns the moment the tube may come on: the line waits for it)
+      // the line is ready to tune in: everything is in (returns the moment the line may tune in)
       go: function () {
-        if (pin === 'slow' && later(ld.go, 6500)) return hold;
+        if (pin === 'slow' && later(ld.go, 6500)) return line;
         if (pin === 'plain' || pin === 'offline') return new Promise(function () {}); // (as if the code never came)
-        if (gone || failed) return hold;
-        gone = true;
-        if (still || !H.classList.contains('ld-on') || Date.now() - t0 < 500) { out(); redlined(); return hold; }
-        box.classList.remove('is-idle');
-        rpm(7.6);
-        setTimeout(redlined, 200);
-        setTimeout(out, 260);
-        return hold;
+        if (ready >= 0 || gone || failed) return line;
+        ready = clock();
+        if (!stage) switchOn();
+        else if (show === true) redline();
+        else if (show === null && g0 >= 0 && clock() >= g0) decide(); // (its pictures still out: no gauge now)
+        return line;
       },
-      // the visitor went to the menu before the line came: the counter out at once, the tube free to come on
+      // the visitor went to the menu before the line came: the stage out at once, the tube free to come on
       drop: function () {
         clearTimeout(cap);
         if (failed) { failed = false; H.classList.remove('ld-fail'); say.hidden = true; }
-        if (!gone) { gone = true; out(); }
-        redlined();
+        gone = true;
+        quit();
       }
     };
     // the code is late (5 s) or a script failed: the line from the page itself, the cabinet as without scripts, and
@@ -123,8 +269,7 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
       if (code || gone || failed || plain) return;
       plain = gone = true;
       H.classList.add('th-plain');
-      out();
-      redlined();
+      quit();
       th.hidden = false;
       th.classList.add('is-crisp');
       var w = document.querySelector('[data-wordwall]');
@@ -157,15 +302,18 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
     };
     var cap = setTimeout(toPlain, pin === 'plain' ? 1500 : 5000);
     addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT' && t.type === 'module' && !code) toPlain(); }, true);
-    // offline before the code: the needle drops, CHECK CONNECTION, a Retry; the page carries on when the line is back
+    // offline before the code: the needle drops, the check engine lamp blinks, a Retry; the page carries on when the
+    // line is back
     var fail = function () {
       if (code || gone || failed) return;
       failed = true;
+      drop = clock();
       clearTimeout(cap);
       H.classList.add('ld-on', 'ld-fail');
-      box.classList.remove('is-idle');
-      rpm(0);
+      if (!stage) H.classList.add('ld-fr');
       say.hidden = false;
+      frameIn();
+      if (show) glow(P.sl / 100 * .55, 0);
     };
     addEventListener('offline', fail);
     addEventListener('online', function () { if (failed && !code) location.reload(); });
@@ -173,6 +321,7 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
     box.querySelector('.th-ld-retry').addEventListener('click', function () { location.reload(); });
   })();
 </script>
+<script is:inline set:html={`window.__thGauge = (function () {\n${gaugeCode}\nreturn makeGauge;\n})();`}></script>
 
 <script>
   const H = document.documentElement;
@@ -271,7 +420,7 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
       if (state === 'out') return;
       state = 'out';
       removeListeners();
-      ld?.drop(); // (still on the loading stage: the counter goes at once)
+      ld?.drop(); // (still on the loading stage: the gauge goes at once)
       if (!still && !th.hidden) {
         await faces();
         const full = paint();
@@ -285,7 +434,7 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
       th.hidden = true;
       H.classList.remove('th-on');
       // the tube's power-on on the menu; not while its first one is still to come or under way (WordWall: armed, held
-      // for the counter, or powering), which then lights the menu by itself: two would stutter
+      // for the stage, or powering), which then lights the menu by itself: two would stutter
       const pw = wall.dataset.wwPower;
       if (!pw || pw === 'on') wall.dispatchEvent(new CustomEvent('ww:replay'));
     };
@@ -350,11 +499,12 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
       th.classList.add('is-crisp');
       state = 'on';
     } else {
-      // the faces in, the loading stage's needle to the redline and the tube on (WordWall: armed, powering, on), then
-      // the line, or at once where there is no power-on
+      // the faces in, then the loading stage's own moment for the line (0.92 of the way into the tube's switch-on);
+      // the line never comes up on a tube that hasn't started (WordWall: armed), nor, with no stage, before it is on
       const lit = () => !wall.dataset.wwPower || wall.dataset.wwPower === 'on';
-      const until = async () => { for (let i = 0; i < 60 && !lit(); i++) await wait(50); };
-      faces().then(() => ld?.go()).then(until).then(tuneIn);
+      const started = () => wall.dataset.wwPower !== 'armed';
+      const until = async (ok: () => boolean) => { for (let i = 0; i < 60 && !ok(); i++) await wait(50); };
+      faces().then(() => (ld ? ld.go().then(() => until(started)) : until(lit))).then(tuneIn);
     }
   }
 </script>
@@ -399,41 +549,26 @@ const dialFace = ticks.join('') + `<path class="th-red" d="${arc(7, 8, 82)}"/>`;
   :global(html.motion-ok) .th.is-crisp .th-down i { animation: th-blink 1.1s steps(1, end) infinite; }
   @keyframes th-blink { 50% { opacity: 0; } }
   @media (max-width: 720px) { .th-sig { margin-left: 30%; } .th-down { font-size: 11px; letter-spacing: .18em; } }
-  /* The loading stage: the rev counter on the glass, in the TV's own ink (the file's top) */
-  .th-ld { position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center;
-    justify-content: center; padding: 0 16px; transition: opacity .25s ease-in; pointer-events: none;
-    --ld-rpm: 0; }
-  /* the counter's box is the glass a first visitor sees, not the whole glass: the cookie bar lies over its foot (118 px
-     on a wide laptop, 158 on Dan's Safari, 152 on a phone) and hid REVAUDIO (Dan 2026-12-11: "move the dial up") */
-  :global(.ww[data-ww-bg='screen']:not([data-ww-frame='rails'])) > .th-ld[data-th-ld] { bottom: auto;
-    height: calc(100svh - var(--site-nav-h, 41px) - var(--sale-h, 0px) - 190px); max-height: 90%; min-height: 200px; }
-  :global(html.ld-on) .th-ld { display: flex; }
-  :global(html.ld-go) .th-ld { opacity: 0; }
-  .th-dial { width: min(64%, 900px); max-height: 92%; overflow: visible; }
-  .th-dial :global(.th-tk) { stroke: var(--ww-ink-text); stroke-width: 1; opacity: .8; }
-  .th-dial :global(.th-tk.is-big) { stroke-width: 2; }
-  .th-dial :global(.th-tk.is-red) { stroke: #ff5a4a; opacity: .9; }
-  .th-dial :global(.th-red) { fill: none; stroke: #ff5a4a; stroke-width: 3; opacity: .8; }
-  .th-dial :global(.th-num) { fill: var(--ww-ink-text); font: 400 11px var(--font-display); text-anchor: middle; }
-  .th-unit, .th-chk { font: 500 5.5px var(--font-mono); letter-spacing: .2em; text-anchor: middle; }
-  .th-unit { fill: var(--ww-ink-text); opacity: .6; }
-  .th-chk { fill: #ffb347; font-weight: 600; letter-spacing: .14em; opacity: 0; }
-  .th-brand { fill: var(--ww-ink-text); font: 400 15px var(--font-display); letter-spacing: .3em; text-anchor: middle; }
-  .th-hub { fill: #120b07; stroke: var(--ww-ink-hot); stroke-width: 1.5; }
-  .th-ndl, .th-shake { transform-box: view-box; transform-origin: 100px 100px; }
-  .th-ndl { transform: rotate(calc(-120deg + var(--ld-rpm) * 30deg)); }
-  :global(html.motion-ok) .th-ndl { transition: transform .45s cubic-bezier(.3, 1.35, .5, 1); }
-  .th-ndl line { stroke: var(--ww-ink-hot); stroke-width: 2.4; stroke-linecap: round; }
-  .th-ndl .th-ndl-glow { stroke: var(--ww-glow-hot); stroke-width: 6; opacity: .6; }
-  :global(html.motion-ok) .th-ld.is-idle .th-shake { animation: th-idle .14s linear infinite alternate; }
-  @keyframes th-idle { to { transform: rotate(1.4deg); } }
-  :global(html.ld-fail) .th-unit { opacity: 0; }
-  :global(html.ld-fail) .th-chk { opacity: 1; }
-  .th-ld-say { position: absolute; top: 5%; left: 16px; width: calc(100% - 32px); max-width: none; margin: 0; font: 500 12px/1.4 var(--font-mono); color: var(--ww-ink-text);
-    text-align: center; pointer-events: auto; } /* over the dial, which stays put */
+
+  /* The loading stage (the file's top). 1. The TV frame first: the set (cabinet, glass, its glare) is held back until
+     the script fades it in (html.ld-fr: its sharp cabinet decoded, or 0.6 s), at Dan's pace (--ld-ff); its own layer
+     meanwhile (without it Safari paints the bezel's shadow again for every picture of the gauge) */
+  :global(html.ld-on:not(.ld-fr) .ww[data-ww-bg] > :is(.ww-frame, .ww-screen, .ww-screen-fx)) { opacity: 0; }
+  :global(html.ld-on .ww[data-ww-bg] > :is(.ww-frame, .ww-screen, .ww-screen-fx)) { transition: opacity var(--ld-ff, 260ms) linear; }
+  :global(html.ld-on .ww > .ww-frame) { transform: translateZ(0); }
+  /* 2. the gauge's canvas, in the glass (the script puts it there), under the TV's lines; the glass's own light under it
+     at Dan's "screen light" (the script's --ld-gl, at its pace: in with the gauge, out with it) */
+  :global(.ww-screen > .th-ld-g) { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+  :global(html.ld-go .ww-screen > .th-ld-g) { opacity: 0; transition: opacity .25s ease-in; }
+  :global(html.ld-on:not(.ld-go) .ww:not([data-ww-power='powering']) .ww-screen-glow) { opacity: var(--ld-gl, 0); transition: opacity var(--ld-gl-t, 0ms) linear; }
+  /* the box over the glass holds only the connection message now (the canvas moves into the glass) */
+  .th-ld { position: absolute; inset: 0; z-index: 1; display: none; pointer-events: none; }
+  :global(html.ld-on) .th-ld { display: block; }
+  .th-ld-say { position: absolute; top: calc(var(--ld-vh, 600px) * .045); left: 16px; width: calc(100% - 32px); max-width: none; margin: 0;
+    font: 500 12px/1.4 var(--font-mono); color: var(--ww-ink-text); text-align: center; pointer-events: auto; }
   .th-ld-say[hidden] { display: none; }
   .th-ld-retry { margin-left: .6em; appearance: none; cursor: pointer; border: 1px solid var(--ww-ink); border-radius: 99px;
     background: rgba(0, 0, 0, .4); color: var(--ww-ink-hot); font: inherit; padding: 4px 12px; }
   .th-ld-retry:hover, .th-ld-retry:focus-visible { border-color: var(--ww-ink-hot); }
-  @media (max-width: 720px) { .th-dial { width: 92%; } .th-ld-say { font-size: 11px; } }
+  @media (max-width: 720px) { .th-ld-say { font-size: 11px; } }
 </style>
