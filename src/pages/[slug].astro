@@ -284,6 +284,20 @@ const altShots = hasStage
             )}
           </div>
 
+          {/* Deck runway (walk-deck.ts): empty until a laptop with motion on turns
+              the deck on; then its height is the scroll the tags swap over while
+              the grid above sticks. */}
+          <div class="deck-run" data-deck-run aria-hidden="true"></div>
+          {/* Dev server only: pick the deck to look at (Dan, 2026-12-13). */}
+          {import.meta.env.DEV && plugin.features.length > 1 && (
+            <nav class="deck-switch" aria-label="Deck motion (dev only)">
+              <a href="?deck=a#features" data-deck-pick="a">1 · Dealt onto the pile</a>
+              <a href="?deck=b#features" data-deck-pick="b">2 · To the back of the deck</a>
+              <a href="?deck=c#features" data-deck-pick="c">3 · Card file</a>
+              <a href="?deck=today#features" data-deck-pick="today">Today</a>
+            </nav>
+          )}
+
           {/* Mobile-only carousel controls (Phase B). The 13-card swipe row got
               only a counter + a card peek as cues; these ≥44px arrows scroll the
               native scroll-snap container (walkthrough.ts calls scrollBy) and a
@@ -833,6 +847,61 @@ const altShots = hasStage
     :global(html.motion-ok) .features--tags .walk-copy .walk-step:not(.active) .f-name { font-palette: --tag-on; }
     .features--tags .walk-copy .walk-step .f-desc { font-size: 1.42rem; }
   }
+  /* ── Deck mode (walk-deck.ts; Dan, 2026-12-13, branch feat/inside-deck): on laptops with motion on, the grid sticks
+     under the nav while the runway below it scrolls, and the tags lie in one spot as a deck that swaps in place. The
+     class comes from JS only, so no-JS, reduced motion, high contrast and phones keep the list above. The tags keep
+     their own tilt (`rotate`), shade and palettes; GSAP owns only `transform`, opacity and z-index. ── */
+  .deck-run { display: none; }
+  @media (min-width: 901px) {
+    .features.deck .walk-grid {
+      position: sticky;
+      top: var(--deck-top, calc(var(--sale-h, 0px) + var(--nav-h, 75px) + 1.5rem));
+      align-items: center;
+    }
+    /* All tags share one grid cell, centred in it: no absolute + translate(-50%), which WebKit left un-centred under GSAP. */
+    .features.deck .walk-copy { display: grid; align-items: center; height: var(--deck-h, 22rem); padding-bottom: 0; }
+    .features.deck .walk-copy .walk-step {
+      grid-area: 1 / 1;
+      position: relative;
+      margin: 0;
+      will-change: transform;
+    }
+    .features.deck--c .walk-copy { perspective: 1100px; perspective-origin: 50% 20%; }
+    .features.deck--c .walk-copy .walk-step { transform-origin: 50% 100%; }
+    .features.deck .deck-run { display: block; }
+    /* The "04 / 14" readout, under the deck. */
+    .features.deck .walk-grid :global(.walk-count) {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: calc(50% + var(--deck-h, 22rem) / 2 + 0.4rem);
+      width: calc((100% - 3rem) / 2.15);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      color: var(--fg-dim);
+    }
+    .features.deck .walk-grid :global(.walk-count .wc-cur) { color: var(--brass-bright); }
+  }
+  .deck-switch {
+    position: fixed;
+    right: 1rem;
+    bottom: 0.75rem;
+    z-index: 90;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.6rem 0.7rem;
+    background: rgba(12, 10, 8, 0.92);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    font: 600 0.82rem/1.2 var(--font-body);
+  }
+  .deck-switch a { color: var(--fg-dim); text-decoration: none; padding: 0.3rem 0.45rem; border-radius: 5px; }
+  .deck-switch a:hover { color: var(--fg); }
+  .deck-switch a[aria-current] { color: #1e140a; background: var(--brass-bright); }
+
   /* High contrast: no paper, plain type. */
   :global(html.hc) .features--tags .walk-copy .walk-step { filter: none; rotate: 0deg; padding: 1.25rem; border: 1px solid var(--border-bright); background: var(--bg-1); }
   :global(html.hc) .features--tags .walk-copy .walk-step::before,
