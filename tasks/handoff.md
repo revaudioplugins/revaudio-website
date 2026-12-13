@@ -66,12 +66,16 @@ this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its s
   the three pins, a blocked ring picture (no gauge), a blocked module (plain line), `#plugins`, a Christmas arrival, WebKit fast and
   `?ld=slow`; no page errors. Tests smoke + sale-bundle-tv: 57/58 on the first run (mobile-safari, Black Friday "Add all" on
   /plugins: the 10%-off popup, armed 2 s after load and opened by the scroll past 35%, covered the button under load; no gauge on
-  /plugins), then that file 12/12 (x3).
+  /plugins), then that file 12/12 (x3), then the whole suite 164 passed, 6 skipped. A tab in the back (no frames and
+  `document.hidden` for 9 s on `?ld=slow`, 6 s on a fast load): the stage runs on its timers and ends clean (no `ld-on`, canvas or
+  `armed` left); the cookie bar slides in once the tab is back (its own frame, as before). The live site's CSP header on the local
+  build, Chrome + WebKit: no violations, the stage ends crisp. Safari's 115% zoom pictured both ways (devicePixelRatio 2.3, or 2
+  with the canvas stretched 1.15x): the same look, block edges a touch softer in the second.
 - Next: Dan's push to main (it carries `c464452` + `b3507fd` too). Then: keep or delete the bench.
 - To drop the gauge and keep the fixes: in `src/lib/loading-stage.ts` (`STAGE_START`) delete `H.classList.add('ld-on');`, and the
   `STAGE_ART` line in `index.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
-- Not checked: Dan's own Safari (at his 115% zoom: does the canvas follow it), a real iPhone, a real slow line, the live site (CSP
-  header: the preview sends none).
+- Not checked: Dan's own Safari at his 115% zoom (pictured both ways in Chrome, not seen on his screen), a real iPhone, a real slow
+  line, the live site after the push.
   Not built: the offline helper file (a service worker; Dan's answer owed), look 3's LINK lamp, the site-wide
   "You're offline" strip (deferred).
 
