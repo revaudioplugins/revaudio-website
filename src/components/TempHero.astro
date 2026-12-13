@@ -786,7 +786,7 @@ const MOSAIC = [
      the house settle curve); the line stays. Its words and keys as on the bar today. */
   .th-pop { position: absolute; z-index: 2; text-align: left; cursor: default; opacity: 0; translate: 0 16px;
     transition: opacity 460ms cubic-bezier(.22, 1, .36, 1), translate 460ms cubic-bezier(.22, 1, .36, 1); }
-  .th-pop[hidden] { display: none; }
+  .th[data-ck] .th-pop[hidden] { display: none; } /* (beats each look's own display) */
   .th-pop.is-in { opacity: 1; translate: 0 0; }
   .tp-t { display: block; font: 400 1.7rem/1 var(--font-display); letter-spacing: .08em; color: var(--brass-bright); white-space: nowrap; }
   .tp-emoji { display: inline-block; transform-origin: center bottom; }
