@@ -40,7 +40,13 @@ this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap i
   (`.th-ld` height from 100svh - nav - sale strip - 190 px). Measured 12 cases (1312x734, 1141x636, 1280x600, 1728x1000, 390x844,
   375x667, Christmas on / off): REVAUDIO 24 px or more clear of the bar in all. WebKit laptop, offline and phone looked at. Tests 58/58
   (57 on a first run, all on the re-run).
-- Next: five designs of the counter for Dan on a bench (a claude.ai page), his pick, then the bake.
+- Benches (Dan 2026-12-11): five designs of the counter (https://claude.ai/artifact/Wki9YZvpZWjc4eH1v1boiq); then Dan asked for the real
+  RevLimiter gauge, pixelated as part of the TV, with RevLimiter's own needle: the TV frame first, then the gauge, the switch-on only inside the
+  frame. Bench: https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT (his settings save into its db doc `bench/dan`, still empty on 12-13).
+  Source, decisions, two review rounds and the bake notes: `~/workspace/revaudio/stages/04_website/output/2026-12-08-home-tv-loading.md`
+  (round 3). No site file changed for it.
+- Next: Dan tunes and approves the gauge on that bench, then the bake (`TempHero.astro` + `WordWall.astro`, `DESIGN.md` §6, tests), then
+  his push (it carries `c464452` too).
 - To drop the counter and keep the fixes: delete the line `if (!H.classList.contains('xm-arrive')) H.classList.add('ld-on');`
   in `TempHero.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
 - Not checked: real Safari / a real iPhone, a real slow line, the live site (CSP header: the preview sends none).
