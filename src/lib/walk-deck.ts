@@ -13,9 +13,10 @@
    scroll only reads off progress. A pose is a pure function of where a tag is
    against the current index, so a fling, an anchor jump or scrolling back up
    always lands right. Laptops with motion on only (≥901px, no reduced motion,
-   no high contrast); everyone else keeps today's layout. Hidden tags go to
+   no high contrast); everyone else keeps today's layout. GSAP folds each tag's
+   CSS tilt (`rotate`) into its own transform, so every pose sets `rotation`. Hidden tags go to
    opacity 0, never visibility, so a screen reader still reads all of them. */
-import { gsap, ScrollTrigger, lenis } from './motion';
+import { gsap, ScrollTrigger } from './motion';
 
 export type DeckMode = 'a' | 'b' | 'c';
 
@@ -139,6 +140,7 @@ export function initDeck({ root, steps, mode, mq, setActive }: Opts): void {
         gsap.set(el, {
           y: 0,
           scale: 1,
+          rotation: 0,
           rotationX: -92 * easeFall(g), // past -50 deg by g 0.65, where the next tag takes the light
           opacity: 1 - clamp((g - 0.7) / 0.3),
           zIndex: 100 - i,
@@ -148,6 +150,7 @@ export function initDeck({ root, steps, mode, mq, setActive }: Opts): void {
       gsap.set(el, {
         y: -d * 18,
         scale: 1 - d * 0.04,
+        rotation: pile[i].r * 0.4 * Math.min(d, 1), // the front tag stands straight, the ones behind a little crooked
         rotationX: Math.min(d, 1) * 5,
         opacity: clamp(PEEK + 1 - d),
         zIndex: 100 - i,
@@ -222,16 +225,13 @@ export function initDeck({ root, steps, mode, mq, setActive }: Opts): void {
     else quickP(p);
   };
 
-  // Stopped half-way through a swap on a scrubbed deck: glide on to the nearer rest.
+  // Stopped half-way through a swap on a scrubbed deck: the tags glide to the nearer rest.
+  // Only the tags move, never the page: a page scroll here would pull a one-notch reader
+  // back every time and trap them (docs/motion-plan.md: no scroll-jacking).
   const settle = (): void => {
     if (!on || !st || mode === 'b' || !st.isActive) return;
-    const s = sOf(st.progress);
-    const r = Math.round(s);
-    if (Math.abs(s - r) <= HOLD / 2) return;
-    const prog = (r + ENDS) / (n - 1 + 2 * ENDS);
-    const y = st.start + prog * (st.end - st.start);
-    if (lenis) lenis.scrollTo(y, { duration: 0.5 });
-    else window.scrollTo({ top: y, behavior: 'smooth' });
+    const r = Math.round(sOf(st.progress));
+    if (Math.abs(state.p - r) > 0.001) quickP(r);
   };
 
   const stuckLine = (): number => (parseFloat(getComputedStyle(grid).top) || 0) + grid.offsetHeight;
@@ -263,7 +263,7 @@ export function initDeck({ root, steps, mode, mq, setActive }: Opts): void {
     ScrollTrigger.removeEventListener('refreshInit', measure);
     ScrollTrigger.removeEventListener('scrollEnd', settle);
     gsap.killTweensOf(steps);
-    gsap.set(steps, { clearProps: 'transform,opacity,zIndex' });
+    gsap.set(steps, { clearProps: 'all' }); // the tags carry no inline style of their own; GSAP also moves their CSS rotate inline
     root.classList.remove('deck', `deck--${mode}`);
     run.style.height = '';
     grid.style.removeProperty('--deck-h');
@@ -277,8 +277,11 @@ export function initDeck({ root, steps, mode, mq, setActive }: Opts): void {
   mq.addEventListener('change', sync);
   // The a11y toggle switches high contrast live.
   new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['class'] });
-  // The Showroom font changes every tag's height once it lands.
+  // The Showroom font changes every tag's height once it lands, and the lazy stage
+  // shot sets the unit's height: re-measure after each.
   document.fonts?.ready.then(() => { if (on) ScrollTrigger.refresh(); });
+  const shot = root.querySelector<HTMLImageElement>('.stage-frame .walk-shot.base');
+  if (shot && !shot.complete) shot.addEventListener('load', () => { if (on) ScrollTrigger.refresh(); }, { once: true });
 
   // Dev-only switcher: mark the deck on show.
   root.querySelectorAll<HTMLAnchorElement>('[data-deck-pick]').forEach((a) => {

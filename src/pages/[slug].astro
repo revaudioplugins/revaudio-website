@@ -850,7 +850,7 @@ const altShots = hasStage
   /* ── Deck mode (walk-deck.ts; Dan, 2026-12-13, branch feat/inside-deck): on laptops with motion on, the grid sticks
      under the nav while the runway below it scrolls, and the tags lie in one spot as a deck that swaps in place. The
      class comes from JS only, so no-JS, reduced motion, high contrast and phones keep the list above. The tags keep
-     their own tilt (`rotate`), shade and palettes; GSAP owns only `transform`, opacity and z-index. ── */
+     their shade and palettes; GSAP takes over their tilt (it folds the CSS `rotate` into its transform), opacity and z-index. ── */
   .deck-run { display: none; }
   @media (min-width: 901px) {
     .features.deck .walk-grid {
@@ -888,7 +888,7 @@ const altShots = hasStage
   .deck-switch {
     position: fixed;
     right: 1rem;
-    bottom: 0.75rem;
+    top: calc(var(--sale-h, 0px) + var(--nav-h, 75px) + 0.5rem); /* clear of the cookie bar at the bottom */
     z-index: 90;
     display: flex;
     gap: 0.25rem;
