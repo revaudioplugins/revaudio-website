@@ -71,7 +71,12 @@ this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its s
   `armed` left); the cookie bar slides in once the tab is back (its own frame, as before). The live site's CSP header on the local
   build, Chrome + WebKit: no violations, the stage ends crisp. Safari's 115% zoom pictured both ways (devicePixelRatio 2.3, or 2
   with the canvas stretched 1.15x): the same look, block edges a touch softer in the second.
-- Next: Dan's push to main (it carries `c464452` + `b3507fd` too). Then: keep or delete the bench.
+- LIVE since 2026-12-13 13:25 local on Dan's push (`43a092d`, with `c464452` + `b3507fd`; nobody else's commits; Deploy
+  49103622839, Smoke 49103622955, Site watch 49103832235 green). The live home page holds the same gauge files and script as the
+  tested build. On revaudio.net, Chrome 1312x734, WebKit 1141x636 and a WebKit phone 390x844 (`?ld=slow`, and no pin): the gauge
+  plays, every run ends clean (`th-on`, power on, line crisp, no gauge left, cookie bar up), no console errors.
+- Next: keep or delete the bench. The cookie question on the TV (Dan, 12-13) is a new session's job. WordWall's picture press
+  and popstate handling belong to the into-the-TV session (branch `feat/into-the-tv`, agreed 12-13; its own claim follows).
 - To drop the gauge and keep the fixes: in `src/lib/loading-stage.ts` (`STAGE_START`) delete `H.classList.add('ld-on');`, and the
   `STAGE_ART` line in `index.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
 - Not checked: Dan's own Safari at his 115% zoom (pictured both ways in Chrome, not seen on his screen), a real iPhone, a real slow
