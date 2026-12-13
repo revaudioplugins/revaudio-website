@@ -20,8 +20,29 @@ WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV 
   no tag requested; both: the menu powers on. Scroll past: the bar comes up, no key stored.
 - ⚠️ Slip: the first capture runs (before the tags were blocked in the test) loaded the real Meta Pixel and Google tag from
   127.0.0.1 on each test Accept (about 21 page loads, 12-13 14:38-14:53 Israel time).
-- Next: Dan's pick on the pick page; then the build (the box without the `?ck=` pin for every first visit; /plugins; reduced
-  motion; high contrast; the returning visitor with a stored answer sees no box; the pin code and look classes that lose go).
+- Pick page: https://claude.ai/artifact/WzJ8Dfjp8dvQwVquiZsmXz (clips + phone pictures; source and clips in
+  `~/Pictures/project-renders/revaudio/2026-12-13-tv-cookies/`). Dan 12-13: "go with 3, build it", then "Let's go with 3 and adjust it
+  in a bench".
+- Built (`30dde0e`, on main's two files; the prototype's looks are gone, kept in `b49d659`/`6c5dc10`): `TempHero.astro` = the box
+  (`.th-ck`, today's two wordings word for word, Decline then Accept All, equal outlined keys in the channel's light), shown 0.9 s
+  after the line on a first visit (`window.__ck.asks`: home TV on, no choice stored), either key = `__ck.set` + the channel change;
+  the plugins without an answer = the bar (`__ck.bar`); the box's look = the `--ck-*` bench block on `.th`; phones: stacked, the
+  short line, 48 px keys, the cart button aside. `CookieBanner.astro` = one `choose()` for both keys (the bar's own hide only when
+  it is up: a TV answer left no stray listener that would close the bar from "Cookie settings" later), `window.__ck`, the bar
+  skipped where the TV asks (`window.__ckTv`, set by TempHero's module). Pin `?ck=show`: asks every time.
+- Checks (production build, :8946; Meta/Google requests blocked in the tests): first visit Decline = `declined`, no tag requested,
+  menu on, no bar; Accept = `accepted`, both tags requested; returning (declined / accepted) = no box, no bar; scroll past the box
+  and scroll before the line = the bar, no key; a TV answer then footer "Cookie settings" = the bar comes up and stays; /plugins
+  and /about = the bar as today; reduced motion = no transition; keyboard Tab + Enter on Decline; the Privacy Policy link opens
+  the legal reader and keeps the TV; WebKit 1141x636 and WebKit phone 390x844 (keys 50 px). Repo suite: 162 passed, 6 skipped,
+  2 failed (WIDE BEAM voice, :202 and :217) that pass when run alone (parallel load, not this change).
+  Gap, test pin only: under `?ld=plain` the module waits for a line that never comes, so neither the box nor the bar asks.
+- Bench (Dan's call, the tuning-bench skill): `src/pages/cookielab.astro`, local only (in `.git/info/exclude`, noindex): the real
+  home TV with the box always up and a panel (place, size, width, layout, type, keys, box, the pop; drag the box, corner dot =
+  size, side dot = width; the panel drags by its title bar, H folds it). Served by the production preview,
+  http://127.0.0.1:8946/cookielab/ (rebuild after a change: `npx astro build`). COPY = the block to paste VERBATIM over the
+  bench block in `TempHero.astro`'s styles.
+- Next: Dan's COPY → bake verbatim → re-run the checks above at his sizes → main (a live deploy).
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
