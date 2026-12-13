@@ -26,6 +26,9 @@ Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk
   100px notches climb 01 -> 03; flings land on the last and first tag; high contrast on: the list, no inline styles,
   the highlight follows the scroll; off: the pile again; 800 wide: the carousel; reduced motion: the list; no errors.
   Fixed on the way: a glide still running when the pile turned off drew two tags back to opacity 0 (WebKit, hc).
+  Suite on this tree (12-13 evening, the Mac at load average 70-900 from the iOS Simulator and Spotlight): 159 passed, 5
+  failed (4 /widebeam film and voice timings, 1 sale-bundle TV). main `43a092d` under the same load failed more of the
+  same file. The failed ones alone, one worker, on this tree: 17 passed. Nothing in them touches /[slug].
   First found and fixed: WebKit left the tags 110px under the stage with absolute + `translate: -50%`; now one grid cell.
 
 ## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
