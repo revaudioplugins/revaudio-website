@@ -134,7 +134,19 @@
     var stored = '';
     try { stored = localStorage.getItem(KEY) || ''; } catch (e) {}
 
-    if (stored === 'accepted') {
+    // PROTOTYPE (?ck=a|b|c on the home page): the TV asks on its glass (TempHero.astro) through these two, the same
+    // choice and the same tags as the bar's keys; the bar stays down, and comes up if the menu arrives unanswered
+    var tvAsks = /[?&]ck=[a-f]\b/.test(location.search) && document.documentElement.classList.contains('th-on');
+    window.__ck = {
+      set: function (v) {
+        if (v === 'accepted') { var b = document.getElementById('cookie-accept'); if (b) b.click(); }
+        else { var d = document.getElementById('cookie-decline'); if (d) d.click(); }
+      },
+      bar: function () { showBanner(); }
+    };
+
+    if (tvAsks) {}
+    else if (stored === 'accepted') {
       initMetaPixel();
       initGoogleAds();
     } else {
