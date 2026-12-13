@@ -1,7 +1,7 @@
 ## 2026-12-13 — "What's inside": the tags stay put while you scroll and swap in place, three motions to pick from (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/inside-deck` (worktree `.claude/worktrees/inside-deck`, from main `43a092d`)
 
 Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
-(the What's inside section only: a runway div, the deck CSS, a dev-only switcher), this entry. Pages: /revlimiter, /radio-roulette, /the-ac.
+(the What's inside section only: a runway div and the pile CSS), `DESIGN.md` §3 (one paragraph), this entry. Pages: /revlimiter, /radio-roulette, /the-ac.
 - Dan: the tag cards should not scroll down past the plugin; the section stays in place while you scroll and the tags change
   in it, "a card coming out of all the cards", three different ways, on a new branch.
 - Built (laptops ≥901px with motion on; phones, reduced motion, high contrast and no-JS keep today's layout): the grid
@@ -19,8 +19,13 @@ Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk
   deck, no runway; first visit with the cookie bar: the switcher (top right) stays clear of it; no page errors.
   Full suite (chromium + mobile-safari) on this tree: 159 passed, 5 failed while my own browser scripts ran beside it
   (4 /widebeam film timings, 1 sale-bundle TV); those two spec files alone right after: 88 passed. Not done: the feel by hand in Dan's own browser; a real phone (unchanged).
-- Before main: a build without `?deck` runs deck b, so nothing merges before Dan's pick; then the losing decks, the
-  switcher and the `?deck` reading come out, and the `else` block in walkthrough.ts gets its indentation.
+- Dan picked 1 (same session): "1 טוב מאוד" (1 very good). Baked: `walk-deck.ts` now holds only the pile (no `?deck`,
+  no b / c, no switcher); `walkthrough.ts` is main's plus `initDeck` and two `deckOn()` gates, so the per-step lines and
+  tail runway take over again whenever the pile is off (high contrast switched on live). DESIGN.md §3 has the pick.
+  Re-checked on this tree, Chrome 1312x734 + WebKit 1141x636: /revlimiter, /radio-roulette, /the-ac stick and deal; six
+  100px notches climb 01 -> 03; flings land on the last and first tag; high contrast on: the list, no inline styles,
+  the highlight follows the scroll; off: the pile again; 800 wide: the carousel; reduced motion: the list; no errors.
+  Fixed on the way: a glide still running when the pile turned off drew two tags back to opacity 0 (WebKit, hc).
   First found and fixed: WebKit left the tags 110px under the stage with absolute + `translate: -50%`; now one grid cell.
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)

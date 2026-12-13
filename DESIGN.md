@@ -80,6 +80,13 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   The light is the house's and the crane door's, from the upper left (Dan, 2026-12-07, after a right-lit try: "not from
   the door side, from the left side, like the light there is on the door already"): the letters' 3D sides and the tag's
   shadow fall down-right, the paper is lightest top left.
+  **Then the tags stopped scrolling past the plugin** (Dan, 2026-12-13: "the cards stand in place and just change ...
+  a card that comes out of all the cards", three ways on branch `feat/inside-deck`; he picked 1 "Dealt onto the pile"
+  over "To the back of the deck" and "Card file": "1 very good"): on laptops with motion on the section sticks in the
+  middle of the screen and each next tag is dealt up from below, lands on the last one with a small settle and leaves a
+  messy pile of three under it; the tag moves with the scroll, back up lifts it off. 42vh of scroll per tag, a stop
+  half-way lets the tag glide to the nearer rest and never moves the page. Phones, reduced motion, high contrast and no
+  script keep the list above. Code: `src/lib/walk-deck.ts`.
   **Every tag is different** (Dan, 2026-12-07: "I want ... every tag will be different. Right now all the tags are the
   same", then "Less wear, it's too much wear, and give it also on the fonts"; three directions on
   https://claude.ai/artifact/Y6tCYi9iRUTYVQsBv3aZrj, then B and A built into these pages side by side; his pick **A**):
