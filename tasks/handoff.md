@@ -10,12 +10,17 @@ Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk
   (plays out on its own once you pass the line; the branch default, my pick), `?deck=c` card file, tips forward like a
   Rolodex (scrubbed), `?deck=today` = main. Scrubbed decks rest 30% of each stretch and glide to the nearer rest if you
   stop mid-swap. The highlight box and the X-OVER shot follow the top tag through the existing `setActive`. A switcher
-  (bottom right) shows on the dev server only (`import.meta.env.DEV`; absent from the build, checked in dist).
-- Checked: Chrome 1312x734 and WebKit 1141x636 on /revlimiter (frame strips of each swap, forward and back), /radio-roulette
-  and /the-ac (plain cards) at rest; flings to the end and back land on 14/14 and 01/14 with the right tags showing; resize
-  to 800 drops the deck and its inline styles, back to 1312 brings it back; `?deck=today` and reduced motion: no deck, no
-  runway; no page errors. Full suite (chromium + mobile-safari): 163 passed, 1 failed (welcome popup "Generating…", on
-  the home page; passed 3/3 alone right after). Not done: the feel by hand in Dan's own browser, a real phone (unchanged).
+  (top right, under the nav) shows on the dev server only (`import.meta.env.DEV`; absent from the build, checked in dist).
+- Checked on the final tree (`feat/inside-deck` head): Chrome 1312x734 and WebKit 1141x636 on /revlimiter (frame strips
+  of each swap, forward and back); /radio-roulette and /the-ac (plain cards) at rest in all three; flings to the end and back
+  land on 14/14 and 01/14 with the right tags showing; one 100px wheel notch at a time and arrow-key taps climb through the
+  tags (an earlier version scrolled the page back to the nearest rest and trapped notch readers: now only the tags settle);
+  resize to 800 drops the deck and every inline style, back to 1312 brings it back; `?deck=today` and reduced motion: no
+  deck, no runway; first visit with the cookie bar: the switcher (top right) stays clear of it; no page errors.
+  Full suite (chromium + mobile-safari) on this tree: 159 passed, 5 failed while my own browser scripts ran beside it
+  (4 /widebeam film timings, 1 sale-bundle TV); those two spec files alone right after: 88 passed. Not done: the feel by hand in Dan's own browser; a real phone (unchanged).
+- Before main: a build without `?deck` runs deck b, so nothing merges before Dan's pick; then the losing decks, the
+  switcher and the `?deck` reading come out, and the `else` block in walkthrough.ts gets its indentation.
   First found and fixed: WebKit left the tags 110px under the stage with absolute + `translate: -50%`; now one grid cell.
 
 ## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
