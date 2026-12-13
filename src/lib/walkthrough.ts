@@ -12,6 +12,7 @@
    not decoration); everything that animates is gated off. No JS: CSS keeps
    every step fully visible, undimmed, with no box and no counter. */
 import { gsap, ScrollTrigger, reducedMotion } from './motion';
+import { deckModeFromUrl, initDeck } from './walk-deck';
 
 type PartRect = { x: number; y: number; w: number; h: number };
 /** A part either boxes a region of the base shot, or swaps the stage to its
@@ -159,6 +160,17 @@ export function initWalkthrough(): void {
     };
     setActive(0);
 
+    /* Deck mode (walk-deck.ts, branch feat/inside-deck): the section stays put and
+       the tags swap in place, so the per-step lines and the tail runway below
+       have nothing to measure. ?deck=today keeps everything below as on main. */
+    const deck = deckModeFromUrl();
+    root.querySelectorAll<HTMLAnchorElement>('[data-deck-pick="today"]').forEach((a) => {
+      if (!deck) a.setAttribute('aria-current', 'true');
+    });
+    if (deck && root.querySelector('[data-deck-run]')) {
+      initDeck({ root, steps, mode: deck, mq, setActive });
+    } else {
+
     /* The line a step has to cross to become active is the PINNED STAGE'S OWN
        CENTRE, not a fixed slice of the viewport. The stage sticks high (top =
        sale + nav + 1.5rem) while the old 'top 55%' put the line mid-screen, so
@@ -240,6 +252,7 @@ export function initWalkthrough(): void {
         },
       });
     });
+    }
 
     /* Gentle scrubbed drift on the pinned frame — breath, not parallax-show.
        Transform lives on the frame (child), never the sticky element. */

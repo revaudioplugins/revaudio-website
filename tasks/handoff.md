@@ -1,3 +1,23 @@
+## 2026-12-13 — "What's inside": the tags stay put while you scroll and swap in place, three motions to pick from (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/inside-deck` (worktree `.claude/worktrees/inside-deck`, from main `43a092d`)
+
+Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
+(the What's inside section only: a runway div, the deck CSS, a dev-only switcher), this entry. Pages: /revlimiter, /radio-roulette, /the-ac.
+- Dan: the tag cards should not scroll down past the plugin; the section stays in place while you scroll and the tags change
+  in it, "a card coming out of all the cards", three different ways, on a new branch.
+- Built (laptops ≥901px with motion on; phones, reduced motion, high contrast and no-JS keep today's layout): the grid
+  sticks in the middle of the screen while an empty runway div scrolls under it (42vh of scroll per tag, no scroll capture);
+  the tags lie in one grid cell as a deck. `?deck=a` dealt onto the pile (scrubbed), `?deck=b` to the back of the deck
+  (plays out on its own once you pass the line; the branch default, my pick), `?deck=c` card file, tips forward like a
+  Rolodex (scrubbed), `?deck=today` = main. Scrubbed decks rest 30% of each stretch and glide to the nearer rest if you
+  stop mid-swap. The highlight box and the X-OVER shot follow the top tag through the existing `setActive`. A switcher
+  (bottom right) shows on the dev server only (`import.meta.env.DEV`; absent from the build, checked in dist).
+- Checked: Chrome 1312x734 and WebKit 1141x636 on /revlimiter (frame strips of each swap, forward and back), /radio-roulette
+  and /the-ac (plain cards) at rest; flings to the end and back land on 14/14 and 01/14 with the right tags showing; resize
+  to 800 drops the deck and its inline styles, back to 1312 brings it back; `?deck=today` and reduced motion: no deck, no
+  runway; no page errors. Full suite (chromium + mobile-safari): 163 passed, 1 failed (welcome popup "Generating…", on
+  the home page; passed 3/3 alone right after). Not done: the feel by hand in Dan's own browser, a real phone (unchanged).
+  First found and fixed: WebKit left the tags 110px under the stage with absolute + `translate: -50%`; now one grid cell.
+
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
 Claim: OPEN 2026-12-08, "RevAudio loading page options" [ac62ee]. Files: `src/components/TempHero.astro`, `src/components/WordWall.astro`
