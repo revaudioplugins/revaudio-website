@@ -25,20 +25,14 @@
 // connection is back. Reduced motion: the same order, nothing moving. The cookie bar waits for the line
 // (CookieBanner.astro). Pins for a look on a fast line: ?ld=slow (the code at 3.5 s, the line ready at 6.5 s),
 // ?ld=offline, ?ld=plain.
+//
+// The cookie question (Dan's pick 2026-12-13, option 3 of three on https://claude.ai/artifact/WzJ8Dfjp8dvQwVquiZsmXz: "Let's go
+// with 3"): on a first visit (no choice stored) today's cookie box, its words and its two keys, drawn in the TV's own light, pops out
+// on the line 0.9 s after it is in. Accept or Decline: the choice is made (CookieBanner.astro, window.__ck: the same key and tags as
+// the bar) and the channel changes to the plugins, as the first scroll does. A scroll past it: the plugins, and the bar asks at the
+// foot of the page. Its look is the --ck-* block in the styles (Dan's bench save from /cookielab, baked as it is). Pin: ?ck=show
+// asks every time, a stored choice or not.
 import gaugeCode from '../lib/revlimiter-gauge.js?raw';
-// PROTOTYPE look B: a teletext block picture (a cookie with a bite out), one cell per character: # = phosphor, o = a chip
-const MOSAIC = [
-  '...####....',
-  '.########..',
-  '###o####...',
-  '#######....',
-  '##o####o...',
-  '########...',
-  '####o#####.',
-  '.########..',
-  '..#o####...',
-  '...####....',
-].map((r) => [...r]);
 ---
 
 <div class="th" data-temp-hero hidden>
@@ -49,35 +43,19 @@ const MOSAIC = [
     <span class="th-sig">Step inside.</span>
   </div>
   <button type="button" class="th-down">SCROLL FOR THE PLUGINS <i aria-hidden="true">▾</i></button>
-  {/* PROTOTYPE round 2 (Dan 12-13: "look like what we have right now, but in the TV ... small in the Built like cars
-      section only, to pop out"; ?ck=d|e|f): today's cookie bar, small, popping out on the line's screen. Either key
-      takes the visitor on to the plugins. */}
-  <div class="th-pop" data-th-pop role="region" aria-label="Cookie consent" hidden>
-    <strong class="tp-t"><span class="tp-emoji" aria-hidden="true">🍪</span> We use cookies</strong>
-    {/* today's two wordings, word for word (CookieBanner.astro: the full one on a laptop, the short one on a phone) */}
-    <p class="tp-b"><span class="tp-full">We use cookies and similar tracking technologies to understand how you interact with our site
+  {/* the cookie question (the top of this file): today's two wordings word for word (CookieBanner.astro: the full one on a
+      laptop, the short one on a phone), the keys the same size, Decline first as on the bar */}
+  <div class="th-ck" data-th-ck role="region" aria-label="Cookie consent" aria-live="polite" hidden>
+    <strong class="ck-t"><span class="ck-emoji" aria-hidden="true">🍪</span> We use cookies</strong>
+    <p class="ck-b"><span class="ck-full">We use cookies and similar tracking technologies to understand how you interact with our site
         and to improve our marketing. By clicking <em>Accept All</em> you consent to our use of
         analytics and advertising cookies. You can also decline; the site works either way.
-        See our <a href="/privacy" class="tp-pp" data-open-legal="privacy">Privacy Policy</a> for details.</span><span class="tp-short">We use cookies to improve your experience and our marketing.
-        <a href="/privacy" class="tp-pp" data-open-legal="privacy">Privacy</a>.</span></p>
-    <div class="tp-keys">
-      <button type="button" class="tp-key tp-no rv-btn rv-btn--xs rv-btn--ghost" data-ck-answer="declined" aria-label="Decline cookies">Decline</button>
-      <button type="button" class="tp-key tp-yes rv-btn rv-btn--xs" data-ck-answer="accepted" aria-label="Accept all cookies">Accept All</button>
+        See our <a href="/privacy" class="ck-pp" data-open-legal="privacy">Privacy Policy</a> for details.</span><span class="ck-short">We use cookies to improve your experience and our marketing.
+        <a href="/privacy" class="ck-pp" data-open-legal="privacy">Privacy</a>.</span></p>
+    <div class="ck-keys">
+      <button type="button" class="ck-key" data-ck-answer="declined" aria-label="Decline cookies">Decline</button>
+      <button type="button" class="ck-key" data-ck-answer="accepted" aria-label="Accept all cookies">Accept All</button>
     </div>
-  </div>
-  {/* PROTOTYPE (cookie question on the TV, three looks for Dan's pick, ?ck=a|b|c): the channel between the line and
-      the menu. Same words in every look; Accept and Decline the same size, weight and contrast. */}
-  <div class="th-ask" data-th-ask role="dialog" aria-labelledby="th-ask-t" aria-describedby="th-ask-b" tabindex="-1" hidden>
-    <p class="tq-tt" aria-hidden="true"><b>P100</b><span>REVAUDIO TEXT</span><span class="tq-clock" data-tq-clock></span></p>
-    <p class="tq-kick">Before the plugins</p>
-    <div class="tq-art" aria-hidden="true" style={`--tq-cols:${MOSAIC[0].length}`}>{MOSAIC.flat().map((c) => c === '.' ? <i></i> : <i class={c === 'o' ? 'is-chip' : 'is-on'} data-px-box></i>)}</div>
-    <h2 class="tq-t" id="th-ask-t" data-px-box><span class="tq-t-a">We use</span> <em>cookies</em></h2>
-    <p class="tq-b" id="th-ask-b"><span>Accept lets Meta's and Google's ad cookies show us which ads bring people here. Decline keeps them off.</span> <span>The site works the same either way.</span> <a href="/privacy" class="tq-pp" data-open-legal="privacy">Privacy policy</a></p>
-    <div class="tq-keys" role="group" aria-label="Your choice">
-      <button type="button" class="tq-key is-yes" data-ck-answer="accepted" data-px-box><i class="tq-dot" aria-hidden="true"></i><span class="tq-k-w">Accept all</span><span class="tq-k-s">ad cookies on</span></button>
-      <button type="button" class="tq-key is-no" data-ck-answer="declined" data-px-box><i class="tq-dot" aria-hidden="true"></i><span class="tq-k-w">Decline</span><span class="tq-k-s">ad cookies off</span></button>
-    </div>
-    <p class="tq-hint" aria-hidden="true">◂ ▸ choose · OK</p>
   </div>
 </div>
 
@@ -394,23 +372,11 @@ const MOSAIC = [
       full.width = Math.max(1, Math.round(box.width));
       full.height = Math.max(1, Math.round(box.height));
       const g = full.getContext('2d')!;
-      // keys drawn as light on the glass (a filled block, an outline) go into the picture too
-      th.querySelectorAll<HTMLElement>('[data-px-box]').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (!r.width) return;
-        const cs = getComputedStyle(el);
-        const x = r.left - box.left, y = r.top - box.top;
-        g.save();
-        if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') { g.fillStyle = cs.backgroundColor; g.fillRect(x, y, r.width, r.height); }
-        const bw = parseFloat(cs.borderTopWidth) || 0;
-        if (bw > 0 && cs.borderTopStyle !== 'none') { g.strokeStyle = cs.borderTopColor; g.lineWidth = bw; g.shadowColor = cs.borderTopColor; g.shadowBlur = 8; g.strokeRect(x + bw / 2, y + bw / 2, r.width - bw, r.height - bw); }
-        g.restore();
-      });
       const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const text = n.textContent?.trim();
         const el = n.parentElement;
-        if (!text || !el || el.closest('[aria-hidden="true"]')) continue;
+        if (!text || !el || el.closest('[aria-hidden="true"], [data-th-ck]')) continue;
         const cs = getComputedStyle(el);
         const range = document.createRange();
         range.selectNodeContents(n);
@@ -453,21 +419,35 @@ const MOSAIC = [
       c.drawImage(small, 0, 0, canvas.width, canvas.height);
     };
 
-    // PROTOTYPE round 2: the small cookie box pops out on the line, 0.9 s after it is in
-    function popOut() {
-      if (!popEl || !popLook || answered) return;
-      th.dataset.ck = ckLook;
+    // the cookie question (the top of this file): asked once the line is in, on a first visit only
+    const ckBox = th.querySelector<HTMLElement>('[data-th-ck]');
+    const ck = (window as any).__ck as { asks: boolean; set(v: 'accepted' | 'declined'): void; bar(): void } | undefined;
+    const ckAsk = !!(ckBox && ck?.asks);
+    let ckDone = false;
+    if (ckAsk) (window as any).__ckTv = true; // (the bar leaves the question to the TV)
+    const ckOut = () => {
+      if (!ckAsk || ckDone) return;
+      const ms = parseFloat(getComputedStyle(ckBox!).getPropertyValue('--ck-delay')) || 0;
       setTimeout(() => {
-        if (state !== 'on' || answered) return;
-        popEl.hidden = false;
-        th.classList.add('is-pop');
-        requestAnimationFrame(() => requestAnimationFrame(() => popEl.classList.add('is-in')));
-      }, 900);
-    }
+        if (state !== 'on' || ckDone) return;
+        ckBox!.hidden = false;
+        th.classList.add('is-ck');
+        requestAnimationFrame(() => requestAnimationFrame(() => ckBox!.classList.add('is-in')));
+      }, still ? 0 : ms);
+    };
+    ckBox?.querySelectorAll<HTMLButtonElement>('[data-ck-answer]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (ckDone) return;
+      ckDone = true;
+      b.classList.add('is-pressed');
+      ck?.set(b.dataset.ckAnswer as 'accepted' | 'declined');
+      setTimeout(toMenu, still ? 0 : 160);
+    }));
+
     const tuneIn = async () => {
       if (state !== 'in') return; // (the visitor went to the menu first)
       th.hidden = false;
-      if (still) { th.classList.add('is-crisp'); state = 'on'; popOut(); return; }
+      if (still) { th.classList.add('is-crisp'); state = 'on'; ckOut(); return; }
       await faces();
       if (state !== 'in') return;
       const full = paint();
@@ -479,7 +459,7 @@ const MOSAIC = [
       th.classList.add('is-crisp');
       th.classList.remove('is-px');
       state = 'on';
-      popOut();
+      ckOut();
     };
 
     // the channel change: the line breaks up and goes, the tube's power-on line opens on the menu
@@ -488,6 +468,7 @@ const MOSAIC = [
       state = 'out';
       removeListeners();
       ld?.drop(); // (still on the loading stage: the gauge goes at once)
+      ckBox?.classList.remove('is-in'); // (the cookie box goes with the picture)
       if (!still && !th.hidden) {
         await faces();
         const full = paint();
@@ -500,75 +481,16 @@ const MOSAIC = [
       }
       th.hidden = true;
       H.classList.remove('th-on');
-      if (ckLook && !answered) (window as any).__ck?.bar(); // (PROTOTYPE: the menu came without an answer: the bar asks)
+      if (ckAsk && !ckDone) ck?.bar(); // (the plugins came without an answer: the bar asks)
       // the tube's power-on on the menu; not while its first one is still to come or under way (WordWall: armed, held
       // for the stage, or powering), which then lights the menu by itself: two would stutter
       const pw = wall.dataset.wwPower;
       if (!pw || pw === 'on') wall.dispatchEvent(new CustomEvent('ww:replay'));
     };
 
-    // PROTOTYPE: the cookie question, a channel of its own between the line and the menu (?ck=a|b|c picks the look;
-    // CookieBanner.astro keeps its bar down while the TV asks, and brings it up if the menu comes without an answer)
-    const askEl = th.querySelector<HTMLElement>('[data-th-ask]');
-    const ckLook = (location.search.match(/[?&]ck=([abcdef])\b/) || [])[1] || '';
-    const popEl = th.querySelector<HTMLElement>('[data-th-pop]');
-    const popLook = /[def]/.test(ckLook);
-    const ck = (window as any).__ck as { set(v: 'accepted' | 'declined'): void; bar(): void } | undefined;
-    let answered = false;
-    if (askEl && ckLook) th.dataset.ck = ckLook;
-    const clock = th.querySelector<HTMLElement>('[data-tq-clock]');
-    const tick = () => {
-      if (!clock) return;
-      const d = new Date(), p = (n: number) => String(n).padStart(2, '0');
-      clock.textContent = `${d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).replace(/,/g, '').toUpperCase()}  ${p(d.getHours())}:${p(d.getMinutes())}/${p(d.getSeconds())}`;
-    };
-    // the picture on the glass changes to another one, as the channel change does (out in blocks, in in blocks)
-    const swap = async (show: () => void) => {
-      if (!still) {
-        await faces();
-        let full = paint();
-        th.classList.remove('is-crisp');
-        th.classList.add('is-px');
-        for (const [px, a] of [[3, 1], [7, 1], [14, 0.8], [26, 0.5], [44, 0.2]]) { block(full, px, a); await wait(50); }
-        canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
-        await wait(120);
-        show();
-        full = paint();
-        for (const [px, a] of [[48, 0.35], [32, 0.6], [22, 0.85], [14, 1], [9, 1], [5, 1], [3, 1], [2, 1]]) { block(full, px, a); await wait(70); }
-        th.classList.remove('is-px');
-      } else show();
-      th.classList.add('is-crisp');
-    };
-    const toAsk = async () => {
-      state = 'asking';
-      tick();
-      if (ckLook === 'b') setInterval(tick, 1000);
-      await swap(() => { th.classList.add('is-ask'); askEl!.hidden = false; });
-      askEl!.focus({ preventScroll: true });
-    };
-    th.querySelectorAll<HTMLButtonElement>('[data-ck-answer]').forEach((b) => b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (answered) return;
-      answered = true;
-      b.classList.add('is-pressed');
-      ck?.set(b.dataset.ckAnswer as 'accepted' | 'declined');
-      setTimeout(() => { state = 'on'; toMenu(); }, still ? 0 : 160);
-    }));
-    // ◂ ▸ move between the two keys, as on the set's remote
-    askEl?.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-      const keys = [...askEl.querySelectorAll<HTMLButtonElement>('[data-ck-answer]')];
-      const i = keys.indexOf(document.activeElement as HTMLButtonElement);
-      e.preventDefault();
-      e.stopPropagation();
-      const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
-      keys[i < 0 ? (fwd ? 0 : 1) : (i + (fwd ? 1 : -1) + keys.length) % keys.length].focus();
-    });
-
     // the visitor's first move on the line: the offer first if it is still to come, else the menu
     const go = () => {
       if (state === 'asking' || state === 'out') return;
-      if (askEl && ckLook && !popLook && !answered) { toAsk(); return; }
       const ask = (window as any).__saleIntro as ((then: () => void) => void) | undefined;
       if (ask) {
         state = 'asking';
@@ -617,7 +539,7 @@ const MOSAIC = [
     addEventListener('keydown', onKey, { capture: true });
     addEventListener('scroll', onScroll, { passive: true });
     wall.addEventListener('focusin', onFocus);
-    th.addEventListener('click', (e) => { if (popEl?.contains(e.target as Node)) return; go(); }); // (PROTOTYPE: a press in the cookie box stays there)
+    th.addEventListener('click', (e) => { if (ckBox?.contains(e.target as Node)) return; go(); });
 
     if (scrollY > 60) toMenu();
     else if (H.classList.contains('th-plain')) {
@@ -625,6 +547,7 @@ const MOSAIC = [
       th.hidden = false;
       th.classList.add('is-crisp');
       state = 'on';
+      ckOut();
     } else {
       // the faces in, then the loading stage's own moment for the line (0.92 of the way into the tube's switch-on);
       // the line never comes up on a tube that hasn't started (WordWall: armed), nor, with no stage, before it is on
@@ -699,165 +622,75 @@ const MOSAIC = [
   .th-ld-retry:hover, .th-ld-retry:focus-visible { border-color: var(--ww-ink-hot); }
   @media (max-width: 720px) { .th-ld-say { font-size: 11px; } }
 
-  /* PROTOTYPE: the cookie question on the glass (?ck=a|b|c). Same words, three looks; both keys the same size,
-     weight and contrast, neither lit until the hand or the focus is on it. */
-  .th.is-ask { cursor: default; }
-  .th.is-ask :is(.th-read, .th-down) { display: none; }
-  .th-ask { position: relative; display: grid; justify-items: center; align-content: center; width: 100%; max-width: 720px;
-    text-align: center; outline: none; opacity: 0; }
-  .th-ask[hidden] { display: none; }
-  .th.is-crisp .th-ask { opacity: 1; }
-  .tq-tt, .tq-hint, .tq-dot { display: none; }
-  .tq-kick { margin: 0 0 .9em; font: 500 12px/1 var(--font-mono); letter-spacing: .32em; text-transform: uppercase; color: var(--ww-ink-text); }
-  .tq-t { margin: 0; font: 400 clamp(48px, 6vw, 88px)/.9 var(--font-display); letter-spacing: .03em; text-transform: uppercase; }
-  .tq-t-a { color: transparent; -webkit-text-stroke: 1.5px var(--ww-ink); filter: drop-shadow(0 0 6px var(--ww-glow)); }
-  .tq-t em { font-style: normal; color: var(--ww-ink-hot); text-shadow: 0 0 18px var(--ww-glow-hot), 0 0 42px var(--ww-glow-soft); }
-  .tq-b { max-width: 50ch; margin: 1.15em auto 0; font: 400 13px/1.65 var(--font-mono); color: var(--ww-ink-text); text-wrap: pretty; }
-  .tq-pp { color: var(--ww-ink-hot); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-  .tq-pp:hover, .tq-pp:focus-visible { color: var(--ww-ink-text); }
-  .tq-keys { display: flex; justify-content: center; gap: 18px; margin-top: 1.6em; }
-  .tq-key { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; display: grid; justify-items: center;
-    color: var(--ww-ink); transition: color 120ms ease, background-color 120ms ease, box-shadow 160ms ease, filter 120ms ease; }
-  .tq-k-w { font: 400 30px/.95 var(--font-display); letter-spacing: .05em; text-transform: uppercase; }
-  .tq-k-s { margin-top: .45em; font: 500 10px/1 var(--font-mono); letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
-  .tq-key:focus-visible { outline: none; }
-
-  /* A · the set's own setup menu: a quiet panel between two phosphor rules, the keys two equal boxes; the one under
-     the hand or the focus in inverse video, like the menu's lit ALL key */
-  .th[data-ck='a'] .th-ask { max-width: 640px; padding: 26px 34px 20px; border-block: 1px solid var(--ww-ink);
-    box-shadow: 0 -4px 0 -3px var(--ww-ink), 0 4px 0 -3px var(--ww-ink); }
-  .th[data-ck='a'] .tq-kick::before { content: '◆ SETUP · '; color: var(--ww-ink-hot); }
-  .th[data-ck='a'] .tq-t { font-size: clamp(44px, 5.2vw, 76px); }
-  .th[data-ck='a'] .tq-key { min-width: 210px; padding: .62rem 1.2rem .55rem; border: 1.5px solid var(--ww-ink); border-radius: 3px;
-    box-shadow: 0 0 10px var(--ww-glow); }
-  .th[data-ck='a'] .tq-key:is(:hover, :focus-visible, .is-pressed) { background: var(--ww-ink-hot); border-color: var(--ww-ink-hot); color: var(--ww-ink-on);
-    box-shadow: 0 0 0 1px var(--ww-ink-hot), 0 0 22px var(--ww-glow-hot), 0 0 52px var(--ww-glow-soft); }
-  .th[data-ck='a'] .tq-hint { display: block; margin: 1.3em 0 0; font: 500 10px/1 var(--font-mono); letter-spacing: .28em; color: var(--ww-ink); opacity: .75; }
-
-  /* B · a teletext page: the page number and the clock on top, the title in a phosphor band, the words, and the two
-     answers as the FASTEXT keys along the foot (the remote's coloured keys: one colour each, same strength) */
-  .th[data-ck='b'] .th-ask { position: absolute; inset: 0; max-width: none; padding: clamp(22px, 7.5%, 64px) clamp(22px, 8%, 110px);
-    grid-template-rows: auto auto auto 1fr auto; justify-items: stretch; align-content: stretch; text-align: left; }
-  .th[data-ck='b'] .tq-tt { display: grid; grid-template-columns: auto 1fr auto; gap: 2.2em; margin: 0 0 clamp(10px, 2.4%, 22px);
-    font: 500 14px/1 var(--font-mono); letter-spacing: .12em; color: var(--ww-ink-text); }
-  .th[data-ck='b'] .tq-tt b { font-weight: 500; color: var(--ww-ink-hot); }
-  .th[data-ck='b'] .tq-kick { order: 1; margin: .9em 0 0; color: var(--ww-ink); }
-  .th[data-ck='b'] .tq-t { padding: .14em .3em .06em; background: var(--ww-ink-hot); color: var(--ww-ink-on); font-size: clamp(40px, 5.4vw, 80px);
-    box-shadow: 0 0 22px var(--ww-glow-hot); }
-  .th[data-ck='b'] .tq-t-a { color: var(--ww-ink-on); -webkit-text-stroke: 0; filter: none; }
-  .th[data-ck='b'] .tq-t em { color: var(--ww-ink-on); text-shadow: none; }
-  .th[data-ck='b'] .tq-b { order: 2; max-width: 58ch; margin: 1.1em 0 0; font-size: 15px; line-height: 1.7; }
-  .th[data-ck='b'] .tq-b > span { display: block; }
-  .th[data-ck='b'] .tq-keys { order: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; align-self: end; }
-  .th[data-ck='b'] .tq-key { --k: hsl(52 92% 64%); grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: .8em;
-    padding: .6rem .9rem .5rem; background: rgb(0 0 0 / .38); color: var(--k); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 45%, transparent); }
-  .th[data-ck='b'] .tq-key.is-no { --k: hsl(186 78% 62%); }
-  .th[data-ck='b'] .tq-dot { display: block; grid-row: span 2; width: 18px; height: 18px; background: var(--k); box-shadow: 0 0 10px var(--k); }
-  .th[data-ck='b'] .tq-k-w { font-size: 28px; }
-  .th[data-ck='b'] .tq-k-s { margin-top: .3em; }
-  .th[data-ck='b'] .tq-key:is(:hover, :focus-visible, .is-pressed) { background: var(--k); color: hsl(220 30% 8%); box-shadow: 0 0 22px color-mix(in srgb, var(--k) 55%, transparent); }
-  .th[data-ck='b'] .tq-key:is(:hover, :focus-visible, .is-pressed) .tq-dot { background: hsl(220 30% 8%); box-shadow: none; }
-
-  /* C · the channel guide: the two answers ARE the big stencil names, outlined in phosphor like the plugins on the
-     menu; the one under the hand or the focus fills and glows, like the lit plugin */
-  .th[data-ck='c'] .th-ask { max-width: none; }
-  .th[data-ck='c'] .tq-kick::after { content: ' · pick one'; }
-  .th[data-ck='c'] .tq-t { font-size: clamp(30px, 3.2vw, 46px); }
-  .th[data-ck='c'] .tq-b { margin-top: .9em; }
-  .th[data-ck='c'] .tq-keys { gap: 0; margin-top: 1.1em; align-items: stretch; }
-  .th[data-ck='c'] .tq-key { padding: .1em clamp(18px, 2.6vw, 40px) .2em; }
-  .th[data-ck='c'] .tq-key + .tq-key { border-left: 1px solid color-mix(in srgb, var(--ww-ink) 55%, transparent); }
-  .th[data-ck='c'] .tq-k-w { font-size: clamp(56px, 7.4vw, 116px); line-height: .9; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px var(--ww-ink);
-    filter: drop-shadow(0 0 6px var(--ww-glow)); transition: color 120ms ease, filter 120ms ease; }
-  .th[data-ck='c'] .tq-k-s { color: var(--ww-ink-text); }
-  .th[data-ck='c'] .tq-key:is(:hover, :focus-visible, .is-pressed) .tq-k-w { color: var(--ww-ink-hot); -webkit-text-stroke-color: var(--ww-ink-hot);
-    filter: drop-shadow(0 0 10px var(--ww-glow-hot)) drop-shadow(0 0 26px var(--ww-glow-soft)); }
-  .th[data-ck='c'] .tq-hint { display: block; margin: 1.2em 0 0; font: 500 10px/1 var(--font-mono); letter-spacing: .28em; color: var(--ww-ink); opacity: .75; }
-
-
-  .tq-art { display: none; }
-  .th[data-ck='b'] .tq-art { display: grid; grid-template-columns: repeat(var(--tq-cols), 1fr); position: absolute;
-    right: clamp(40px, 11%, 150px); top: 50%; translate: 0 -46%; width: clamp(120px, 17%, 230px); aspect-ratio: 11 / 12; }
-  .th[data-ck='b'] .tq-art i { display: block; }
-  .th[data-ck='b'] .tq-art i.is-on { background: var(--ww-ink-hot); box-shadow: 0 0 10px var(--ww-glow); }
-  .th[data-ck='b'] .tq-art i.is-chip { background: hsl(var(--ww-on-h, 26) 40% 20%); }
-
-  /* PROTOTYPE round 2 (?ck=d|e|f): today's cookie bar, small, popping out on the line's screen (fade and travel as one,
-     the house settle curve); the line stays. Its words and keys as on the bar today. */
-  .th-pop { position: absolute; z-index: 2; text-align: left; cursor: default; opacity: 0; translate: 0 16px;
-    transition: opacity 460ms cubic-bezier(.22, 1, .36, 1), translate 460ms cubic-bezier(.22, 1, .36, 1); }
-  .th[data-ck] .th-pop[hidden] { display: none; } /* (beats each look's own display) */
-  .th-pop.is-in { opacity: 1; translate: 0 0; }
-  .tp-t { display: block; font: 400 1.7rem/1 var(--font-display); letter-spacing: .08em; color: var(--brass-bright); white-space: nowrap; }
-  .tp-emoji { display: inline-block; transform-origin: center bottom; }
-  :global(html.motion-ok) .tp-emoji { animation: tp-wobble 2.4s ease-in-out infinite; }
-  @keyframes tp-wobble { 0%, 100% { transform: rotate(0) scale(1); } 15% { transform: rotate(-12deg) scale(1.15); } 30% { transform: rotate(10deg) scale(1.1); }
+  /* The cookie question (the top of this file). Its look: Dan's bench save (src/pages/cookielab.astro, local only), baked as it is.
+     ── the cookie box's look: replace this whole block with the bench's COPY ── */
+  .th {
+    --ck-x: 50%;
+    --ck-y: 8.5%;
+    --ck-w: 91%;
+    --ck-scale: 1;
+    --ck-cols: auto 1fr auto;
+    --ck-gap: 1.4em;
+    --ck-pad-y: 0.8em;
+    --ck-pad-x: 1.1em;
+    --ck-title: 1.55em;
+    --ck-text: 0.8em;
+    --ck-font: var(--font-body);
+    --ck-key-h: 2.5em;
+    --ck-key-fs: 1.25em;
+    --ck-key-px: 1em;
+    --ck-keys-gap: 0.75em;
+    --ck-bg: 0.3;
+    --ck-line: 1px;
+    --ck-radius: 3px;
+    --ck-glow: 1;
+    --ck-emoji: inline-block;
+    --ck-delay: 900;
+    --ck-dur: 460ms;
+    --ck-travel: 16px;
+  }
+  /* ── end of the bench block ── */
+  .th-ck { position: absolute; z-index: 2; left: var(--ck-x); bottom: var(--ck-y); width: var(--ck-w); translate: -50% var(--ck-travel);
+    display: grid; grid-template-columns: var(--ck-cols); align-items: center; gap: var(--ck-gap); padding: var(--ck-pad-y) var(--ck-pad-x);
+    font-size: calc(16px * var(--ck-scale)); text-align: left; cursor: default; opacity: 0;
+    background: rgb(0 0 0 / var(--ck-bg)); border: var(--ck-line) solid var(--ww-ink); border-radius: var(--ck-radius);
+    box-shadow: 0 0 calc(12px * var(--ck-glow)) var(--ww-glow), inset 0 0 18px rgb(0 0 0 / .35);
+    transition: opacity var(--ck-dur) cubic-bezier(.22, 1, .36, 1), translate var(--ck-dur) cubic-bezier(.22, 1, .36, 1); }
+  .th-ck[hidden] { display: none; }
+  .th-ck.is-in { opacity: 1; translate: -50% 0; }
+  .th.is-ck .th-down { opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .ck-t { font: 400 var(--ck-title)/1 var(--font-display); letter-spacing: .08em; color: var(--ww-ink-hot); white-space: nowrap;
+    text-shadow: 0 0 calc(12px * var(--ck-glow)) var(--ww-glow-hot); }
+  .ck-emoji { display: var(--ck-emoji); transform-origin: center bottom; }
+  :global(html.motion-ok) .ck-emoji { animation: ck-wobble 2.4s ease-in-out infinite; }
+  @keyframes ck-wobble { 0%, 100% { transform: rotate(0) scale(1); } 15% { transform: rotate(-12deg) scale(1.15); } 30% { transform: rotate(10deg) scale(1.1); }
     45% { transform: rotate(-8deg) scale(1.05); } 60% { transform: rotate(6deg) scale(1.02); } 75% { transform: rotate(-3deg) scale(1); } }
-  .tp-b { margin: 0; font: 400 .82rem/1.55 var(--font-body); color: var(--fg-dim); text-wrap: pretty; }
-  .tp-pp { color: var(--brass); text-decoration: underline; text-underline-offset: 2px; }
-  .tp-pp:hover { color: var(--brass-bright); }
-  .tp-keys { display: flex; gap: .75rem; align-items: center; }
-  .tp-short { display: none; }
-  .tp-b em { font-style: italic; }
-
-  /* D · the bar, docked in the TV: today's bar in one row along the foot of the glass, inside the bezel */
-  .th[data-ck='d'].is-pop .th-down { opacity: 0; pointer-events: none; transition: opacity .3s; }
-  .th[data-ck='d'] .th-pop { left: 4.5%; right: 4.5%; bottom: 8.5%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.6rem;
-    padding: .85rem 1.4rem; background: rgb(11 10 9 / .94); border-top: 1px solid var(--brass); border-radius: 4px;
-    box-shadow: 0 -8px 40px rgb(0 0 0 / .55); }
-  .th[data-ck='d'] .tp-b { max-width: none; }
-
-  /* E · a small card that pops out in the corner of the glass, under "Step inside." */
-  .th[data-ck='e'] .th-pop { right: 5%; bottom: 8.5%; width: min(330px, 86%); display: grid; gap: .65rem; padding: 1rem 1.1rem 1.05rem;
-    background: rgb(11 10 9 / .95); border: 1px solid rgb(201 163 92 / .35); border-top-color: var(--brass); border-radius: 6px;
-    box-shadow: 0 18px 50px rgb(0 0 0 / .6); }
-  .th[data-ck='e'] .tp-t { font-size: 1.5rem; }
-  .th[data-ck='e'] .tp-full { display: none; }
-  .th[data-ck='e'] .tp-short { display: inline; }
-  .th[data-ck='e'] .tp-keys .tp-key { flex: 1; }
-
-  /* F · the same box in the TV's own light: today's layout drawn by the screen (phosphor words, the keys two equal
-     outlined keys, the one under the hand in inverse video) */
-  .th[data-ck='f'].is-pop .th-down { opacity: 0; pointer-events: none; transition: opacity .3s; }
-  .th[data-ck='f'] .th-pop { left: 50%; bottom: 8.5%; width: 91%; margin-left: -45.5%; display: grid;
-    grid-template-columns: auto 1fr auto; align-items: center; gap: 1.4rem; padding: .8rem 1.1rem; background: rgb(0 0 0 / .3);
-    border: 1px solid var(--ww-ink); border-radius: 3px; box-shadow: 0 0 12px var(--ww-glow), inset 0 0 18px rgb(0 0 0 / .35); }
-  .th[data-ck='f'] .tp-t { color: var(--ww-ink-hot); text-shadow: 0 0 12px var(--ww-glow-hot); font-size: 1.55rem; }
-  .th[data-ck='f'] .tp-b { color: var(--ww-ink-text); font-size: .8rem; line-height: 1.5; }
-  .th[data-ck='f'] .tp-pp { color: var(--ww-ink-hot); }
-  .th[data-ck='f'] .th-pop .tp-key { --rb-fill: transparent; --rb-fill-h: var(--ww-ink-hot); --rb-fill-p: var(--ww-ink-hot); --rb-ink: var(--ww-ink-hot);
-    --rb-line: var(--ww-ink); --rb-top: 0; --rb-edge: 0; --rb-lip: transparent; --rb-r: 3px; font-family: var(--font-display); font-weight: 400;
-    font-size: 1.25rem; letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 0 0 1.5px var(--ww-ink), 0 0 10px var(--ww-glow); }
-  .th[data-ck='f'] .th-pop .tp-key:is(:hover, :focus-visible, .is-pressed) { color: var(--ww-ink-on); background: var(--ww-ink-hot);
-    box-shadow: 0 0 0 1px var(--ww-ink-hot), 0 0 22px var(--ww-glow-hot); }
-
+  .ck-b { margin: 0; font: 400 var(--ck-text)/1.5 var(--ck-font); color: var(--ww-ink-text); text-wrap: pretty; }
+  .ck-b em { font-style: italic; }
+  .ck-pp { color: var(--ww-ink-hot); text-decoration: underline; text-underline-offset: 2px; }
+  .ck-pp:hover, .ck-pp:focus-visible { color: var(--ww-ink-text); }
+  .ck-short { display: none; }
+  .ck-keys { display: flex; gap: var(--ck-keys-gap); align-items: center; }
+  /* the two keys: the same size and strength, outlined in the channel's light; the one under the hand or the focus in inverse video,
+     like the menu's lit ALL key */
+  .ck-key { appearance: none; cursor: pointer; min-height: var(--ck-key-h); padding: 0 var(--ck-key-px); border: 0; border-radius: var(--ck-radius);
+    background: transparent; color: var(--ww-ink-hot); font: 400 var(--ck-key-fs)/1 var(--font-display); letter-spacing: .06em;
+    text-transform: uppercase; white-space: nowrap; box-shadow: inset 0 0 0 1.5px var(--ww-ink), 0 0 calc(10px * var(--ck-glow)) var(--ww-glow);
+    transition: color 120ms ease, background-color 120ms ease, box-shadow 160ms ease; }
+  .ck-key:is(:hover, :focus-visible, .is-pressed) { color: var(--ww-ink-on); background: var(--ww-ink-hot);
+    box-shadow: 0 0 0 1px var(--ww-ink-hot), 0 0 calc(22px * var(--ck-glow)) var(--ww-glow-hot); }
+  .ck-key:focus-visible { outline: 2px solid var(--ww-ink-hot); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .th-ck { transition: none; } }
+  /* phones and narrow windows: stacked, today's short line, keys for a thumb; the box owns the foot of the screen while it is up, as
+     the bar does today (the cart button steps aside) */
   @media (max-width: 860px) {
-    .th[data-ck='d'] .th-pop, .th[data-ck='f'] .th-pop { grid-template-columns: 1fr; gap: .6rem; }
-    .th[data-ck='d'] .tp-keys .tp-key, .th[data-ck='f'] .tp-keys .tp-key { flex: 1; }
-    .th[data-ck='e'] .th-pop { right: 50%; translate: 50% 16px; }
-    .th[data-ck='e'] .th-pop.is-in { translate: 50% 0; }
-  }
-  /* phones: the box owns the foot of the screen while it is up, as the bar does today (the cart button steps aside), and
-     its keys are 48 px for a thumb */
-  @media (max-width: 720px) {
-    .tp-full { display: none; }
-    .tp-short { display: inline; }
-    .th.is-pop .th-down { opacity: 0; pointer-events: none; transition: opacity .3s; }
-    :global(html:has(.th-pop.is-in) .cart-fab) { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
-    .th-pop .tp-key { --rb-h: 48px; --rb-px: 16px; --rb-fs: 16px; --rb-r: 12px; }
-    .th[data-ck='f'] .th-pop .tp-key { --rb-r: 3px; }
+    .th { --ck-cols: 1fr; --ck-gap: 0.6em; }
+    .ck-keys .ck-key { flex: 1; }
   }
   @media (max-width: 720px) {
-    .tq-b { font-size: 12px; }
-    .th[data-ck='a'] .th-ask { padding: 20px 14px 16px; }
-    .th[data-ck='a'] .tq-keys { gap: 10px; width: 100%; }
-    .th[data-ck='a'] .tq-key { min-width: 0; flex: 1; padding-inline: .5rem; }
-    .th[data-ck='a'] .tq-k-w { font-size: 24px; }
-    .th[data-ck='b'] .tq-tt { font-size: 10px; gap: 1em; }
-    .th[data-ck='b'] .tq-b { font-size: 12.5px; }
-    .th[data-ck='b'] .tq-keys { grid-template-columns: 1fr; gap: 10px; }
-    .th[data-ck='c'] .tq-keys { flex-direction: column; }
-    .th[data-ck='c'] .tq-key + .tq-key { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--ww-ink) 55%, transparent); padding-top: .3em; }
-    .th[data-ck='c'] .tq-k-w { font-size: clamp(54px, 15vw, 72px); }
+    .ck-full { display: none; }
+    .ck-short { display: inline; }
+    .ck-key { min-height: max(var(--ck-key-h), 48px); }
+    :global(html:has(.th-ck.is-in) .cart-fab) { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
   }
 </style>
