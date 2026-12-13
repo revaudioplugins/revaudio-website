@@ -43,7 +43,8 @@ this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its s
   (57 on a first run, all on the re-run).
 - Benches (Dan 2026-12-11): five designs of the counter (https://claude.ai/artifact/Wki9YZvpZWjc4eH1v1boiq); then Dan asked for the real
   RevLimiter gauge, pixelated as part of the TV, with RevLimiter's own needle: the TV frame first, then the gauge, the switch-on only inside the
-  frame. Bench: https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT (his settings save into its db doc `bench/dan`).
+  frame. Bench: https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT (his settings save into its db doc `bench/dan`; the page was
+  deleted 2026-12-13 on Dan's word, see "The bench" below).
   Source, decisions, two review rounds and the bake notes: `~/workspace/revaudio/stages/04_website/output/2026-12-08-home-tv-loading.md`
   (round 3). No site file changed for it.
 - Round 4, the bake (Dan 2026-12-13, "Approve this gauge", pressed on the bench; `bench/dan` version 29, `ok` 08:23:30Z, re-read at
@@ -75,7 +76,10 @@ this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its s
   49103622839, Smoke 49103622955, Site watch 49103832235 green). The live home page holds the same gauge files and script as the
   tested build. On revaudio.net, Chrome 1312x734, WebKit 1141x636 and a WebKit phone 390x844 (`?ld=slow`, and no pin): the gauge
   plays, every run ends clean (`th-on`, power on, line crisp, no gauge left, cookie bar up), no console errors.
-- Next: keep or delete the bench. The cookie question on the TV (Dan, 12-13) is a new session's job. WordWall's picture press
+- The bench: deleted 2026-12-13 (Dan: "delete the bench"), so its link above, in `DESIGN.md` §6 and in `TempHero.astro`'s header
+  comment is dead. Kept in `~/Pictures/project-renders/revaudio/2026-12-11-revlimiter-gauge-bench/`: every file it served (checked
+  equal to the live version by sha256 before the delete), its source and tools, and his last save, `bench-dan-final-2026-12-13.json`.
+- Next: only what "Not checked" and "Not built" below list. The cookie question on the TV (Dan, 12-13) is a new session's job. WordWall's picture press
   and popstate handling belong to the into-the-TV session (branch `feat/into-the-tv`, agreed 12-13; its own claim follows).
 - To drop the gauge and keep the fixes: in `src/lib/loading-stage.ts` (`STAGE_START`) delete `H.classList.add('ld-on');`, and the
   `STAGE_ART` line in `index.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
