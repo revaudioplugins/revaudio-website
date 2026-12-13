@@ -42,7 +42,16 @@ WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV 
   size, side dot = width; the panel drags by its title bar, H folds it). Served by the production preview,
   http://127.0.0.1:8946/cookielab/ (rebuild after a change: `npx astro build`). COPY = the block to paste VERBATIM over the
   bench block in `TempHero.astro`'s styles.
-- Next: Dan's COPY → bake verbatim → re-run the checks above at his sizes → main (a live deploy).
+- 12-13 evening, Dan: "Let it stretch out from side to side and give me 5 options ... make sure they're legal". Done in `f06dbd6`:
+  the words run across the box (global.css caps every `p` at 64ch), Decline and Accept one width, and new knobs on the bench block
+  (key fill, keys placed, outline sides, title+keys font, line up, words line length); phones cap the side padding. The bench
+  (`/cookielab`, local only) got 5 vibe buttons + `?vibe=N`: Lower third, TV menu, Neon, On the glass, Soft. Four are full-width bands
+  whose ends run behind the frame: a framed box can't sit low enough to clear "Step inside." at 1312x612 / Safari 1141x636 (the
+  frame's round corners). Checked, 5 looks x 5 sizes (Chrome 734/668/612, WebKit 1141x636 + 390x844): equal keys, contrast >= 11:1,
+  nothing covers the keys or the Privacy link, room under "Step inside.", a real Decline per size (stored, no ad tag). Pick page:
+  `~/Pictures/project-renders/revaudio/2026-12-13-tv-cookies/vibes/index.html`. Open legal point for Dan: the phone line (today's
+  bar's too) never names analytics/advertising.
+- Next: Dan's pick (a number, or a COPY) → bake verbatim → re-run the checks above at his sizes → main (a live deploy).
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
