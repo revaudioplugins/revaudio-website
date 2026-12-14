@@ -39,6 +39,11 @@ Claim: CLOSED 2026-12-14, on main + LIVE (`f7ed03b`, deploy 20:45 UTC success). 
   his values, 19 moves fire, the lines' boxes = without the kit (0 px), the channel change clears it, high contrast stops it, reduced
   motion loads nothing, no page or console error. Frame rate with the kit on vs removed on the live page: Chrome 60 vs 60, emulated iPhone
   61 vs 61-62 (its slowest 5% of frames 5-7 ms longer). Opened for Dan in his Chrome. Worktree `.claude/worktrees/blc-texture` can go.
+- 23:30, open: Dan tuned a second round ("saved it, apply the bench") but nothing reached the bench's `bench/dan`; his COPY text
+  is asked for. The bench's Save is fixed (v2, waits for the db). The next apply changes only `TEXTURE` in TempHero's script: build it on
+  top of `feat/press-screen` `c611bcd` (another session's TempHero change, push with Dan) or on main once that landed. Record:
+  `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md` (last section). Checks to rerun: the scripts in
+  `~/Pictures/project-renders/revaudio/2026-12-13-built-like-cars/texture-bench/tools/` (`site-check.cjs`, `csp_server.py`, `all-on.cjs`).
 - Dan 12-14: a bench for "the texture and vibe of everything, no composition no resizing, just movement and texture" on the line, built as
   a reusable kit (revaudio-shared `skills/tuning-bench/templates/texture-kit/`, `e9aac9a`). Bench: https://claude.ai/artifact/JQHFMKZiFhXywPKU6y4XiK.
   Then "saved it, apply the bench" (his save = its db doc `bench/dan`, 22:31): baked as it is.
