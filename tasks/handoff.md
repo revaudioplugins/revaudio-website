@@ -55,6 +55,13 @@ Claim: OPEN 2026-12-14, Claude Code "revaudio deck motion polish" [978f2b], Dan'
   - After the pick: bake the picked motion as the only one (drop the switch and the others, or keep today's as a
     file?), DESIGN.md §3 pile paragraph, merge main in (main moved past the base), re-run trace + door, then main.
     Not seen yet: Dan's own scroll on his trackpad, in Chrome and in his Safari.
+  - Late fix `5f68865`: a jump (refresh, resize, reload mid-pile, the dev switch) left A/B/C part-way (A 172 px below the
+    pile) until the next scroll; now it lands at the nearer rest with the map bent through it. `trace.cjs` jumps check
+    (ONLY=jumps) passes for all four in both engines; A's full trace unchanged. `analyze-film.py` = the page's numbers.
+  - Found, left alone (not this branch's change, same `disable()` as main): after a fresh load, dragging a laptop window
+    below 901 px leaves 10 tags with `transform: rotate(...)` inline on top of their CSS `rotate`, so their tilt doubles
+    (1.8 deg -> 3.6 deg). trace.cjs's resize run reads 0 only after the earlier runs; ONLY=jumps shows the 10.
+  - Dev server 8954 still running from this worktree (serves the page Dan has open); stop it once he has picked.
 - rv close 12-14 ([3a349b]): the measuring lesson is on main (`tasks/lessons.md`, `c64d1ba`). Main has moved past this
   branch's base (`ffce202` another session's handoff, `c64d1ba`): merge main in before the work goes there. The old branch
   `origin/feat/inside-deck` holds only the 7 pre-rebase copies of commits now on main: stale, safe to delete, left alone.
