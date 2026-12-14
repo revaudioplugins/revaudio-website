@@ -1,3 +1,35 @@
+## 2026-12-14 — "What's inside" pile: polishing the cards' motion (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/deck-polish` (worktree `.claude/worktrees/inside-deck`, from main `7b48014`)
+
+Claim: OPEN 2026-12-14, HANDED ON: Dan asked for a new session for this work ("new session for it"); [3a349b] stopped
+after the measuring and touches nothing here any more. The next session puts its own name on this claim. Files:
+`src/lib/walk-deck.ts`, new `src/lib/deck-motion/*` (dev-only variants until Dan picks), `tools/deck-trace/`, `DESIGN.md`
+§3 (the pile paragraph), this entry. Not the runway length (`STEP_VH`, `ENDS`): the door's 4.7 s haul counts on it.
+- Dan: "now let's polish the movement of the cards". Measured today's pile (Chrome 1312x734 + WebKit 1141x636,
+  trackpad-like scroll, per-frame poses): a stop part-way through a deal leaves the card hanging 20-26 px above the pile
+  at 103% for 0.3-0.5 s, then it drops (the `back.out` landing is scrubbed, so the bounce can be parked on); after that
+  glide, the next scroll the same way lifts the landed card ~11 px and lands it again; at an 800 px/s scroll the card
+  flies at 4,600-5,200 px/s (a flick: ~7,000), covering 530 px in the first half of its stretch, then floats.
+- Causes: the landing curve `back.out(1.15)` is scrubbed by the scroll (stop at its overshoot = parked there); `settle()`
+  glides to `Math.round(sOf)` while `onProgress` uses `held(sOf)` (the two disagree, hence the second landing); the
+  card starts ~530 px below (`fromBelow`) and `power3.out` spends it early. Also seen: a mouse-wheel notch (100 px) is a
+  third of a 308 px stretch, so a card deals in 2-3 jerks; going back, the card first rises ~26 px, then drops away;
+  nothing marks the landing (the pile offsets are scrubbed across the whole deal, no change in the shadow).
+- Measuring tool: `tools/deck-trace/trace.cjs` (how to run: its header; prints top speed, height above rest, time hung
+  after the stop). Today's traces: `tools/deck-trace/baseline-2026-12-14/`. Run again 12-14 on the dev server, Chrome
+  1312x734: steady 4,907 px/s; flick 6,656 px/s, hung 233 ms; half-stop hung 283 ms; 308 px of scroll per tag; 0 errors.
+- Planned (shown to Dan, not built, no pick yet): A "clean slide" (pure scrub, no overshoot, slower arc, lifted in the
+  air, the pile nudged at contact); B "toss and land" (the scroll brings the card just above the pile, the drop plays
+  in time ~0.3 s, gravity + a small catch like the crane door; my pick, closest to the door he approved); C "heavy hand"
+  (p follows the scroll through a damped spring). All three fix the hang and the second landing. Each in its own file
+  under `src/lib/deck-motion/` behind a dev-only `?deal=today|a|b|c`; films side by side + the switch on the real page.
+- Pass marks per variant: still within 450 ms of any stop and the top card never >3 px above rest after it; no second
+  landing; top card speed <= ~3x the scroll; exact rest pose; a fling lands on 14/14 and back on 01/14; resize to
+  800 px clears every inline style; any time-based landing is killed in `disable()` and does not fire once per card on
+  a fling; 0 errors in Chrome + WebKit; the door still ~4.73 s (`tools/deck-trace/door-timing.cjs`, 4.75 s on dev 12-14;
+  `STEP_VH`/`ENDS` unchanged).
+- Next: Dan approves the agent team (proposed: 3 Opus builders A/B/C, 3 Sonnet measurers), build, measure, his pick,
+  then main. Nothing goes to main before his pick.
+
 ## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), NOT on main
 
 Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
