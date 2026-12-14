@@ -542,8 +542,10 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - A live time from Dan's Mac measures his line first. On 11-16 cached files from revaudio.net came at 2-6 Mbit/s and the
   live room was ready with its last byte (35-56 s for 19.8 MB). Before reading a live number, curl one cached model
   (`curl -s -o /dev/null -H 'Accept-Encoding: gzip' -w '%{speed_download}' https://revaudio.net/garage-9f3c/assets/models/couch.glb`).
-- The main checkout's `node_modules` lacks `@astrojs/mdx`, so `npm run build` fails there ("Cannot find module
-  '@astrojs/mdx'"). Build a merge in a temp worktree with its own `npm ci` (about 1 min) instead of linking that folder.
+- Build a merge in a temp worktree with its own `npm ci` (about 1 min), not in the main checkout. The main checkout's
+  git-excluded lab pages (`src/pages/*lab.astro`, `gas3d`, `gasmock`, `gasview`) are built too, and `gaslab.astro` imports
+  `src/assets/plugins/gas-car-front.png`, which exists nowhere (checked 2026-12-15), so `npm run build` fails there.
+  (Until 11-17 that folder also lacked `@astrojs/mdx`; it has 3.1.9 since.)
 - A load-path change can break another branch with no conflict at all: `prefetchModels()` starts before `createRoom()`
   and merges cleanly into the phone cut, whose filter lives later, in `loadModels()` (test merge: 100 model requests
   instead of 30). After a merge that touches the boot line, count the `.glb` requests of every page that filters.
