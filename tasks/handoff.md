@@ -1,7 +1,7 @@
 ## 2026-12-14 — "What's inside" pile: polishing the cards' motion (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/deck-polish` (worktree `.claude/worktrees/inside-deck`, from main `7b48014`)
 
-Claim: OPEN 2026-12-14, HANDED ON: Dan asked for a new session for this work ("new session for it"); [3a349b] stopped
-after the measuring and touches nothing here any more. The next session puts its own name on this claim. Files:
+Claim: OPEN 2026-12-14, Claude Code "revaudio deck motion polish" [978f2b], Dan's Mac, Opus 5.5 (took it over from
+[3a349b], which stopped after the measuring and touches nothing here any more). Files:
 `src/lib/walk-deck.ts`, new `src/lib/deck-motion/*` (dev-only variants until Dan picks), `tools/deck-trace/`, `DESIGN.md`
 §3 (the pile paragraph), this entry. Not the runway length (`STEP_VH`, `ENDS`): the door's 4.7 s haul counts on it.
 - Dan: "now let's polish the movement of the cards". Measured today's pile (Chrome 1312x734 + WebKit 1141x636,
