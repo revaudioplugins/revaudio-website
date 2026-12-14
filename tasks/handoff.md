@@ -238,8 +238,8 @@ this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its s
   and popstate handling belong to the into-the-TV session (branch `feat/into-the-tv`, agreed 12-13; its own claim follows).
 - To drop the gauge and keep the fixes: in `src/lib/loading-stage.ts` (`STAGE_START`) delete `H.classList.add('ld-on');`, and the
   `STAGE_ART` line in `index.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
-- Not checked: Dan's own Safari at his 115% zoom (pictured both ways in Chrome, not seen on his screen), a real iPhone, a real slow
-  line, the live site after the push.
+- Checked since: Dan's own Safari ("the gauge looks right in Safari", Dan 2026-12-14); the live site after the push (LIVE above).
+- Not checked: a real iPhone, a real slow line.
   Not built: the offline helper file (a service worker; Dan's answer owed), look 3's LINK lamp, the site-wide
   "You're offline" strip (deferred).
 
