@@ -15,6 +15,8 @@ Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/font
   10 px settling to 1.2 px, `@property --th-ca`); the jolt is gone; the glint at .3 every 8.4 s; CARS.' glow eased; then one tape fault
   every 2.7 to 5.3 s (snag, drop-out, warble, tracking band, skip; the Showroom's tape-voice rule, films `brand/VOICE.md`). Checked in
   Chrome and WebKit (sampled frame by frame), build. The bench's look A mirrors it, with knobs: tape bleed, glitch every, shine.
+- Then Dan's words (12-14): the small line "THINK LESS, REV MORE.", the sign-off "AUDIO PLUGINS" (was "TURN THE KEY."). Its colour ("pop ... a
+  neon") and the small line's font wait on the bench (it now carries his baked cookie box from `feat/tv-cookies` `d04b863`).
 - HELD, not on main: Dan 12-14 wants the kicker changed ("mechanical metaphors is a big word ... punchy"); its 3 fonts and 6 new wordings
   are on the bench. His pick goes into `.th-kick` (markup + font), then main. `feat/tv-cookies` (not on main) also edits TempHero: whoever
   lands second rebases.
