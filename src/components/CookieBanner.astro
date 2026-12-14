@@ -16,6 +16,7 @@
   role="region"
   aria-label="Cookie consent"
   aria-live="polite"
+  tabindex="-1"
   hidden
 >
   <div class="cb-inner">
@@ -108,9 +109,9 @@
     function showBanner() {
       banner.hidden = false;
       requestAnimationFrame(function () { banner.classList.add('cb--visible'); });
-      // Move focus to the banner for a11y
-      var acceptBtn = document.getElementById('cookie-accept');
-      if (acceptBtn) acceptBtn.focus();
+      // Move focus to the banner for a11y: to the bar itself, never to Accept (a focused Accept takes the next Space or
+      // Enter, a scroll key, as a yes; neither answer is picked for the visitor)
+      banner.focus({ preventScroll: true });
     }
 
     function hideBanner() {
@@ -186,6 +187,7 @@
 </script>
 
 <style>
+  .cb:focus { outline: none; }
   .cb {
     position: fixed;
     bottom: 0;
