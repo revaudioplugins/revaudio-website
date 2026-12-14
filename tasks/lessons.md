@@ -662,3 +662,11 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - A metric over "every visible tag" counted the covered tags resting on their messy pile offsets as hung in the air.
   Measure the moving part only (the top tag), and try the metric on a known rest pose first.
 - Tool: `tools/deck-trace/trace.cjs` (+ `door-timing.cjs` for the crane door's 4.7 s), today's traces next to it.
+
+## 2026-12-14 — a consent bar never focuses Accept ("RevAudio cookie TV designs" [ed7008])
+
+- The cookie bar moved focus to Accept when it came up (meant for a11y). A visitor's next Space or Enter, keys people press to
+  scroll, then said yes: 1 of 10 fresh test visits saved "accepted" with no click. Rule: on show, focus the consent region itself
+  (`tabindex="-1"`, `focus({ preventScroll: true })`), never an answer key. Check: fresh visits pressing Space, Enter, ArrowDown
+  and PageDown leave `ra-cookie-consent` empty and fire no tag (Chrome + WebKit).
+- The lead was one odd run in a verifier's report ("accepted", no click). Rerun an odd result 10x before calling it a flake.

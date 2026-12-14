@@ -116,7 +116,7 @@ the crane rounds' claims are closed and the `crane-door` worktree is clean).
 
 ## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
 
-Claim: CLOSED 2026-12-14 (merged into main), "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
+Claim: CLOSED 2026-12-14 (merged into main, live since ~16:35; rv close the same day), "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
 pop-out and its keys), `src/components/CookieBanner.astro` (the bar stays down while the TV asks; the same choice and tags), this entry.
 WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV session's, `feat/into-the-tv`).
 - Dan, 12-13: "the cookies ... to be on the TV ... before they go to the plugin"; 3 designs on one pick page first, then the build.
@@ -153,7 +153,7 @@ WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV 
   the legal reader and keeps the TV; WebKit 1141x636 and WebKit phone 390x844 (keys 50 px). Repo suite: 162 passed, 6 skipped,
   2 failed (WIDE BEAM voice, :202 and :217) that pass when run alone (parallel load, not this change).
   Gap, test pin only: under `?ld=plain` the module waits for a line that never comes, so neither the box nor the bar asks.
-- Bench (Dan's call, the tuning-bench skill): `src/pages/cookielab.astro`, local only (in `.git/info/exclude`, noindex): the real
+- Bench (Dan's call, the tuning-bench skill): `src/pages/cookielab.astro`, noindex; local only until 12-14, then in git on branch `feat/tv-cookies` only (see below): the real
   home TV with the box always up and a panel (place, size, width, layout, type, keys, box, the pop; drag the box, corner dot =
   size, side dot = width; the panel drags by its title bar, H folds it). Served by the production preview,
   http://127.0.0.1:8946/cookielab/ (rebuild after a change: `npx astro build`). COPY = the block to paste VERBATIM over the
@@ -180,7 +180,17 @@ WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV 
   "accepted" with no click, the TV skipped by a key first); it now focuses the bar itself; scroll keys checked in Chrome +
   WebKit on / and /about/: no answer, no tag. Merged into main 12-14 (a live deploy). Not seen in Dan's
   own Safari or on a real iPhone. Still open for Dan: the clearer phone line ("We use analytics and advertising cookies to
-  improve the site and our marketing.", also the bar's `.cb-short`). Bench `/cookielab` (local only): keep or delete, Dan's call.
+  improve the site and our marketing.", also the bar's `.cb-short`); consent text has an owner, Yoni (lessons.md 2026-10-07).
+- LIVE 12-14 ~16:35: `9991783` pushed on Dan's own `!` line (it arrived as chat; run for him), deploy + smoke green. Checked on
+  revaudio.net (fresh first visit, ad hosts aborted, no Accept click): Chrome 1312x734, WebKit 1141x636 and
+  390x844: the box 30px above the TV's foot, both keys on the first screen, the bar down while the TV asks (`tabindex=-1`), a real
+  Decline = `declined`, 0 tags, 0 errors. Same result after the headline merge `7b48014` and the texture `f7ed03b`.
+- Bench: committed on Dan's word ("commit and push the bench", 12-14) on `feat/tv-cookies` only, `eca2e9e`, never main (it would
+  be a public page there; no other lab is on main). Served locally by the production preview from worktree `tv-cookies`, :8946.
+- Open (texture session's code, flagged, not touched): since `f7ed03b` short phones are tight. `ckFit` measures the lines under
+  `.kt-measure` (12px room under AUDIO PLUGINS), but the line as shown sits ~17px lower: 390x664 and 375x667 = -5px between the
+  sig's box and the cookie box's top (the tilted glyphs end on the box's top line; no words or keys covered). 390x844: 134px, fine.
+  Fix belongs with the texture kit's owner: measure where the line is shown, or add the kit's resting offset to the push.
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
