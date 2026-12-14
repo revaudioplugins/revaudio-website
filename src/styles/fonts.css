@@ -486,6 +486,25 @@
   font-display: swap;
   src: url(./fonts/revaudio-showroom-caps.woff2) format('woff2');
 }
+/* Anton (2026-12-14): the home TV's opening line, Dan's look A "Slam" (TempHero.astro), a heavier condensed face than Bebas
+   for "bolder". The fontsource latin cut of Google's Anton (OFL): fonts/Anton-OFL.txt. */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/anton-latin.woff2) format('woff2');
+}
+/* Oswald bold (2026-12-14): the home TV's small line over the opening line, Dan's pick on his bench (TempHero.astro). The
+   variable latin cut the DRIFT page ships (public/fonts/drift/Oswald-var.latin.woff2, OFL), so 700 is the real weight, not
+   a synthesized one; the 400 faces above stay for everything else. */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(./fonts/oswald-var-latin.woff2) format('woff2');
+}
 @font-palette-values --tag-on {
   font-family: 'RevAudio Showroom';
   base-palette: 0;

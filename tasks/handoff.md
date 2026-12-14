@@ -1,3 +1,27 @@
+## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), NOT on main
+
+Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
+- Dan 12-13: "make the Built like cars headline wow ... bigger, bolder, Step inside in our own font, 5 options"; six looks + five wordings on
+  https://claude.ai/artifact/Qcm3FQxWyxngkr24bf1ZdN, then a bench https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f. 12-14 he pasted its COPY
+  for look A with wording 5 (= his save, db doc `bench/dan`): baked as it is. Record: `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md`.
+- Built: Anton 158 bench-px, set tight, 2deg lean, letters 2 px heavier, a 10 px 3D side down-right + a shadow on the glass, CARS. hot with
+  its glow; sign-off "TURN THE KEY." in RevAudio Showroom; kicker 23.9 px, .38em. Sizes via `--u` = one bench pixel of the 1254.75 px glass.
+  The slam entrance (BUILT LIKE, CARS., the TV jolts, the sign-off stamped, a glint every 4.2 s) replaces the pixel tune-in; the channel
+  change keeps the pixel break-up (`paint()` now draws the 3D side). Phone glass (portrait): two rows, as before (not in the bench).
+- Checked: the built page against the bench at 1312x734 (boxes equal to the pixel; the kicker within 1 px), Chrome + WebKit at 1312 and
+  1141x636, WebKit iPhone 13, the scroll to the menu, reduced motion (no animation, line shown), `npm run build`, smoke 50/50.
+- Then (Dan 12-14: "coming in from the screen ... a bit glitchy ... ease off on the shine ... like it's gone through a tape", for every
+  line on the screen): every line rises out of the tube toward you (scale .3 to 1, two snags on the way, the tape's red/blue fringe
+  10 px settling to 1.2 px, `@property --th-ca`); the jolt is gone; the glint at .3 every 8.4 s; CARS.' glow eased; then one tape fault
+  every 2.7 to 5.3 s (snag, drop-out, warble, tracking band, skip; the Showroom's tape-voice rule, films `brand/VOICE.md`). Checked in
+  Chrome and WebKit (sampled frame by frame), build. The bench's look A mirrors it, with knobs: tape bleed, glitch every, shine.
+- Then Dan's words (12-14): the small line "THINK LESS, REV MORE.", the sign-off "AUDIO PLUGINS" (was "TURN THE KEY."). Its colour ("pop ... a
+  neon") and the small line's font wait on the bench (it now carries his baked cookie box from `feat/tv-cookies` `d04b863`).
+- APPLIED (Dan 12-14 16:43, "saved it, apply the bench"; his COPY = his `bench/dan` save): look A at 77% (Anton 121.7 bench-px, no extra
+  weight), the small line in Oswald 700 (26.7 px, .12em; Oswald's variable latin cut added to fonts.css as 500-700, OFL, the file the
+  DRIFT page ships), the sign-off in VT323 neon red #ff3b30, filled, a 5-step side in #611612, its glow. The `--th-sig` Showroom palette is
+  gone (unused). Phone: the same shrink (16.2cqw), one row now. Checked against the bench at 1312x734: the three boxes equal to the pixel;
+  WebKit 1141x636 + iPhone 13, the scroll to the menu, reduced motion, build, smoke 50/50. Then main (a live deploy).
 ## 2026-12-13 — "What's inside": the tags stay put while you scroll and swap in place, three motions to pick from (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/inside-deck` (worktree `.claude/worktrees/inside-deck`, from main `43a092d`)
 
 Claim: CLOSED 2026-12-14 (on main + LIVE, `f334559`), [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`

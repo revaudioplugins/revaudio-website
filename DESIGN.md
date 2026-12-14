@@ -118,6 +118,10 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   the filled one is `--oxide-text`, never race-red (Law 5 + one-hero rule). On the TV the same
   stencil is outlined in the channel's phosphor; the lit plugin's name is filled.
 - Kickers (`.hh-tag`, `.sk-tag`, `.ww-tag`): mono, letter-spaced 0.3em, `--brass`.
+- **The home TV's opening line** (TempHero.astro, Dan's bench 2026-12-14, https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f): its own
+  type, not the house set: "BUILT LIKE CARS." in **Anton** (solid, a 3D side down-right, a 2deg lean), the small line over it in
+  **Oswald 700**, the sign-off "AUDIO PLUGINS" in **VT323** neon red `#ff3b30` with its glow. Every line comes up out of the tube
+  through a worn tape and glitches now and then (the Showroom's tape rule: clean between, at most one every 2.7 s).
 
 ## 4. Components
 
