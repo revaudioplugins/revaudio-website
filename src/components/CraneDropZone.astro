@@ -917,19 +917,22 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
          scrolls past, it stays on screen while the tags change, yet the door
          still took the old time to come up). On laptops with the pile on, an
          empty runway div scrolls under that stuck section: thousands of px
-         of page that read as ONE screen. So the haul counts that stretch as
-         one screen: the winch keeps its locked rate, and while the door is
-         out of sight inside the stretch it skips the rest of it in whole
-         chain links. The chain still on screen looks exactly the same after
-         a skip (a link lands where a link was), so nothing on screen ever
-         jumps or speeds up. `?haul=now` = the old winch, to compare (TEMP:
-         goes at Dan's pick). */
-      const haulOld = new URLSearchParams(location.search).get('haul') === 'now';
+         of page that read as ONE screen. So the haul counts the whole
+         section (its heading, the stuck pile, the runway) as STUCK of a
+         screen: the winch keeps its locked rate, and while the door is out of
+         sight inside the section it skips the rest of it in whole chain
+         links. STUCK is Dan's number: from the crane's start to the door in
+         its seat took 9.8 s, 5.7 s with the runway alone counted as one
+         screen, and he asked for 4.7 s (RevLimiter, 1312x734). The chain
+         still on screen looks exactly the same after a skip (a link lands
+         where a link was), so nothing on screen ever jumps or speeds up.
+         No pile (phones, high contrast): no skip. */
+      const STUCK = 0.53;
       const runSpan = (): [number, number] | null => {
         const run = document.querySelector<HTMLElement>('[data-deck-run]');
-        if (haulOld || !run || run.offsetHeight < 1) return null;
-        const top = run.getBoundingClientRect().top + window.scrollY;
-        return [top, top + run.offsetHeight];
+        if (!run || run.offsetHeight < 1) return null;
+        const sec = run.closest('section') ?? run;
+        return [sec.getBoundingClientRect().top + window.scrollY, run.getBoundingClientRect().bottom + window.scrollY];
       };
 
       /* Winds `vars` (px, the zone's translate space) from `from` to `to`
@@ -941,7 +944,7 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
         const boxH = zr.width * (1448 / 808);
         const restTop = zr.bottom + window.scrollY - boxH;  // the rig box's page top at 0
         const span = runSpan();
-        let skip = span && link > 1 ? Math.max(0, span[1] - span[0] - window.innerHeight) : 0;
+        let skip = span && link > 1 ? Math.max(0, span[1] - span[0] - STUCK * window.innerHeight) : 0;
         const dir = Math.sign(to - from) || -1;
         let y = from;
         const step = (_t: number, dtMs: number) => {
@@ -1119,12 +1122,14 @@ const master = await getImage({ src: masterImg, format: 'webp', quality: 85 });
         tl.to(zone, { '--dzrot': 0, duration: 0.3, ease: 'power2.inOut' }, 'latch'); // …and the tension rights the door
         tl.to(zone, { '--dzy': -1, duration: 0.14, ease: 'power2.inOut' }, 'latch+=0.12');
         // LOCKED mechanism (Dan, round 4): the winch runs at ONE rigid
-        // page-space rate and never reacts to scrolling. The haul goes the
+        // page-space rate and its speed never reacts to scrolling. The haul goes the
         // whole way — ground to seat (round 8): no early finish, no fade,
         // no hide; the cable spans to the site top, so nothing ever dangles
         // or pops. A fast scroller simply overtakes the crane and it passes
-        // them later, carrying the door home. The stuck stretch counts as
-        // one screen (2026-12-14): see winch().
+        // them later, carrying the door home. 2026-12-14: on screen still
+        // one rate, but the What's inside section counts as part of a screen
+        // (the door skips it while out of sight, which reads the scroll):
+        // see winch().
         tl.addLabel('lift', 'latch+=0.3');
         tl.call(() => {
           const from = parseFloat(getComputedStyle(zone).getPropertyValue('--dzy')) || 0;
