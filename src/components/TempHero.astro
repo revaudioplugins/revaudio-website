@@ -461,8 +461,10 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
       ckBox!.style.setProperty('--ck-lift', over > 0 ? `${Math.ceil(over) + 8}px` : '0px');
       const read = th.querySelector<HTMLElement>('.th-read'), kick = th.querySelector<HTMLElement>('.th-kick'), sig = th.querySelector<HTMLElement>('.th-sig');
       if (!read || !kick || !sig) return;
+      th.classList.add('kt-measure'); // (the texture layers' moves set aside: the lines where they stand)
       const top = th.getBoundingClientRect().top - (parseFloat(getComputedStyle(read).translate.split(' ')[1]) || 0); // (as if not moved yet)
       const push = Math.min(sig.getBoundingClientRect().bottom - top + 12 - ckBox!.offsetTop, kick.getBoundingClientRect().top - top - 40);
+      th.classList.remove('kt-measure');
       th.style.setProperty('--ck-push', `${Math.max(0, Math.round(push))}px`);
     };
     if (ckAsk) addEventListener('resize', () => { if (!ckDone && !ckBox!.hidden && innerWidth !== ckW) { ckW = innerWidth; ckFit(); } }, { passive: true });
@@ -493,39 +495,75 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
       if (still) { th.classList.add('is-crisp'); state = 'on'; ckOut(); return; }
       await faces();
       if (state !== 'in') return;
-      // Dan 12-14: the lines come up out of the tube toward you through a worn tape (CSS: th-rise, th-in-ca), then the
-      // tape goes bad now and then
-      th.classList.add('is-crisp', 'is-go');
+      // the line comes up as it stands (Dan's texture bench turned today's tape off), then its motion and texture
+      th.classList.add('is-crisp');
       state = 'on';
       ckOut();
-      tapeT = window.setTimeout(tape, 1400, 'snag');
+      texStart();
     };
 
-    // the tape going bad now and then (the Showroom's rule for its tape voice, brand/VOICE.md in the films repo: clean
-    // between, at most one glitch every 2.7 s): a snag, a drop-out, a warble, a tracking band, a skip (CSS: th-g-*)
-    const read = th.querySelector<HTMLElement>('.th-read')!;
-    const TAPE = ['snag', 'drop', 'warble', 'track', 'skip'];
-    let tapeT = 0;
-    const tape = (kind?: string) => {
-      if (state !== 'on' || still) return;
-      read.dataset.g = kind || TAPE[Math.floor(Math.random() * TAPE.length)];
-      window.setTimeout(() => { delete read.dataset.g; }, 700);
-      tapeT = window.setTimeout(tape, 2700 + Math.random() * 2600);
+    // Motion and texture: Dan's texture bench (https://claude.ai/artifact/JQHFMKZiFhXywPKU6y4XiK), his save 2026-12-14 22:31
+    // (db doc bench/dan), as saved: glitch moves, CRT phosphor, VHS tape and worn print, all four on the whole block, one
+    // glitch every 3.5 s + up to 0.8 s at random. The kit (src/lib/texture-kit/, a mirror of the shared kit) loads once the
+    // line is up, only with motion allowed and high contrast off; it wraps each line in its own layers (the line's size
+    // and place never change) and goes before the channel change draws the line.
+    const TEXTURE = {
+      v: 1,
+      sched: { on: true, every: 3.5, jitter: 0.8 },
+      mods: {
+        'glitch-moves': { on: true, to: 'all', p: { fringe: 1, size: 1 }, m: { blocks: { amt: 1, on: true, w: 0.7 }, drop: { amt: 1, on: true, w: 0.5 }, freeze: { amt: 1, on: true, w: 0.8 }, rewind: { amt: 1, on: true, w: 0.8 }, roll: { amt: 1, on: true, w: 0.6 }, skip: { amt: 1, on: true, w: 0.5 }, slice: { amt: 1, on: true, w: 1 }, snag: { amt: 1, on: true, w: 0.5 }, track: { amt: 1, on: true, w: 0.5 }, warble: { amt: 1, on: true, w: 0.5 } } },
+        'crt-phosphor': { on: true, to: 'all', p: { after: 0.8, bloom: 0.5, conv: 4, flicker: 2.7, scan: 0.2 }, m: { degauss: { amt: 1, on: true, w: 0.45 }, pop: { amt: 1, on: true, w: 1 }, squash: { amt: 1, on: true, w: 0.8 } } },
+        'vhs-tape': { on: true, to: 'all', p: { bleed: 0.2, drop: 1.3, head: 0.4, jitter: 0, smear: 0, track: 0.3 }, m: { drop: { amt: 1, on: true, w: 1 }, head: { amt: 1, on: true, w: 1 }, roll: { amt: 1.3, on: true, w: 0.9 }, slip: { amt: 1, on: true, w: 1 } } },
+        'worn-print': { on: true, to: 'all', p: { boil: 6, drift: 0.95, grain: 1.05, gsize: 1.1, ink: 1, scratch: 1, tint: 0, tintc: '#a8743c', wear: 0.25 }, m: { dust: { amt: 2, on: true, w: 0.2 }, weave: { amt: 0, on: true, w: 0.9 } } },
+      },
     };
+    const read = th.querySelector<HTMLElement>('.th-read')!;
+    let tex: { destroy(): void; load(s: unknown): void; replay(o: unknown): void } | null = null, texW = innerWidth, texT = 0;
+    const texOk = () => !still && H.classList.contains('motion-ok') && !H.classList.contains('hc');
+    const texStop = () => { clearTimeout(texT); tex?.destroy(); tex = null; };
+    const texStart = async () => {
+      if (tex || !texOk()) return;
+      try { await import('../lib/texture-kit/index.js'); } catch { return; }
+      if (tex || state !== 'on' || !texOk()) return;
+      const TK = (window as any).TextureKit;
+      // one of the bench's pixels on this glass (--u)
+      const probe = document.createElement('i');
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:calc(1000 * var(--u))';
+      read.append(probe);
+      const u = probe.offsetWidth / 1000;
+      probe.remove();
+      tex = TK.create({
+        root: th, group: read, u, bleed: 48 * u, every: 3.5, jitter: 0.8, keys: false,
+        lines: [
+          { id: 'kick', name: 'Small line', el: th.querySelector('.th-kick') },
+          { id: 'hd', name: 'Big line', el: th.querySelector('.th-head') },
+          { id: 'sig', name: 'Sign-off', el: th.querySelector('.th-sig') },
+        ],
+      });
+      tex!.load(TEXTURE);
+      tex!.replay({ at: 1400 });
+    };
+    // a new width (a turned phone, a resized window): the layers again at the new size; high contrast on: none
+    addEventListener('resize', () => {
+      if (!tex || innerWidth === texW) return;
+      texW = innerWidth;
+      clearTimeout(texT);
+      texT = window.setTimeout(() => { if (!tex) return; texStop(); texStart(); }, 250);
+    }, { passive: true });
+    new MutationObserver(() => { if (tex && !texOk()) texStop(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
 
     // the channel change: the line breaks up and goes, the tube's power-on line opens on the menu
     const toMenu = async () => {
       if (state === 'out') return;
       state = 'out';
-      clearTimeout(tapeT);
-      delete read.dataset.g;
+      texStop();
       removeListeners();
       ld?.drop(); // (still on the loading stage: the gauge goes at once)
       ckBox?.classList.remove('is-in'); // (the cookie box goes with the picture)
       if (!still && !th.hidden) {
         await faces();
         const full = paint();
-        th.classList.remove('is-crisp', 'is-go');
+        th.classList.remove('is-crisp');
         th.classList.add('is-px');
         for (const [px, a] of [[3, 1], [7, 1], [14, 0.8], [26, 0.5], [44, 0.2]]) {
           block(full, px, a);
@@ -658,52 +696,13 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
   .th-hot { color: var(--ww-ink-hot); text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42), 0 0 calc(18 * var(--u)) var(--ww-glow); }
   .th-w::before { content: attr(data-t); content: attr(data-t) / ''; position: absolute; inset: 0; z-index: -1; color: var(--th-side);
     text-shadow: calc(0.7071 * var(--u)) calc(0.7071 * var(--u)) 0 var(--th-side), calc(1.4142 * var(--u)) calc(1.4142 * var(--u)) 0 var(--th-side), calc(2.1213 * var(--u)) calc(2.1213 * var(--u)) 0 var(--th-side), calc(2.8284 * var(--u)) calc(2.8284 * var(--u)) 0 var(--th-side), calc(3.5356 * var(--u)) calc(3.5356 * var(--u)) 0 var(--th-side), calc(4.2427 * var(--u)) calc(4.2427 * var(--u)) 0 var(--th-side), calc(4.9498 * var(--u)) calc(4.9498 * var(--u)) 0 var(--th-side), calc(5.6569 * var(--u)) calc(5.6569 * var(--u)) 0 var(--th-side), calc(6.3640 * var(--u)) calc(6.3640 * var(--u)) 0 var(--th-side), calc(7.0711 * var(--u)) calc(7.0711 * var(--u)) 0 var(--th-side), calc(14.142 * var(--u)) calc(14.142 * var(--u)) calc(22 * var(--u)) rgb(0 0 0 / .46); }
-  /* the glint that runs across the letters now and then */
-  .th-w::after { content: attr(data-t); content: attr(data-t) / ''; position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 0; text-shadow: none;
-    background: linear-gradient(100deg, transparent 42%, rgb(255 246 232 / .3) 50%, transparent 58%) 150% 0 / 300% 100% no-repeat;
-    -webkit-background-clip: text; background-clip: text; pointer-events: none; }
   .th-sig { display: inline-block; align-self: flex-end; margin: .12em 4% 0 0; font: 400 max(20px, calc(53.144 * var(--u)))/1 'VT323', monospace;
     font-synthesis: none; color: #ff3b30; letter-spacing: .06em; white-space: nowrap; rotate: -4.5deg;
     text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42), calc(0.75 * var(--u)) calc(0.75 * var(--u)) 0 #611612, calc(1.50 * var(--u)) calc(1.50 * var(--u)) 0 #611612, calc(2.25 * var(--u)) calc(2.25 * var(--u)) 0 #611612, calc(3.00 * var(--u)) calc(3.00 * var(--u)) 0 #611612, calc(3.75 * var(--u)) calc(3.75 * var(--u)) 0 #611612, 0 0 calc(5 * var(--u)) #ff3b30, 0 0 calc(16 * var(--u)) #ff3b30, 0 0 calc(40 * var(--u)) rgb(255 59 48 / .55); translate: calc(102 * var(--u)) calc(10 * var(--u)); }
-  /* The way in (motion on; Dan 12-14: "coming in from the screen ... a bit glitchy ... ease off on the shine ... like it's gone
-     through a tape"): each line comes up out of the tube toward you, a few snags on the way, the tape's red/blue fringe wide
-     then settling to a light bleed (--th-ca); BUILT LIKE, CARS. 0.12 s later, the small line, the sign-off. A soft glint every
-     8.4 s. Then the tape goes bad now and then (the script: th-g-*). */
-  @property --th-ca { syntax: '<length>'; inherits: true; initial-value: 0px; }
-  :global(html.motion-ok) .th.is-go .th-read { animation: th-in-ca 1.3s ease-out both; }
-  :global(html.motion-ok) .th.is-go .th-w { animation: th-rise .95s cubic-bezier(.16, .84, .3, 1) both; }
-  :global(html.motion-ok) .th.is-go .th-hot { animation-delay: .12s; }
-  :global(html.motion-ok) .th.is-go .th-kick { animation: th-rise-s .8s cubic-bezier(.16, .84, .3, 1) .34s both; }
-  :global(html.motion-ok) .th.is-go .th-sig { animation: th-rise-s .8s cubic-bezier(.16, .84, .3, 1) .62s both; }
-  :global(html.motion-ok) .th.is-go .th-w::after { animation: th-glint 8.4s ease-in-out 2.4s infinite; }
-  @keyframes th-in-ca { 0% { --th-ca: calc(10 * var(--u)); } 60% { --th-ca: calc(4 * var(--u)); } 100% { --th-ca: var(--th-tape); } }
-  @keyframes th-rise { 0% { transform: scale(.3); opacity: 0; } 14% { opacity: .35; } 20% { opacity: .1; } 28% { opacity: 1; }
-    46% { transform: scale(.78) translateX(-1.5%); animation-timing-function: steps(1, end); } 50% { transform: scale(.82) translateX(1.2%); animation-timing-function: steps(1, end); }
-    54% { transform: scale(.86); } 78% { transform: scale(1.03); } 100% { transform: scale(1); opacity: 1; } }
-  @keyframes th-rise-s { 0% { transform: scale(.45); opacity: 0; } 25% { opacity: .2; } 32% { opacity: 1; } 80% { transform: scale(1.04); } 100% { transform: scale(1); opacity: 1; } }
-  @keyframes th-glint { 0% { background-position: 150% 0; } 22%, 100% { background-position: -50% 0; } }
-  /* the tape going bad: a snag (it jumps sideways and back), a drop-out (it flickers away), a warble (it wobbles), a
-     tracking band (a bright band rolls up through it and it snags), a skip (it hops up a line) */
-  .th-read::after { content: ''; position: absolute; left: -8%; right: -8%; top: 100%; height: 16%; pointer-events: none; opacity: 0;
-    background: linear-gradient(transparent, rgb(255 236 214 / .1) 35%, rgb(255 236 214 / .16) 50%, rgb(255 236 214 / .1) 65%, transparent),
-      repeating-linear-gradient(90deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 7px); }
-  :global(html.motion-ok) .th-read[data-g='snag'] { animation: th-g-snag .26s linear both; }
-  :global(html.motion-ok) .th-read[data-g='drop'] { animation: th-g-drop .3s linear both; }
-  :global(html.motion-ok) .th-read[data-g='warble'] { animation: th-g-warble .5s ease-in-out both; }
-  :global(html.motion-ok) .th-read[data-g='skip'] { animation: th-g-skip .24s linear both; }
-  :global(html.motion-ok) .th-read[data-g='track'] { animation: th-g-snag .26s linear .2s both; }
-  :global(html.motion-ok) .th-read[data-g='track']::after { animation: th-g-band .6s linear both; }
-  @keyframes th-g-snag { 0%, 100% { translate: 0 calc(var(--ck-push, 0px) * -1); --th-ca: var(--th-tape); }
-    18% { translate: calc(14 * var(--u)) calc(var(--ck-push, 0px) * -1); --th-ca: calc(6 * var(--u)); animation-timing-function: steps(1, end); }
-    40% { translate: calc(-7 * var(--u)) calc(var(--ck-push, 0px) * -1); animation-timing-function: steps(1, end); }
-    62% { translate: calc(3 * var(--u)) calc(var(--ck-push, 0px) * -1); --th-ca: calc(3 * var(--u)); animation-timing-function: steps(1, end); } }
-  @keyframes th-g-drop { 0%, 100% { opacity: 1; } 15% { opacity: .25; animation-timing-function: steps(1, end); } 30% { opacity: .9; animation-timing-function: steps(1, end); }
-    45% { opacity: .12; animation-timing-function: steps(1, end); } 65% { opacity: 1; } }
-  @keyframes th-g-warble { 0%, 100% { transform: none; --th-ca: var(--th-tape); } 20% { transform: skewX(2.5deg) scaleX(1.01); --th-ca: calc(3 * var(--u)); }
-    45% { transform: skewX(-2deg); } 70% { transform: skewX(1deg); --th-ca: calc(2 * var(--u)); } }
-  @keyframes th-g-skip { 0%, 100% { translate: 0 calc(var(--ck-push, 0px) * -1); } 20% { translate: 0 calc(-8 * var(--u) - var(--ck-push, 0px)); animation-timing-function: steps(1, end); }
-    45% { translate: 0 calc(4 * var(--u) - var(--ck-push, 0px)); animation-timing-function: steps(1, end); } 70% { translate: 0 calc(var(--ck-push, 0px) * -1); } }
-  @keyframes th-g-band { 0% { top: 100%; opacity: 0; } 12%, 88% { opacity: 1; } 100% { top: -20%; opacity: 0; } }
+  /* Motion and texture (motion on, high contrast off): Dan's texture bench, https://claude.ai/artifact/JQHFMKZiFhXywPKU6y4XiK,
+     his save 2026-12-14 22:31 (the script below, TEXTURE). His save turned today's tape off: the rise out of the tube, the
+     fringe settling, the glint and its five faults are gone; the line comes up as it stands, then the kit's modules run
+     (src/lib/texture-kit/, a mirror of the shared kit). The fringe stays at its resting 1.2 px. */
   /* a phone's tall glass (not in the bench): the big line in two rows as before, sized to the glass's width */
   @container (max-aspect-ratio: 4 / 5) {
     .th-head { flex-wrap: wrap; row-gap: 0; font-size: 16.2cqw; line-height: .96; }

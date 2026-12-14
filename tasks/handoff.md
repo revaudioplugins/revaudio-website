@@ -1,3 +1,25 @@
+## 2026-12-14 — The home TV's line: Dan's texture bench applied (Claude Code "Texture + glitch bench kit", Dan's Mac, Opus 5.5) — branch `feat/blc-texture` (worktree `.claude/worktrees/blc-texture`, from main `7b48014`)
+
+Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/lib/texture-kit/` (new: `kit.js`, `glitch-moves.js`, `crt-phosphor.js`, `vhs-tape.js`, `worn-print.js`, `index.js`), this entry.
+- Dan 12-14: a bench for "the texture and vibe of everything, no composition no resizing, just movement and texture" on the line, built as
+  a reusable kit (revaudio-shared `skills/tuning-bench/templates/texture-kit/`, `e9aac9a`). Bench: https://claude.ai/artifact/JQHFMKZiFhXywPKU6y4XiK.
+  Then "saved it, apply the bench" (his save = its db doc `bench/dan`, 22:31): baked as it is.
+- His save: glitch moves (start values), CRT phosphor (afterglow .8, bloom .5, convergence 4, flicker 2.7, scanlines .2), VHS tape (bleed .2,
+  dropouts 1.3, head-switch .4, tracking .3, jitter and smear 0; roll strength 1.3), worn print (wear .25, grain 1.05, drift .95, no tint;
+  dust strength 2, weave strength 0), all on the whole block; one glitch every 3.5 s + up to 0.8 s. Today's tape OFF: the rise out of the
+  tube, the fringe settling, the glint and its five faults are gone (CSS + script); the fringe stays at its resting 1.2 px.
+- How: `src/lib/texture-kit/` = a mirror of the shared kit (a header line names the source; copy again, never edit here), loaded as one
+  lazy chunk (73.6 KB, 26 KB gzip) once the line is up, only with `html.motion-ok` and no `html.hc` (high contrast turned on live stops it).
+  The kit wraps each line in its own layers (slot + one wrapper per module); the lines' boxes never move. It goes before the channel
+  change draws the line (`texStop()` in `toMenu`). A new width restarts it at the new size. The cookie box measures the lines with
+  `.kt-measure` (the layers' moves set aside). The `th-plain` path (code came late) gets no texture, as it got no tape before.
+- Checked on the built site under the live security headers (copied from revaudio.net): Chrome 1312x734, WebKit 1141x636, WebKit
+  iPhone 13: the four modules mount with his values, every move fires (19), nothing broken; the three lines' boxes with the kit = without
+  it (0 px); the channel change: kit gone, the plain line breaks up, the menu; reduced motion: no kit, the line shown; high contrast: the
+  kit stops; no CSP violation or page error from the kit (only Cloudflare's beacon refusing localhost); fps Chrome 60 (also phone size
+  with the CPU slowed 4x), WebKit 56-58 laptop, 52 on the emulated iPhone. `npm run build`, smoke 50/50.
+- Not checked: Dan's real Safari, a real phone.
+
 ## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), NOT on main
 
 Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
