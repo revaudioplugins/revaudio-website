@@ -1,3 +1,17 @@
+# Into the TV: the plugin film, the short tour, the garage TV (Dan 2026-12-11 to 12-14, "RevAudio site cinematic plan" [0226d7]) — six weeks, 13.12–23.1
+
+Plan (approved by Dan 2026-12-13): `~/workspace/revaudio/stages/04_website/output/2026-12-13-into-the-tv.md`; phone page
+https://claude.ai/artifact/FeiECCyfoWjXVWPtMBaXHV. Claim: `tasks/handoff.md` (2026-12-14 entry).
+
+- [ ] Week 1 (13–19.12): the press on the home TV opens RevLimiter's page in a full-window layer (the dive into the gauge, the 77-second ad as the film), on an unlisted page; the Week 1 test table passes in Dan's Chrome, Safari and a real iPhone by Thu 17.12, else plan B
+- [ ] Week 1: three rough films (Into the red, Under the hood, The room wakes up), 10–12 s each; Dan picks one
+- [ ] Week 1: the whole walk on Dan's Mac, with `feat/garage-home` merged in a throwaway branch
+- [ ] Week 2 (20–26.12): the picked film with full sound; the five-screen tour (lines + BUY/TRY with the crane door, Hear it, What's inside, Gil's chapters, the door lands) in 2–3 looks; Gil's scripts as chapters by Tue 22.12
+- [ ] Week 3 (27.12–2.1): Gil's chapters cut in; the phone version and the speed; RevLimiter's new page live after the sale ends (Wed 30.12, 10:00 Israel); the old TV (the Sound Lessons TV's look B) shown standing in the garage; Dan's open lessons-TV picks
+- [ ] Week 4 (3–9.1): the old TV built in the 3D garage: dial = channel, buttons = Plugins / Lessons / Free, the screen = the press; the plugins, Gil's chapters and the cleared Sound Lessons on it
+- [ ] Week 5 (10–16.1): the phone TV (the set alone), the TV's sounds, the speed, the garage's last checks; Dan picks what opens to visitors
+- [ ] Week 6 (17–23.1): Radio Roulette on the same move and tour; the standard written in `DESIGN.md`
+
 # Home opening: the long garage (Dan 2026-11-02, danavivi-7a; danavivi-4e from 2026-11-03) — ACTIVE PROJECT (Dan 2026-11-03: "from now on"); step 1 built, dressed with Dan round by round
 
 Dan (2026-11-02): the first screen = a long rectangular room (מלבן) packed with detail: guitars, synths, garage

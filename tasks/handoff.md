@@ -1,3 +1,24 @@
+## 2026-12-14 — Into the TV: the press into the plugin's film, the short tour, the garage TV (Claude Code "RevAudio site cinematic plan" [0226d7], Dan's Mac, Opus 5.5) — branch `feat/into-the-tv` (worktree `.claude/worktrees/into-the-tv`, from main `43a092d`)
+
+Claim: OPEN 2026-12-14 (on Dan's word), "RevAudio site cinematic plan" [0226d7]. Plan approved by Dan 2026-12-13:
+`~/workspace/revaudio/stages/04_website/output/2026-12-13-into-the-tv.md` (phone page https://claude.ai/artifact/FeiECCyfoWjXVWPtMBaXHV).
+- New files (mine): `src/components/plugin-film/`, `src/lib/plugin-film/`, `src/components/garage-tv/`, `src/data/lessons.ts`,
+  `public/film/`, two unlisted pages (the home page with the press; RevLimiter's new page), `tests/plugin-film.spec.ts`,
+  `tests/garage-tv.spec.ts`.
+- Changed behind a switch that stays off until the go-live after 30.12 (mine): `src/data/plugins.ts` (a `film` entry and its
+  switch), `src/pages/[slug].astro` (the What's inside claim [3a349b] closed 12-14), `astro.config.mjs` (NOINDEX).
+- `src/components/WordWall.astro`: only the press (the picture's click and its `popstate`), agreed 12-13 with the 12-08
+  "RevAudio loading page options" claim, which keeps the boot (its entry says so too). `TempHero.astro` and
+  `CookieBanner.astro` are not touched.
+- Later, only after agreeing with their owners: `HomeOpening.astro` and `tools/_home-opening/` (the open 11-18
+  `feat/garage-home` claim; its session is not running, Dan decides, needed in week 4), the two pop-ups (the 11-17 WIDE BEAM
+  claim), and at the go-live `BuyButtonCrane`, `CraneDropZone`, `TrialStamp`, `TrialPlates`, `MobileBuyBar`, `AudioDemoRack`.
+- Builds on, does not redo: the Sound Lessons TV (look B, Gil's GAS 2 cabinet; record
+  `~/workspace/revaudio/stages/04_website/output/2026-12-07-lessons-tv.md`, waiting on Dan's picks) becomes the garage TV; the
+  home TV's loading gauge, cookie box and opening line stay as they are; What's inside (`src/lib/walkthrough.ts`,
+  `src/lib/walk-deck.ts`, Dan's 12-13 pile) moves into the tour unchanged.
+- Next: the week 1 press on an unlisted page, opened in Dan's Safari first.
+
 ## 2026-12-14 — The home TV's line: Dan's texture bench applied (Claude Code "Texture + glitch bench kit", Dan's Mac, Opus 5.5) — branch `feat/blc-texture` (worktree `.claude/worktrees/blc-texture`, from main `7b48014`)
 
 Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/lib/texture-kit/` (new: `kit.js`, `glitch-moves.js`, `crt-phosphor.js`, `vhs-tape.js`, `worn-print.js`, `index.js`), this entry.
