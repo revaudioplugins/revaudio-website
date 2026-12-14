@@ -21,7 +21,11 @@ Claim: OPEN 2026-12-14 (on Dan's word), "RevAudio site cinematic plan" [0226d7].
 
 ## 2026-12-14 — The home TV's line: Dan's texture bench applied (Claude Code "Texture + glitch bench kit", Dan's Mac, Opus 5.5) — branch `feat/blc-texture` (worktree `.claude/worktrees/blc-texture`, from main `7b48014`)
 
-Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/lib/texture-kit/` (new: `kit.js`, `glitch-moves.js`, `crt-phosphor.js`, `vhs-tape.js`, `worn-print.js`, `index.js`), this entry.
+Claim: CLOSED 2026-12-14, on main + LIVE (`f7ed03b`, deploy 20:45 UTC success). Files: `src/components/TempHero.astro`, `src/lib/texture-kit/` (new: `kit.js`, `glitch-moves.js`, `crt-phosphor.js`, `vhs-tape.js`, `worn-print.js`, `index.js`), this entry.
+- Live on revaudio.net (Chrome 1312x734, WebKit 1141x636, WebKit iPhone 13, a Chrome phone with the CPU 4x): the four modules mount with
+  his values, 19 moves fire, the lines' boxes = without the kit (0 px), the channel change clears it, high contrast stops it, reduced
+  motion loads nothing, no page or console error. Frame rate with the kit on vs removed on the live page: Chrome 60 vs 60, emulated iPhone
+  61 vs 61-62 (its slowest 5% of frames 5-7 ms longer). Opened for Dan in his Chrome. Worktree `.claude/worktrees/blc-texture` can go.
 - Dan 12-14: a bench for "the texture and vibe of everything, no composition no resizing, just movement and texture" on the line, built as
   a reusable kit (revaudio-shared `skills/tuning-bench/templates/texture-kit/`, `e9aac9a`). Bench: https://claude.ai/artifact/JQHFMKZiFhXywPKU6y4XiK.
   Then "saved it, apply the bench" (his save = its db doc `bench/dan`, 22:31): baked as it is.
