@@ -1,0 +1,250 @@
+---
+// TUNING BENCH — cookielab (tuning-bench skill), noindex. In git on branch feat/tv-cookies only (Dan, 12-14), never main: there it would be a public page.
+// The REAL home page (the same components as src/pages/index.astro), with the TV's cookie box always asked (?ck=show) and a panel
+// that writes its --ck-* look on the TV's glass (.th). Dan tunes; COPY gives the block to paste VERBATIM over the bench block in
+// src/components/TempHero.astro. MIRROR OF src/pages/index.astro — regenerate if the home page changes.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WordWall from '../components/WordWall.astro';
+import TempHero from '../components/TempHero.astro';
+import { STAGE_ART, STAGE_START } from '../lib/loading-stage';
+---
+
+<BaseLayout title="bench · cookie box on the TV">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <script is:inline slot="head">if (!/[?&]ck=show\b/.test(location.search)) history.replaceState(null, '', location.pathname + (location.search ? location.search + '&' : '?') + 'ck=show');</script>
+  <script is:inline slot="head" set:html={STAGE_ART}></script>
+  <h1 class="sr-only">Cookie box bench</h1>
+  <script is:inline set:html={STAGE_START}></script>
+  <WordWall><TempHero /></WordWall>
+
+  <aside id="ckb" class="ckb" aria-label="Cookie box bench">
+    <div class="ckb-top">
+      <b>Cookie box · bench</b><small class="ckb-hint">drag here</small>
+      <span id="ckb-size"></span>
+      <button type="button" id="ckb-fold" title="Hide the panel (H)">–</button>
+    </div>
+    <div class="ckb-body">
+      <h3>The cookie</h3>
+      <div class="ckb-cookies" id="ckb-cookies"></div>
+      <p class="ckb-tip" id="ckb-cookie-say">Press one: it goes on the TV. COPY takes it with your values.</p>
+      <div class="ckb-tools">
+        <label><input type="checkbox" id="ckb-edit" checked> move with the mouse</label>
+        <button type="button" id="ckb-replay">Replay the pop</button>
+        <label><input type="checkbox" id="ckb-lit"> Decline lit</label>
+      </div>
+      <p class="ckb-tip">Drag the box to move it. Corner dot = size, side dot = width. Untick "move" to press the real keys (the TV then goes to the plugins: Reload to come back).</p>
+      <div id="ckb-rows"></div>
+      <div class="ckb-tools ckb-end">
+        <button type="button" id="ckb-copy" class="ckb-main">COPY</button>
+        <button type="button" id="ckb-reset">Start values</button>
+        <button type="button" id="ckb-reload">Reload</button>
+      </div>
+      <textarea id="ckb-out" readonly placeholder="COPY puts your values here (and on the clipboard): paste them in the chat"></textarea>
+    </div>
+  </aside>
+
+  <script is:inline>
+    (function () {
+      // one row per look value; the start values are TempHero.astro's bench block (12-14: Dan's COPY, the box down on the TV's foot)
+      var ROWS = [
+        ['Place and size'],
+        ['--ck-x', 'Across', '%', 0, 100, 0.5, 50],
+        ['--ck-y', 'Up from the foot', 'px', 0, 300, 1, 30],
+        ['--ck-w', 'Width', '%', 25, 100, 0.5, 100],
+        ['--ck-scale', 'Size (everything)', '', 0.6, 1.6, 0.01, 0.92],
+        ['Layout'],
+        ['--ck-cols', 'Layout', 'select', [['auto 1fr auto', 'One row'], ['1fr', 'Stacked']], 'auto 1fr auto'],
+        ['--ck-gap', 'Space between', 'em', 0.2, 3, 0.05, 2.15],
+        ['--ck-pad-y', 'Padding top/bottom', 'em', 0.2, 2.5, 0.05, 0.2],
+        ['--ck-pad-x', 'Padding sides', 'em', 0.2, 10, 0.05, 7],
+        ['Type'],
+        ['--ck-title', 'Title size', 'em', 0.8, 3, 0.01, 1.9],
+        ['--ck-text', 'Words size', 'em', 0.6, 1.3, 0.01, 0.82],
+        ['--ck-font', 'Words font', 'select', [['var(--font-body)', 'Inter (the site)'], ['var(--font-mono)', 'Mono (the TV menu)']], 'var(--font-body)'],
+        ['--ck-emoji', 'Cookie', 'select', [['inline-block', 'Show'], ['none', 'Hide']], 'inline-block'],
+        ['--ck-head-font', 'Title + keys font', 'select', [['var(--font-display)', 'Bebas (the site)'], ['var(--font-mono)', 'Mono (the TV menu)']], 'var(--font-display)'],
+        ['--ck-measure', 'Words line length', 'ch', 40, 160, 1, 160],
+        ['--ck-align', 'Line up', 'select', [['left', 'Left'], ['center', 'Centre']], 'left'],
+        ['Keys'],
+        ['--ck-key-h', 'Key height', 'em', 1.8, 4, 0.05, 2.4],
+        ['--ck-key-fs', 'Key words size', 'em', 0.8, 2.2, 0.01, 1.2],
+        ['--ck-key-px', 'Key padding', 'em', 0.4, 2.5, 0.05, 1.1],
+        ['--ck-keys-gap', 'Space between keys', 'em', 0.2, 2, 0.05, 0.8],
+        ['--ck-key-fill', 'Keys', 'select', [['0', 'Outlined (both)'], ['1', 'Filled (both)']], '0'],
+        ['--ck-keys-flow', 'Keys placed', 'select', [['column', 'Side by side'], ['row', 'One over the other']], 'column'],
+        ['Box'],
+        ['--ck-bg', 'Dark behind', '', 0, 0.9, 0.01, 0.45],
+        ['--ck-line', 'Outline', 'px', 0, 4, 0.5, 1.5],
+        ['--ck-sides', 'Outline sides', 'select', [['1', 'All four'], ['0', 'Top and bottom only']], '0'],
+        ['--ck-radius', 'Corners', 'px', 0, 40, 1, 0],
+        ['--ck-glow', 'Glow', '', 0, 3, 0.05, 1.35],
+        ['The pop'],
+        ['--ck-delay', 'Wait after the line', ' ms', 0, 4000, 50, 1550],
+        ['--ck-dur', 'Pop time', 'ms', 100, 1500, 10, 840],
+        ['--ck-travel', 'Rise', 'px', 0, 60, 1, 46]
+      ];
+      var KEY = 'cookielab-v2', saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+      var th = document.querySelector('.th'), box = document.querySelector('[data-th-ck]'), rows = document.getElementById('ckb-rows');
+      if (!th || !box) { rows.textContent = 'The TV is not on this page (high contrast on?).'; return; }
+      var val = {}, inputs = {};
+      var unitOf = function (r) { return r[2] === 'select' ? '' : r[2] === ' ms' ? '' : r[2]; };
+      var put = function (v, x) { val[v] = x; th.style.setProperty(v, x); try { localStorage.setItem(KEY, JSON.stringify(val)); } catch (e) {} };
+      ROWS.forEach(function (r) {
+        if (r.length === 1) { var h = document.createElement('h3'); h.textContent = r[0]; rows.appendChild(h); return; }
+        var row = document.createElement('label'); row.className = 'ckb-row';
+        var name = document.createElement('span'); name.textContent = r[1]; row.appendChild(name);
+        var start = saved[r[0]] != null ? saved[r[0]] : (r[2] === 'select' ? r[4] : r[6] + unitOf(r));
+        if (r[2] === 'select') {
+          var sel = document.createElement('select');
+          r[3].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+          sel.value = start; sel.addEventListener('change', function () { put(r[0], sel.value); });
+          row.appendChild(sel); inputs[r[0]] = sel;
+        } else {
+          var inp = document.createElement('input'); inp.type = 'range'; inp.min = r[3]; inp.max = r[4]; inp.step = r[5];
+          inp.value = parseFloat(start); var out = document.createElement('output');
+          var show = function () { out.textContent = inp.value + r[2].trim(); };
+          inp.addEventListener('input', function () { put(r[0], inp.value + unitOf(r)); show(); });
+          row.appendChild(inp); row.appendChild(out); show(); inputs[r[0]] = inp;
+        }
+        rows.appendChild(row);
+        put(r[0], start);
+      });
+      // the cookie: today's emoji or one of 3 drawn in the channel's own light (TempHero.astro styles a drawn one: .ck-emoji svg)
+      var COOKIES = [
+        ['Emoji', 'today’s 🍪', '🍪'],
+        ['1 Outline', 'a line drawing, like the outline letters of BUILT LIKE', "<svg class=\"ck-ico ck-ico-1\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M28.93 15.14 A13.0 13.0 0 1 1 15.05 3.53 A5.0 5.0 0 0 0 22.01 8.72 A5.4 5.4 0 0 0 28.93 15.14 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><circle cx=\"10.5\" cy=\"12.5\" r=\"1.7\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"20.5\" r=\"1.9\" fill=\"currentColor\"/><circle cx=\"10\" cy=\"21.5\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"21\" cy=\"15\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15\" r=\"1.1\" fill=\"currentColor\"/><circle cx=\"22.5\" cy=\"23\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"27.6\" cy=\"5.2\" r=\"1\" fill=\"currentColor\"/><circle cx=\"30\" cy=\"8.4\" r=\".7\" fill=\"currentColor\"/></svg>"],
+        ['2 Lit', 'solid light with the chips cut out, like CARS.', "<svg class=\"ck-ico ck-ico-2\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><mask id=\"ck-m2\"><rect width=\"32\" height=\"32\" fill=\"#fff\"/><circle cx=\"10.5\" cy=\"12\" r=\"2.1\" fill=\"#000\"/><circle cx=\"18\" cy=\"20.5\" r=\"2.3\" fill=\"#000\"/><circle cx=\"9.8\" cy=\"21.5\" r=\"1.8\" fill=\"#000\"/><circle cx=\"21.2\" cy=\"14.8\" r=\"1.7\" fill=\"#000\"/><circle cx=\"14.8\" cy=\"15.6\" r=\"1.2\" fill=\"#000\"/><circle cx=\"23\" cy=\"22.6\" r=\"1.5\" fill=\"#000\"/></mask><path d=\"M28.93 15.14 A13.0 13.0 0 1 1 15.05 3.53 A5.0 5.0 0 0 0 22.01 8.72 A5.4 5.4 0 0 0 28.93 15.14 Z\" fill=\"currentColor\" mask=\"url(#ck-m2)\"/><circle cx=\"27.6\" cy=\"5.2\" r=\"1.1\" fill=\"currentColor\"/><circle cx=\"30\" cy=\"8.6\" r=\".8\" fill=\"currentColor\"/></svg>"],
+        ['3 Pixel', 'an 8-bit cookie in the TV’s pixels', "<svg class=\"ck-ico ck-ico-3\" viewBox=\"0 0 15 14\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><path fill=\"currentColor\" fill-opacity=\".38\" d=\"M1 5h1v1h-1zM1 6h1v1h-1zM1 7h1v1h-1zM1 8h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM3 7h1v1h-1zM3 9h1v1h-1zM3 10h1v1h-1zM3 11h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1zM4 8h1v1h-1zM4 9h1v1h-1zM4 10h1v1h-1zM4 11h1v1h-1zM5 1h1v1h-1zM5 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM5 6h1v1h-1zM5 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1zM5 11h1v1h-1zM5 12h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 6h1v1h-1zM6 7h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 12h1v1h-1zM7 1h1v1h-1zM7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM7 7h1v1h-1zM7 8h1v1h-1zM7 9h1v1h-1zM7 10h1v1h-1zM7 11h1v1h-1zM7 12h1v1h-1zM8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 6h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM9 5h1v1h-1zM9 6h1v1h-1zM9 7h1v1h-1zM9 8h1v1h-1zM9 9h1v1h-1zM9 10h1v1h-1zM9 11h1v1h-1zM10 5h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM10 9h1v1h-1zM10 11h1v1h-1zM11 6h1v1h-1zM11 7h1v1h-1zM11 8h1v1h-1zM11 9h1v1h-1zM11 10h1v1h-1zM12 6h1v1h-1zM12 7h1v1h-1zM12 8h1v1h-1z\"/><path fill=\"currentColor\" d=\"M0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM0 8h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 9h1v1h-1zM1 10h1v1h-1zM2 2h1v1h-1zM2 11h1v1h-1zM3 1h1v1h-1zM3 12h1v1h-1zM4 1h1v1h-1zM4 12h1v1h-1zM5 0h1v1h-1zM5 13h1v1h-1zM6 0h1v1h-1zM6 13h1v1h-1zM7 0h1v1h-1zM7 13h1v1h-1zM8 0h1v1h-1zM8 13h1v1h-1zM9 1h1v1h-1zM9 2h1v1h-1zM9 3h1v1h-1zM9 12h1v1h-1zM10 4h1v1h-1zM10 12h1v1h-1zM11 5h1v1h-1zM11 11h1v1h-1zM12 5h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM13 5h1v1h-1zM13 6h1v1h-1zM13 7h1v1h-1zM13 8h1v1h-1zM3 8h1v1h-1zM4 4h1v1h-1zM6 5h1v1h-1zM6 10h1v1h-1zM8 7h1v1h-1zM9 4h1v1h-1zM10 10h1v1h-1zM14 1h1v1h-1zM13 3h1v1h-1z\"/></svg>"]
+      ];
+      var CK = 'cookielab-cookie', ckBtns = [], ckNow = 0, emo = box.querySelector('.ck-emoji');
+      var cookie = function (n) {
+        ckNow = n; emo.innerHTML = COOKIES[n][2];
+        ckBtns.forEach(function (b, k) { b.classList.toggle('is-on', k === n); });
+        document.getElementById('ckb-cookie-say').textContent = COOKIES[n][0] + ': ' + COOKIES[n][1] + '. COPY takes it with your values.';
+        try { localStorage.setItem(CK, String(n)); } catch (e) {}
+      };
+      COOKIES.forEach(function (c, n) {
+        var b = document.createElement('button'); b.type = 'button'; b.title = c[1];
+        b.innerHTML = '<span class="ckb-ck">' + c[2].replace(/ck-m2/g, 'ckb-m2') + '</span><small>' + c[0] + '</small>';
+        b.addEventListener('click', function () { cookie(n); }); document.getElementById('ckb-cookies').appendChild(b); ckBtns.push(b);
+      });
+      var cq = /[?&]cookie=([0-3])\b/.exec(location.search), cs = null; try { cs = localStorage.getItem(CK); } catch (e) {}
+      cookie(cq ? +cq[1] : cs != null ? +cs : 2); // (2 Lit: Dan's pick, baked in TempHero.astro)
+      var setNum = function (v, n, unit) { var i = inputs[v]; n = Math.min(+i.max, Math.max(+i.min, n)); i.value = +n.toFixed(3); i.dispatchEvent(new Event('input')); };
+
+      // the box always up on the bench, and a replay
+      var up = function () { box.hidden = false; th.classList.add('is-ck'); requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('is-in'); }); }); };
+      document.getElementById('ckb-replay').addEventListener('click', function () {
+        box.classList.remove('is-in'); box.hidden = true;
+        setTimeout(up, parseFloat(val['--ck-delay']) || 0);
+      });
+      document.getElementById('ckb-lit').addEventListener('change', function (e) { box.querySelector('[data-ck-answer="declined"]').classList.toggle('is-pressed', e.target.checked); });
+
+      // move with the mouse: drag = place, corner dot = size, side dot = width (the keys don't answer meanwhile)
+      var edit = document.getElementById('ckb-edit');
+      // the wheel scrolls the panel and never changes the TV's channel while "move" is on (this runs before TempHero's module, so
+      // it is first on the window)
+      var panelEl = document.getElementById('ckb');
+      addEventListener('wheel', function (e) {
+        if (panelEl.contains(e.target)) { e.stopImmediatePropagation(); return; }
+        if (edit.checked) { e.stopImmediatePropagation(); e.preventDefault(); }
+      }, { capture: true, passive: false });
+      var dot = function (cls) { var d = document.createElement('i'); d.className = 'ckb-dot ' + cls; d.setAttribute('aria-hidden', 'true'); box.appendChild(d); return d; };
+      var corner = dot('is-corner'), side = dot('is-side');
+      var sync = function () { box.classList.toggle('ckb-editing', edit.checked); };
+      edit.addEventListener('change', sync); sync();
+      box.addEventListener('click', function (e) { if (edit.checked) { e.preventDefault(); e.stopPropagation(); } }, true);
+      var follow = function (onMove) {
+        var mv = function (e) { onMove(e); }, done = function () { removeEventListener('pointermove', mv); removeEventListener('pointerup', done); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', done);
+      };
+      box.addEventListener('pointerdown', function (e) {
+        if (!edit.checked) return;
+        e.preventDefault(); e.stopPropagation();
+        var g = th.getBoundingClientRect(), x0 = parseFloat(inputs['--ck-x'].value), y0 = parseFloat(inputs['--ck-y'].value);
+        var w0 = parseFloat(inputs['--ck-w'].value), s0 = parseFloat(inputs['--ck-scale'].value), px = e.clientX, py = e.clientY;
+        if (e.target === corner) {
+          var b = box.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, d0 = Math.hypot(px - cx, py - cy) || 1;
+          follow(function (ev) { setNum('--ck-scale', s0 * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0); });
+        } else if (e.target === side) {
+          follow(function (ev) { setNum('--ck-w', w0 + (ev.clientX - px) * 2 / g.width * 100); });
+        } else {
+          follow(function (ev) { setNum('--ck-x', x0 + (ev.clientX - px) / g.width * 100); setNum('--ck-y', y0 - (ev.clientY - py)); });
+        }
+      }, true);
+
+      // COPY: the bench block, ready to paste over TempHero.astro's
+      document.getElementById('ckb-copy').addEventListener('click', function () {
+        var lines = ROWS.filter(function (r) { return r.length > 1; }).map(function (r) { return '    ' + r[0] + ': ' + val[r[0]] + ';'; });
+        lines.push('    /* cookie: ' + COOKIES[ckNow][0] + ' */');
+        var block = '  /* ── the cookie box’s look: replace this whole block with the bench’s COPY ── */\n  .th {\n' + lines.join('\n') + '\n  }\n  /* ── end of the bench block ── */';
+        var out = document.getElementById('ckb-out'); out.value = block;
+        var note = 'Copied: paste it in the chat';
+        (navigator.clipboard ? navigator.clipboard.writeText(block) : Promise.reject()).then(function () { out.placeholder = note; }, function () { out.select(); });
+        var b = this; b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'COPY'; }, 1400);
+      });
+      document.getElementById('ckb-reset').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+      document.getElementById('ckb-reload').addEventListener('click', function () { location.reload(); });
+
+      // the panel folds away (button or H), and says the window's size
+      var panel = document.getElementById('ckb');
+      var fold = function () { panel.classList.toggle('is-folded'); };
+      // the panel moves by its title bar (it can sit over the box in a short window), and stays where it was put
+      var top = panel.querySelector('.ckb-top'), PK = 'cookielab-panel';
+      try { var pp = JSON.parse(localStorage.getItem(PK) || 'null'); if (pp) { panel.style.left = pp[0] + 'px'; panel.style.top = pp[1] + 'px'; panel.style.right = 'auto'; } } catch (e) {}
+      top.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        var r = panel.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+        follow(function (ev) {
+          var x = Math.max(0, Math.min(innerWidth - 60, ev.clientX - dx)), y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy));
+          panel.style.left = x + 'px'; panel.style.top = y + 'px'; panel.style.right = 'auto';
+          try { localStorage.setItem(PK, JSON.stringify([x, y])); } catch (e2) {}
+        });
+      });
+      document.getElementById('ckb-fold').addEventListener('click', fold);
+      addEventListener('keydown', function (e) { if ((e.key === 'h' || e.key === 'H') && !e.target.closest('input, select, textarea')) fold(); });
+      var size = function () { document.getElementById('ckb-size').textContent = innerWidth + ' × ' + innerHeight; };
+      addEventListener('resize', size); size();
+    })();
+  </script>
+
+  <style is:global>
+    .ckb { position: fixed; top: 92px; right: 12px; z-index: 10050; width: 300px; max-height: calc(100vh - 110px); display: flex; flex-direction: column;
+      background: rgb(16 13 11 / .94); color: #efe9df; border: 1px solid rgb(201 163 92 / .45); border-radius: 10px; font: 13px/1.35 Inter, system-ui, sans-serif;
+      box-shadow: 0 16px 40px rgb(0 0 0 / .55); }
+    .ckb-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid rgb(201 163 92 / .25); cursor: grab; touch-action: none; }
+    .ckb-top b { white-space: nowrap; font: 400 18px/1 'Bebas Neue', sans-serif; letter-spacing: .05em; color: #e8c878; }
+    .ckb-hint { color: #a39a8c; font-size: 11px; white-space: nowrap; }
+    .ckb-top span { margin-left: auto; white-space: nowrap; color: #a39a8c; font-size: 12px; }
+    .ckb-top button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgb(201 163 92 / .45); background: #1d1916; color: #e8c878; cursor: pointer; }
+    .ckb-body { overflow: auto; padding: 8px 10px 10px; }
+    .ckb.is-folded { width: auto; }
+    .ckb.is-folded .ckb-body { display: none; }
+    .ckb h3 { margin: 12px 0 4px; font: 600 11px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #c9a35c; }
+    .ckb-row { display: grid; grid-template-columns: 112px 1fr 52px; align-items: center; gap: 6px; padding: 2px 0; }
+    .ckb-row select { grid-column: 2 / 4; background: #1d1916; color: #efe9df; border: 1px solid rgb(201 163 92 / .35); border-radius: 6px; padding: 3px 4px; font: inherit; }
+    .ckb-row input[type=range] { width: 100%; accent-color: #e8c878; }
+    .ckb-row output { text-align: right; color: #a39a8c; font-variant-numeric: tabular-nums; font-size: 12px; }
+    .ckb-tools { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+    .ckb-tools button { min-height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid rgb(201 163 92 / .45); background: #1d1916; color: #e8c878; font: 600 13px/1 Inter, sans-serif; cursor: pointer; }
+    .ckb-tools .ckb-main { background: #e8c878; color: #1e1710; }
+    .ckb-cookies { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .ckb-cookies button { display: grid; justify-items: center; gap: 4px; padding: 8px 2px 6px; border-radius: 8px; border: 1px solid rgb(201 163 92 / .45);
+      background: radial-gradient(90% 90% at 50% 35%, #3a1d0a, #140a05); color: #ffb37a; cursor: pointer; }
+    .ckb-cookies button small { font: 600 11px/1 Inter, sans-serif; color: #efe9df; }
+    .ckb-ck { display: grid; place-items: center; width: 40px; height: 40px; font-size: 32px; line-height: 1; }
+    .ckb-ck svg { width: 38px; height: 38px; overflow: visible; filter: drop-shadow(0 0 5px rgb(255 138 61 / .65)); }
+    .ckb-cookies button.is-on { outline: 2px solid #e8c878; outline-offset: 1px; }
+    .ckb-end { margin-top: 12px; }
+    .ckb-tip { margin: 6px 0 2px; color: #a39a8c; font-size: 12px; }
+    .ckb textarea { width: 100%; height: 86px; margin-top: 8px; background: #0b0a09; color: #efe9df; border: 1px solid rgb(201 163 92 / .3); border-radius: 6px; font: 11px/1.35 ui-monospace, Menlo, monospace; }
+    .th-ck.ckb-editing { cursor: move; outline: 1px dashed rgb(232 200 120 / .6); outline-offset: 4px; }
+    .th-ck.ckb-editing .ck-key, .th-ck.ckb-editing .ck-pp { cursor: move; }
+    .ckb-dot { display: none; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #e8c878; box-shadow: 0 0 0 2px #0b0a09; }
+    .th-ck.ckb-editing .ckb-dot { display: block; }
+    .ckb-dot.is-corner { right: -7px; bottom: -7px; cursor: nwse-resize; }
+    .ckb-dot.is-side { right: -7px; top: 50%; margin-top: -7px; cursor: ew-resize; }
+  </style>
+</BaseLayout>
