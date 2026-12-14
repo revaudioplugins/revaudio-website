@@ -37,11 +37,13 @@ the crane rounds' claims are closed and the `crane-door` worktree is clean).
   the door docked after 9.4 s on main, 10.0 s on this branch (the page is 598px longer; 4223px of it is the pile's runway,
   which reads as one stuck screen). Built in `CraneDropZone.astro`: the winch keeps its locked 850 px/s, and while the door
   is out of sight inside the runway it skips the rest of it (runway - one screen) in whole chain links, never across the
-  view; the chain's link is now a whole px (45.3 -> 45) so a skip leaves the chain on screen pixel-identical (checked:
-  Chrome and WebKit, 1x and 2x, max diff 7/255). Flick: 5.2-5.4 s (Chrome and WebKit); Radio Roulette 8.6 -> 6.6 s.
+  view; the chain's link is now a whole px (45.3 -> 45) so a skip leaves the chain on screen pixel-identical (checked with
+  the hook out of frame, 7 to 77 links: Chrome max diff 7/255, WebKit 2/255, 1x and 2x; with the old 45.3 tile Chrome drifted
+  to 125/255 at 77 links). The dock swap at the top looks the same with the 45 and the 45.3 tile (static before/after
+  frames, both engines). Flick: 5.2-5.4 s (Chrome and WebKit); Radio Roulette 8.6 -> 6.6 s.
   Every-frame logs: all skips with the door unseen before and after; the winch's own rate 850 throughout. Interrupts (back
   down mid-haul: door falls, empty hook retracts, swaps; up again: docks) pass in Chrome and WebKit, no page errors. Build
-  OK. `?haul=now` = the old winch for Dan to compare (TEMP, goes at his pick). Not yet: Dan's own eyes on it.
+  OK. `tests/smoke.spec.ts` (the only spec that touches the crane), one worker: 50 passed. `?haul=now` = the old winch for Dan to compare (TEMP, goes at his pick). Not yet: Dan's own eyes on it.
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
