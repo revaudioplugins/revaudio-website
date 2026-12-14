@@ -622,38 +622,38 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
   .th-ld-retry:hover, .th-ld-retry:focus-visible { border-color: var(--ww-ink-hot); }
   @media (max-width: 720px) { .th-ld-say { font-size: 11px; } }
 
-  /* The cookie question (the top of this file). Its look: Dan's bench save (src/pages/cookielab.astro, local only), baked as it is.
-     ── the cookie box's look: replace this whole block with the bench's COPY ── */
+  /* The cookie question (the top of this file). Its look: Dan's bench save (src/pages/cookielab.astro, local only), baked as it is. */
+  /* ── the cookie box’s look: replace this whole block with the bench’s COPY ── */
   .th {
     --ck-x: 50%;
-    --ck-y: 8.5%;
-    --ck-w: 91%;
-    --ck-scale: 1;
+    --ck-y: 9.5%;
+    --ck-w: 100%;
+    --ck-scale: 0.92;
     --ck-cols: auto 1fr auto;
-    --ck-gap: 1.4em;
-    --ck-pad-y: 0.8em;
-    --ck-pad-x: 1.1em;
-    --ck-title: 1.55em;
-    --ck-text: 0.8em;
+    --ck-gap: 2.15em;
+    --ck-pad-y: 0.2em;
+    --ck-pad-x: 4.6em;
+    --ck-title: 1.9em;
+    --ck-text: 0.82em;
     --ck-font: var(--font-body);
-    --ck-key-h: 2.5em;
-    --ck-key-fs: 1.25em;
-    --ck-key-px: 1em;
-    --ck-keys-gap: 0.75em;
-    --ck-bg: 0.3;
-    --ck-line: 1px;
-    --ck-radius: 3px;
-    --ck-glow: 1;
     --ck-emoji: inline-block;
-    --ck-delay: 900;
-    --ck-dur: 460ms;
-    --ck-travel: 16px;
-    --ck-measure: 160ch;
-    --ck-key-fill: 0;
-    --ck-sides: 1;
     --ck-head-font: var(--font-display);
+    --ck-measure: 160ch;
     --ck-align: left;
+    --ck-key-h: 2.4em;
+    --ck-key-fs: 1.2em;
+    --ck-key-px: 1.1em;
+    --ck-keys-gap: 0.8em;
+    --ck-key-fill: 0;
     --ck-keys-flow: column;
+    --ck-bg: 0.45;
+    --ck-line: 1.5px;
+    --ck-sides: 0;
+    --ck-radius: 0px;
+    --ck-glow: 1.35;
+    --ck-delay: 1550;
+    --ck-dur: 840ms;
+    --ck-travel: 46px;
   }
   /* ── end of the bench block ── */
   .th-ck { position: absolute; z-index: 2; left: var(--ck-x); bottom: var(--ck-y); width: var(--ck-w); translate: -50% var(--ck-travel);
