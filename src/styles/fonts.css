@@ -495,11 +495,15 @@
   font-display: swap;
   src: url(./fonts/anton-latin.woff2) format('woff2');
 }
-/* the opening line's sign-off in RevAudio Showroom, in the TV's orange (TempHero.astro) */
-@font-palette-values --th-sig {
-  font-family: 'RevAudio Showroom';
-  base-palette: 0;
-  override-colors: 0 #1c0b02, 1 #8a3812, 2 rgba(255, 200, 150, 0.97);
+/* Oswald bold (2026-12-14): the home TV's small line over the opening line, Dan's pick on his bench (TempHero.astro). The
+   variable latin cut the DRIFT page ships (public/fonts/drift/Oswald-var.latin.woff2, OFL), so 700 is the real weight, not
+   a synthesized one; the 400 faces above stay for everything else. */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(./fonts/oswald-var-latin.woff2) format('woff2');
 }
 @font-palette-values --tag-on {
   font-family: 'RevAudio Showroom';

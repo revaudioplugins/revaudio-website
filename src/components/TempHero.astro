@@ -83,7 +83,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     // the glass's own light under the gauge (WordWall's glow): Dan's "screen light", in and out with the gauge
     var glow = function (v, ms) { H.style.setProperty('--ld-gl-t', ms + 'ms'); H.style.setProperty('--ld-gl', String(v)); };
     try {
-      Promise.all(['400 1em Anton', '400 1em "RevAudio Showroom"'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+      Promise.all(['400 1em Anton', '400 1em VT323', '700 1em Oswald'].map(function (f) { return document.fonts.load(f).catch(function () {}); }))
         .then(function () { type = true; });
     } catch (e) {}
 
@@ -341,7 +341,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     // the line's two faces, at most 1.5 s (not document.fonts.ready: Safari holds that until the page's load event,
     // which its video keeps back: the glass sat empty from 1.4 to 3.8 s there, 2026-12-08)
     const faces = () => Promise.race([
-      Promise.all(['400 1em Anton', '400 1em "RevAudio Showroom"'].map((f) => document.fonts.load(f).catch(() => null))),
+      Promise.all(['400 1em Anton', '400 1em VT323', '700 1em Oswald'].map((f) => document.fonts.load(f).catch(() => null))),
       wait(1500),
     ]);
 
@@ -349,7 +349,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     // (a hollow letter as its outline), with the phosphor glow
     // Dan's look A in his bench's pixels (the CSS below holds the same numbers in cqw): the 3D side, its angle, the shadow
     // on the glass, the letters' weight and the lean
-    const SLAM = { dep: 10, ang: 45, cs: 0.46, cd: 20, cb: 22, wt: 2, skew: -2 };
+    const SLAM = { dep: 10, ang: 45, cs: 0.46, cd: 20, cb: 22, wt: 0, skew: -2 };
     const paint = () => {
       const box = th.getBoundingClientRect();
       const u = box.width / 1254.75, ux = Math.cos((SLAM.ang * Math.PI) / 180), uy = Math.sin((SLAM.ang * Math.PI) / 180);
@@ -571,32 +571,33 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
   .th-read, .th-down { opacity: 0; }
   .th.is-crisp .th-read, .th.is-crisp .th-down { opacity: 1; }
 
-  /* Dan's look A "Slam" (the top of this file), in his bench's numbers: --u = one of his pixels (the glass is 1254.75 of them; .th's 16 px sides put back).
-     The small line on top (his kicker, 23.87 px, spacing .38em, 14 px left); the big line in Anton 158 px, set tight,
-     leaning 2deg, solid, each letter 2 px heavier, with a 10 px 3D side falling down-right (45deg, the house light from
-     the upper left) and a shadow on the glass (20 px off, 22 px soft, .46); CARS. in the hot ink with its glow; the
-     sign-off in RevAudio Showroom 40.9 px, turned -4.5deg, 102 px right and 10 px down of its place */
+  /* Dan's look A "Slam" (the top of this file) as he saved it on his bench 2026-12-14 16:43, in its numbers: --u = one of
+     his pixels (the glass is 1254.75 of them; .th's 16 px sides put back). The small line "THINK LESS, REV MORE." in Oswald
+     bold 26.7 px, spacing .12em, 14 px left; the big line in Anton 121.7 px, set tight, leaning 2deg, solid, with a 10 px 3D
+     side falling down-right (45deg, the house light from the upper left) and a shadow on the glass (20 px off, 22 px soft,
+     .46); CARS. in the hot ink with its glow; the sign-off "AUDIO PLUGINS" in VT323 53.1 px, neon red #ff3b30 with a 5-step
+     3D side in its dark (#611612) and its glow, turned -4.5deg, 102 px right and 10 px down of its place */
   .th { container-type: size; }
   .th-read { --u: calc((100cqw + 32px) / 1254.75); --th-tape: calc(1.2 * var(--u)); --th-ca: var(--th-tape); position: relative;
     margin-top: -3%; display: flex; flex-direction: column; align-items: center; }
-  .th-kick { margin: 0 0 .5em; font: 500 max(11px, calc(23.874 * var(--u)))/1 var(--font-mono); letter-spacing: .38em; color: var(--ww-ink-text);
+  .th-kick { margin: 0 0 .5em; font: 700 max(11px, calc(26.739 * var(--u)))/1 Oswald, 'Bebas Neue', sans-serif; font-synthesis: none; letter-spacing: .1216em; color: var(--ww-ink-text);
     text-shadow: calc(-.7 * var(--th-ca)) 0 0 rgb(255 60 90 / .5), calc(.7 * var(--th-ca)) 0 0 rgb(40 215 255 / .4);
     white-space: nowrap; translate: calc(-14 * var(--u)) 0; }
   .th-head { margin: 0; display: flex; gap: .2em; align-items: baseline; justify-content: center; white-space: nowrap;
-    font: 400 calc(158 * var(--u))/.92 'Anton', Impact, 'Arial Narrow', sans-serif; letter-spacing: 0; font-synthesis: none; transform: skewX(-2deg);
+    font: 400 calc(121.66 * var(--u))/.92 'Anton', Impact, 'Arial Narrow', sans-serif; letter-spacing: 0; font-synthesis: none; transform: skewX(-2deg);
     --th-side: hsl(calc(var(--ww-on-h, 26) - 2) 85% 22%); }
-  .th-w { position: relative; isolation: isolate; display: inline-block; color: var(--ww-ink); -webkit-text-stroke: calc(2 * var(--u)) currentColor; paint-order: stroke fill;
+  .th-w { position: relative; isolation: isolate; display: inline-block; color: var(--ww-ink);
     text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42); }
   .th-hot { color: var(--ww-ink-hot); text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42), 0 0 calc(18 * var(--u)) var(--ww-glow); }
   .th-w::before { content: attr(data-t); content: attr(data-t) / ''; position: absolute; inset: 0; z-index: -1; color: var(--th-side);
-    -webkit-text-stroke: calc(2 * var(--u)) var(--th-side); paint-order: stroke fill;
     text-shadow: calc(0.7071 * var(--u)) calc(0.7071 * var(--u)) 0 var(--th-side), calc(1.4142 * var(--u)) calc(1.4142 * var(--u)) 0 var(--th-side), calc(2.1213 * var(--u)) calc(2.1213 * var(--u)) 0 var(--th-side), calc(2.8284 * var(--u)) calc(2.8284 * var(--u)) 0 var(--th-side), calc(3.5356 * var(--u)) calc(3.5356 * var(--u)) 0 var(--th-side), calc(4.2427 * var(--u)) calc(4.2427 * var(--u)) 0 var(--th-side), calc(4.9498 * var(--u)) calc(4.9498 * var(--u)) 0 var(--th-side), calc(5.6569 * var(--u)) calc(5.6569 * var(--u)) 0 var(--th-side), calc(6.3640 * var(--u)) calc(6.3640 * var(--u)) 0 var(--th-side), calc(7.0711 * var(--u)) calc(7.0711 * var(--u)) 0 var(--th-side), calc(14.142 * var(--u)) calc(14.142 * var(--u)) calc(22 * var(--u)) rgb(0 0 0 / .46); }
   /* the glint that runs across the letters now and then */
   .th-w::after { content: attr(data-t); content: attr(data-t) / ''; position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 0; text-shadow: none;
     background: linear-gradient(100deg, transparent 42%, rgb(255 246 232 / .3) 50%, transparent 58%) 150% 0 / 300% 100% no-repeat;
     -webkit-background-clip: text; background-clip: text; pointer-events: none; }
-  .th-sig { display: inline-block; align-self: flex-end; margin: .12em 4% 0 0; font: 400 max(20px, calc(40.88 * var(--u)))/1 'RevAudio Showroom', Impact, sans-serif;
-    font-palette: --th-sig; font-synthesis: none; color: #ffe9d4; letter-spacing: .02em; white-space: nowrap; rotate: -4.5deg; text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42); translate: calc(102 * var(--u)) calc(10 * var(--u)); }
+  .th-sig { display: inline-block; align-self: flex-end; margin: .12em 4% 0 0; font: 400 max(20px, calc(53.144 * var(--u)))/1 'VT323', monospace;
+    font-synthesis: none; color: #ff3b30; letter-spacing: .06em; white-space: nowrap; rotate: -4.5deg;
+    text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42), calc(0.75 * var(--u)) calc(0.75 * var(--u)) 0 #611612, calc(1.50 * var(--u)) calc(1.50 * var(--u)) 0 #611612, calc(2.25 * var(--u)) calc(2.25 * var(--u)) 0 #611612, calc(3.00 * var(--u)) calc(3.00 * var(--u)) 0 #611612, calc(3.75 * var(--u)) calc(3.75 * var(--u)) 0 #611612, 0 0 calc(5 * var(--u)) #ff3b30, 0 0 calc(16 * var(--u)) #ff3b30, 0 0 calc(40 * var(--u)) rgb(255 59 48 / .55); translate: calc(102 * var(--u)) calc(10 * var(--u)); }
   /* The way in (motion on; Dan 12-14: "coming in from the screen ... a bit glitchy ... ease off on the shine ... like it's gone
      through a tape"): each line comes up out of the tube toward you, a few snags on the way, the tape's red/blue fringe wide
      then settling to a light bleed (--th-ca); BUILT LIKE, CARS. 0.12 s later, the small line, the sign-off. A soft glint every
@@ -638,10 +639,10 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
   @keyframes th-g-band { 0% { top: 100%; opacity: 0; } 12%, 88% { opacity: 1; } 100% { top: -20%; opacity: 0; } }
   /* a phone's tall glass (not in the bench): the big line in two rows as before, sized to the glass's width */
   @container (max-aspect-ratio: 4 / 5) {
-    .th-head { flex-wrap: wrap; row-gap: 0; font-size: 21cqw; line-height: .96; }
+    .th-head { flex-wrap: wrap; row-gap: 0; font-size: 16.2cqw; line-height: .96; }
     .th-read { max-width: 100%; }
-    .th-kick { font-size: max(11px, 3.2cqw); letter-spacing: .2em; line-height: 1.5; translate: none; white-space: normal; text-wrap: balance; }
-    .th-sig { font-size: 8cqw; translate: 0 .25em; margin-right: 2%; }
+    .th-kick { font-size: max(11px, 3.6cqw); letter-spacing: .1em; line-height: 1.5; translate: none; white-space: normal; text-wrap: balance; }
+    .th-sig { font-size: 10.4cqw; translate: 0 .25em; margin-right: 2%; }
   }
   .th-down { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; appearance: none; border: 0; background: none; cursor: pointer;
     padding: 8px 12px; white-space: nowrap; font: 500 12px/1 var(--font-mono); letter-spacing: .24em; color: var(--ww-ink-text); }

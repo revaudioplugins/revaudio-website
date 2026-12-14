@@ -17,9 +17,11 @@ Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/font
   Chrome and WebKit (sampled frame by frame), build. The bench's look A mirrors it, with knobs: tape bleed, glitch every, shine.
 - Then Dan's words (12-14): the small line "THINK LESS, REV MORE.", the sign-off "AUDIO PLUGINS" (was "TURN THE KEY."). Its colour ("pop ... a
   neon") and the small line's font wait on the bench (it now carries his baked cookie box from `feat/tv-cookies` `d04b863`).
-- HELD, not on main: Dan 12-14 wants the kicker changed ("mechanical metaphors is a big word ... punchy"); its 3 fonts and 6 new wordings
-  are on the bench. His pick goes into `.th-kick` (markup + font), then main. `feat/tv-cookies` (not on main) also edits TempHero: whoever
-  lands second rebases.
+- APPLIED (Dan 12-14 16:43, "saved it, apply the bench"; his COPY = his `bench/dan` save): look A at 77% (Anton 121.7 bench-px, no extra
+  weight), the small line in Oswald 700 (26.7 px, .12em; Oswald's variable latin cut added to fonts.css as 500-700, OFL, the file the
+  DRIFT page ships), the sign-off in VT323 neon red #ff3b30, filled, a 5-step side in #611612, its glow. The `--th-sig` Showroom palette is
+  gone (unused). Phone: the same shrink (16.2cqw), one row now. Checked against the bench at 1312x734: the three boxes equal to the pixel;
+  WebKit 1141x636 + iPhone 13, the scroll to the menu, reduced motion, build, smoke 50/50. Then main (a live deploy).
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
