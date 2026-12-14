@@ -47,5 +47,11 @@ export const today: MotionFactory = (env) => {
       ScrollTrigger.removeEventListener('scrollEnd', settle);
       gsap.killTweensOf(state);
     },
+    settleNow() {
+      const pr = live();
+      if (pr === null) return;
+      const r = Math.round(sOf(pr));
+      quickP(r, r);
+    },
   };
 };

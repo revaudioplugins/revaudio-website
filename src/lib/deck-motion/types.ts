@@ -28,6 +28,8 @@ export type DeckMotion = {
   progress: (progress: number, jump: boolean) => void;
   /** Stops every tween and ticker the motion started. */
   kill: () => void;
+  /** Dev switch only: come to rest now, as after a stop (today's motion settles only on scrollEnd). */
+  settleNow?: () => void;
 };
 
 export type MotionFactory = (env: DeckEnv) => DeckMotion;

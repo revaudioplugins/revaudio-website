@@ -171,6 +171,7 @@ export function initDeck({ root, steps, mq, setActive }: Opts): void {
       gsap.killTweensOf(steps);
       motion = MOTIONS[name](env);
       motion.progress(st.progress, true);
+      motion.settleNow?.();
     };
     (window as unknown as { __deck?: object }).__deck = { names: Object.keys(MOTIONS), get: () => motionName, set: swap, isOn: () => on };
     import('./deck-motion/dev-switch').then((m) => m.mountDealSwitch());

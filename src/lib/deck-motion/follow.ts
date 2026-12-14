@@ -60,10 +60,19 @@ export function follow(env: DeckEnv, hold: number, sink: Sink) {
     progress(progress: number, jump: boolean): void {
       const x = sOf(progress);
       if (jump) {
+        // A refresh, a resize or a reload part-way through a deal: straight to the nearer rest, with the map bent
+        // through it like a settle, so the tag is never left hanging and the next scroll carries on from there.
         unwatch();
         bend = null;
         s = x;
-        sink.jump(map(x));
+        let p = map(x);
+        const k = Math.floor(p);
+        if (p - k > 1e-4 && p - k < 1 - 1e-4) {
+          const r = Math.round(p);
+          bend = { k, a: k + hold / 2, s0: x, r, c: k + 1 - hold / 2 };
+          p = r;
+        }
+        sink.jump(p);
         return;
       }
       if (x === s) return;

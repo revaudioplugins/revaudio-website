@@ -98,6 +98,8 @@ const tag = `${engine}${q ? '-' + q.replace(/\W/g, '') : ''}`;
     console.log(engine, q || 'today', name.padEnd(9), `| card/scroll max ${m.ratioMax} p95 ${m.ratioP95} | px/s max ${m.maxV} p95 ${m.p95V} | highest ${m.maxUp} px | hung ${m.hung} ms, ${m.above} px above | still ${m.still} ms | drops ${m.drops}`);
     return rec;
   };
+  const only = process.env.ONLY; // ONLY=jumps: just the jump checks below
+  if (!only) {
   await run('steady800', 1, [[Math.round(2 * S / 800 * 1000), 'const', 800]]);
   await run('flick', 1, [[1400, 'decay', 2200, 0.35]]);
   await run('halfstop', 1, [[Math.round(0.62 * S / 300 * 1000), 'const', 300]]);
@@ -135,6 +137,29 @@ const tag = `${engine}${q ? '-' + q.replace(/\W/g, '') : ''}`;
     const fired = end.landings === null ? null : end.landings - (l0 ?? 0);
     summary.runs.fling = { end, start, landingsOnFling: fired };
     console.log(engine, q || 'today', 'fling    ', `| to the end: counter ${end.cur}, top tag ${end.top} pose ${JSON.stringify(end.pose)} | back: counter ${start.cur}, top tag ${start.top} pose ${JSON.stringify(start.pose)} | timed landings during the fling: ${fired ?? 'n/a'}`);
+  }
+  }
+  // jumps: a stop part-way settles; then a refresh (resize away and back) and, on the dev server, a motion swap must
+  // leave the top tag at rest, not pop it back to the part-way pose. Then the resize to 800 px must leave no style.
+  const topPose = () => p.evaluate(() => {
+    const vis = [...document.querySelectorAll('.features.deck .walk-step')].filter((el) => +getComputedStyle(el).opacity > 0);
+    const m = new DOMMatrix(getComputedStyle(vis[vis.length - 1]).transform);
+    return [+m.e.toFixed(1), +m.f.toFixed(1), +(Math.atan2(m.b, m.a) * 180 / Math.PI).toFixed(2), +Math.hypot(m.a, m.b).toFixed(4)];
+  });
+  const atRest = (q) => Math.abs(q[0]) < 0.6 && Math.abs(q[1]) < 0.6 && Math.abs(q[2]) < 0.1 && Math.abs(q[3] - 1) < 0.002;
+  {
+    await p.evaluate((y) => window.scrollTo(0, y), yAt(2)); await p.waitForTimeout(900);
+    await record([[Math.round(0.62 * S / 300 * 1000), 'const', 300]], 1200); // stop part-way, let it settle
+    const settled = await topPose();
+    await p.setViewportSize({ width: W.width, height: W.height - 40 }); await p.waitForTimeout(700);
+    await p.setViewportSize(W); await p.waitForTimeout(700);
+    const afterRefresh = await topPose();
+    let afterSwap = null;
+    const hasDeck = await p.evaluate(() => !!window.__deck);
+    if (hasDeck) { await p.evaluate(() => window.__deck.set(window.__deck.get())); await p.waitForTimeout(700); afterSwap = await topPose(); }
+    const ok = atRest(settled) && atRest(afterRefresh) && (!afterSwap || atRest(afterSwap));
+    summary.runs.jumps = { settled, afterRefresh, afterSwap, ok };
+    console.log(engine, q || 'today', 'jumps    ', `| ${ok ? 'ok' : 'FAIL'}: settled ${JSON.stringify(settled)}, after a refresh ${JSON.stringify(afterRefresh)}, after a swap ${JSON.stringify(afterSwap)} (rest = [0,0,0,1])`);
   }
   // resize to 800 px: the pile turns off and must leave no inline style on any tag; back to laptop: on again
   {
