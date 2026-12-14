@@ -13,7 +13,7 @@ import { clamp, mix, smooth, type MotionFactory, type PoseFn } from './types';
 
 const HOLD = 0.06; // the tag sits still after the toss anyway: most of the rest is there
 const TOSS = 0.82; // part of the deal the scroll carries the tag; the drop does the rest
-const HELD = { x: 9, y: -10, r: 4, s: 1.06 };
+const HELD = { x: 9, y: -3, r: 4, s: 1.06 }; // "above" the pile mostly by size: never more than 3 px up the screen
 const T_LIFT = 0.22; // s, picked back up
 const HOP = 0.14;    // s, the catch after touching down
 const HOP_PX = 2.5;
@@ -25,12 +25,13 @@ export const toss: MotionFactory = (env) => {
   const hop = new Float32Array(n).fill(-1); // s since touching down, -1 = none
   let pd = 0;       // the drawn position
   let tossed = -1;  // a tag let go by a stop (before it reached TOSS)
+  let tossedG = 0;  // where in its rise it was let go: it falls from there, not via the hand
   let last = 0;
   const w = (i: number): number => d[i] * d[i];
   const fOf = (i: number, p: number): number => (i === 0 ? 1 : clamp(p - i + 1));
 
   const pose: PoseFn = (i, f) => {
-    const g = clamp(f / TOSS);
+    const g = i === tossed ? tossedG : clamp(f / TOSS);
     const u = 0.5 * g + 0.5 * smooth(g);
     const side = 1 - (1 - g) * (1 - g);
     const wt = w(i);
@@ -64,6 +65,7 @@ export const toss: MotionFactory = (env) => {
           if (rate[i] === 0) letGo(i);
           d[i] = Math.min(1, d[i] + dt * rate[i]);
           if (d[i] === 1) {
+            if (i === tossed) tossed = -1; // landed: back to the scroll's pose (at rest either way, no jump)
             hop[i] = 0;
             if (import.meta.env.DEV) (window as unknown as { __deckLandings: number }).__deckLandings = ((window as unknown as { __deckLandings?: number }).__deckLandings ?? 0) + 1;
           }
@@ -76,6 +78,7 @@ export const toss: MotionFactory = (env) => {
       // The next tag rising over this one finishes its fall by scroll (a fling).
       if (i + 1 < n) d[i] = Math.max(d[i], clamp((pd - i) / 0.25));
       if (d[i] === 1 && rate[i] === 0) rate[i] = 1; // landed by scroll: no fall pending
+      if (d[i] === 1 && i === tossed) tossed = -1;
       if (hop[i] >= 0) {
         hop[i] += dt;
         if (hop[i] >= HOP) hop[i] = -1;
@@ -97,12 +100,12 @@ export const toss: MotionFactory = (env) => {
 
   const g = glider((p) => { pd = p; draw(); });
   const fl = follow(env, HOLD, {
-    scroll(p) { tossed = -1; g.scroll(p); },
+    scroll(p) { g.scroll(p); }, // a tag let go by a stop finishes its fall first (tick)
     jump(p) { reset(p); g.jump(p); },
     settle(p) {
       const k = Math.floor(p);
       const r = (p - k) / TOSS >= 0.5 ? k + 1 : k;
-      if (r === k + 1) { tossed = k + 1; letGo(k + 1); g.glide(r, 0.16, 'power1.in'); }
+      if (r === k + 1) { tossed = k + 1; tossedG = clamp((p - k) / TOSS); letGo(k + 1); g.glide(r, 0.16, 'power1.in'); }
       else g.glide(r, 0.18 + 0.3 * (p - k), 'sine.inOut');
       return r;
     },

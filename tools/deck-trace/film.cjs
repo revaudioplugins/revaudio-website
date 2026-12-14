@@ -5,11 +5,15 @@
 // three mouse-wheel notches. Frames are cut to the pile; ffmpeg makes <name>.mp4.
 // Run from an output folder, against a dev server:
 //   NODE_PATH=<repo>/node_modules node tools/deck-trace/film.cjs 8954 today '' a '?deal=a' b '?deal=b' c '?deal=c'
+// ENGINE=webkit (1141x636) runs the same script in the Safari engine; NOSHOT=1 logs the poses only (no frames, no film).
 const pw = require('playwright');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 const [port = '8954', ...pairs] = process.argv.slice(2);
-const W = { width: 1312, height: 734 };
+const engine = process.env.ENGINE || 'chromium';
+const W = engine === 'webkit' ? { width: 1141, height: 636 } : { width: 1312, height: 734 };
+const NOSHOT = !!process.env.NOSHOT;
+const pre = engine === 'webkit' ? 'webkit-' : '';
 const FPS = 30, DT = 1000 / FPS;
 const init = () => { localStorage.setItem('ra-cookie-consent','declined'); localStorage.setItem('ra-welcome10','got'); sessionStorage.setItem('ra-popup-shown-s','1'); sessionStorage.setItem('ra-welcome10-s','1'); };
 const ease = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t); // a trackpad push: in and out
@@ -33,7 +37,7 @@ const script = (S) => {
   ];
 };
 (async () => {
-  const b = await pw.chromium.launch({ channel: 'chrome' });
+  const b = await pw[engine].launch(engine === 'chromium' ? { channel: 'chrome' } : {});
   for (let k = 0; k < pairs.length; k += 2) {
     const name = pairs[k], q = pairs[k + 1] || '';
     const ctx = await b.newContext({ viewport: W, deviceScaleFactor: 1 });
@@ -62,12 +66,12 @@ const script = (S) => {
     clip.width -= clip.width % 2; clip.height -= clip.height % 2;
     await p.addStyleTag({ content: '#deal-switch{display:none!important}' }); // the dev switch stays out of the film
     await p.mouse.move(clip.x + clip.width / 2, clip.y + clip.height / 2);
-    const dir = `frames-${name}`; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+    const dir = `frames-${pre}${name}`; if (!NOSHOT) { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); }
     let f = 0; let carry = 0;
     const poses = [];
     const shoot = async () => {
       poses.push(await p.evaluate(() => ({ sy: scrollY, tags: [...document.querySelectorAll('.features.deck .walk-step')].map((el, i) => { const cs = getComputedStyle(el); if (+cs.opacity === 0) return null; const m = new DOMMatrix(cs.transform); return [i, +m.e.toFixed(2), +m.f.toFixed(2), +Math.hypot(m.a, m.b).toFixed(4), +cs.opacity]; }).filter(Boolean) })));
-      await p.screenshot({ path: `${dir}/${String(f++).padStart(4, '0')}.jpg`, clip, type: 'jpeg', quality: 90 });
+      if (NOSHOT) f++; else await p.screenshot({ path: `${dir}/${String(f++).padStart(4, '0')}.jpg`, clip, type: 'jpeg', quality: 90 });
     };
     const marks = [];
     for (const [label, ms, v] of script(S)) {
@@ -83,10 +87,10 @@ const script = (S) => {
         await shoot();
       }
     }
-    fs.writeFileSync(`${name}-marks.json`, JSON.stringify({ fps: FPS, frames: f, clip, marks }));
-    fs.writeFileSync(`${name}-poses.json`, JSON.stringify(poses)); // per frame: scrollY and every visible tag [i, x, y, scale, opacity]
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${dir}/%04d.jpg`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', `${name}.mp4`]);
-    console.log(name, q || '(today)', f, 'frames', `${(f / FPS).toFixed(1)} s`, JSON.stringify(clip));
+    fs.writeFileSync(`${pre}${name}-marks.json`, JSON.stringify({ fps: FPS, frames: f, clip, marks }));
+    fs.writeFileSync(`${pre}${name}-poses.json`, JSON.stringify(poses)); // per frame: scrollY and every visible tag [i, x, y, scale, opacity]
+    if (!NOSHOT) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${dir}/%04d.jpg`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', `${pre}${name}.mp4`]);
+    console.log(engine, name, q || '(today)', f, 'frames', `${(f / FPS).toFixed(1)} s`, JSON.stringify(clip));
     await ctx.close();
   }
   await b.close();
