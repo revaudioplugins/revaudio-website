@@ -489,7 +489,11 @@ chain catches it (a 6% bounce, gone in ~0.6 s) and kicks a swing that dies out o
 tube light flicks on with the hit (off again on a laptop, lit on a phone). Its buy area is race
 livery (Dan's pick of three "wacky" doors, 2026-12-07): the price IS the race number on a white
 roundel over two cream stripes, BUY NOW a black-and-gold sponsor decal beside the handle (above the
-fold at 1141x636), the free trial on a card taped in the window. Curves
+fold at 1141x636), the free trial on a card taped in the window. Back up from the page bottom, the crane
+hauls the door home at one locked rate on screen (850 px/s); with the "What's inside" pile stuck on screen
+that section counts as about half a screen (Dan, 2026-12-14: "make it 4.7"): out of sight, the door skips
+the rest of it in whole chain links, so the chain on screen never jumps. Crane start to door home: 4.7 s
+(9.4 s before the pile; `CraneDropZone.astro`, `STUCK`). Curves
 `--ease-settle cubic-bezier(.22,1,.36,1)` entries 600ms, `--ease-exit` 300ms, stagger 90ms; hover
 strikes ~120ms `cubic-bezier(.2,.9,.25,1.25)`. Scroll: needle revs; wood drifts 24px; reveals via
 `data-reveal` (top 80%) with a 2.5s force-reveal. The smoke drifts on a slow sine (40/25px and

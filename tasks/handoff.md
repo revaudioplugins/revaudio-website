@@ -43,7 +43,16 @@ the crane rounds' claims are closed and the `crane-door` worktree is clean).
   frames, both engines). Flick: 5.2-5.4 s (Chrome and WebKit); Radio Roulette 8.6 -> 6.6 s.
   Every-frame logs: all skips with the door unseen before and after; the winch's own rate 850 throughout. Interrupts (back
   down mid-haul: door falls, empty hook retracts, swaps; up again: docks) pass in Chrome and WebKit, no page errors. Build
-  OK. `tests/smoke.spec.ts` (the only spec that touches the crane), one worker: 50 passed. `?haul=now` = the old winch for Dan to compare (TEMP, goes at his pick). Not yet: Dan's own eyes on it.
+  OK. `tests/smoke.spec.ts` (the only spec that touches the crane), one worker: 50 passed.
+  Shown to Dan as two films side by side (private artifact https://claude.ai/artifact/6bvjEi2zNeiMWt3XzDqkYu, also opened
+  from the scratchpad in his Chrome). Exact metric since (crane start to door home, MutationObserver, Chrome 1312x734):
+  old winch 9.79 s, runway = one screen 5.7 s (my earlier "5.3" was flick-timed and low). Dan: "lets make it 4.7".
+  Runway alone could reach only ~4.9 s, so the span is now the whole What's inside section (heading + pile + runway)
+  counted as `STUCK = 0.53` of a screen: 4.73 s (x3; one 4.83 under load avg 50+), WebKit 1141x636 4.4 s, Radio
+  Roulette 8.3 -> 5.5 s. `?haul=now` removed. Re-checked on that tree: every skip unseen (flick, parked in the pile,
+  just above it, steady 900 px/s; Chrome + WebKit; one WebKit skip came the frame after the door had left the view
+  through a 16,000 px/s scroll, not by the skip), interrupts in both engines, no errors. DESIGN.md (motion canon) has
+  the rule. Not yet: Dan's own eyes on 4.7 in his browser. `?haul=now` = the old winch for Dan to compare (TEMP, goes at his pick). Not yet: Dan's own eyes on it.
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
