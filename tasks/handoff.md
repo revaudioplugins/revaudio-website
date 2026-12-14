@@ -1,3 +1,58 @@
+## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
+
+Claim: OPEN 2026-12-13, "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
+pop-out and its keys), `src/components/CookieBanner.astro` (the bar stays down while the TV asks; the same choice and tags), this entry.
+WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV session's, `feat/into-the-tv`).
+- Dan, 12-13: "the cookies ... to be on the TV ... before they go to the plugin"; 3 designs on one pick page first, then the build.
+- Round 1 (prototype, not shown as a page): the question as a channel of its own between the line and the menu, three looks
+  (`?ck=a|b|c`: the set's setup menu, a teletext page, the channel guide's big stencil words). Dan: "I want like 3 more options ...
+  look like what we have right now, but in the TV ... not big ... small in the Built like cars section only, to pop out, and then if
+  you agree, it goes to the page. If you disagree, it goes to the page anyway."
+- Round 2 (prototype, `?ck=d|e|f`, committed here as a prototype for the pick page): today's cookie box, small, popping out on the line's
+  screen 0.9 s after the line (fade and travel as one, the house settle curve); either key takes the visitor on to the plugins (the
+  channel change). D = today's bar docked along the foot of the glass; E = a small card in the glass's corner with today's short
+  (phone) line; F = today's layout drawn in the TV's own light (phosphor words, two equal outlined keys, inverse video under the hand).
+  Words: today's two wordings, word for word (full on laptops, short on phones; E short everywhere). A scroll past the box without
+  answering: the menu comes and today's bar asks at the foot of the page (no answer stored).
+- Checks (production build, `astro preview` :8946; headed Chrome 1312x734, 1312x668, 1312x612, WebKit 1141x636, WebKit phone
+  390x844): the box clears the headline, "Step inside." and the scroll hint at every size; phone keys 48 px, the cart button steps
+  aside while the box is up. Accept: key `accepted`, Meta Pixel + Google tag requested (blocked in the test); Decline: key `declined`,
+  no tag requested; both: the menu powers on. Scroll past: the bar comes up, no key stored.
+- ⚠️ Slip: the first capture runs (before the tags were blocked in the test) loaded the real Meta Pixel and Google tag from
+  127.0.0.1 on each test Accept (about 21 page loads, 12-13 14:38-14:53 Israel time).
+- Pick page: https://claude.ai/artifact/WzJ8Dfjp8dvQwVquiZsmXz (clips + phone pictures; source and clips in
+  `~/Pictures/project-renders/revaudio/2026-12-13-tv-cookies/`). Dan 12-13: "go with 3, build it", then "Let's go with 3 and adjust it
+  in a bench".
+- Built (`30dde0e`, on main's two files; the prototype's looks are gone, kept in `b49d659`/`6c5dc10`): `TempHero.astro` = the box
+  (`.th-ck`, today's two wordings word for word, Decline then Accept All, equal outlined keys in the channel's light), shown 0.9 s
+  after the line on a first visit (`window.__ck.asks`: home TV on, no choice stored), either key = `__ck.set` + the channel change;
+  the plugins without an answer = the bar (`__ck.bar`); the box's look = the `--ck-*` bench block on `.th`; phones: stacked, the
+  short line, 48 px keys, the cart button aside. `CookieBanner.astro` = one `choose()` for both keys (the bar's own hide only when
+  it is up: a TV answer left no stray listener that would close the bar from "Cookie settings" later), `window.__ck`, the bar
+  skipped where the TV asks (`window.__ckTv`, set by TempHero's module). Pin `?ck=show`: asks every time.
+- Checks (production build, :8946; Meta/Google requests blocked in the tests): first visit Decline = `declined`, no tag requested,
+  menu on, no bar; Accept = `accepted`, both tags requested; returning (declined / accepted) = no box, no bar; scroll past the box
+  and scroll before the line = the bar, no key; a TV answer then footer "Cookie settings" = the bar comes up and stays; /plugins
+  and /about = the bar as today; reduced motion = no transition; keyboard Tab + Enter on Decline; the Privacy Policy link opens
+  the legal reader and keeps the TV; WebKit 1141x636 and WebKit phone 390x844 (keys 50 px). Repo suite: 162 passed, 6 skipped,
+  2 failed (WIDE BEAM voice, :202 and :217) that pass when run alone (parallel load, not this change).
+  Gap, test pin only: under `?ld=plain` the module waits for a line that never comes, so neither the box nor the bar asks.
+- Bench (Dan's call, the tuning-bench skill): `src/pages/cookielab.astro`, local only (in `.git/info/exclude`, noindex): the real
+  home TV with the box always up and a panel (place, size, width, layout, type, keys, box, the pop; drag the box, corner dot =
+  size, side dot = width; the panel drags by its title bar, H folds it). Served by the production preview,
+  http://127.0.0.1:8946/cookielab/ (rebuild after a change: `npx astro build`). COPY = the block to paste VERBATIM over the
+  bench block in `TempHero.astro`'s styles.
+- 12-13 evening, Dan: "Let it stretch out from side to side and give me 5 options ... make sure they're legal". Done in `f06dbd6`:
+  the words run across the box (global.css caps every `p` at 64ch), Decline and Accept one width, and new knobs on the bench block
+  (key fill, keys placed, outline sides, title+keys font, line up, words line length); phones cap the side padding. The bench
+  (`/cookielab`, local only) got 5 vibe buttons + `?vibe=N`: Lower third, TV menu, Neon, On the glass, Soft. Four are full-width bands
+  whose ends run behind the frame: a framed box can't sit low enough to clear "Step inside." at 1312x612 / Safari 1141x636 (the
+  frame's round corners). Checked, 5 looks x 5 sizes (Chrome 734/668/612, WebKit 1141x636 + 390x844): equal keys, contrast >= 11:1,
+  nothing covers the keys or the Privacy link, room under "Step inside.", a real Decline per size (stored, no ad tag). Pick page:
+  `~/Pictures/project-renders/revaudio/2026-12-13-tv-cookies/vibes/index.html`. Open legal point for Dan: the phone line (today's
+  bar's too) never names analytics/advertising.
+- Next: Dan's pick (a number, or a COPY) → bake verbatim → re-run the checks above at his sizes → main (a live deploy).
+
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
 Claim: OPEN 2026-12-08, "RevAudio loading page options" [ac62ee]. Files: `src/components/TempHero.astro`, `src/components/WordWall.astro`

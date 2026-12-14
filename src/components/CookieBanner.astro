@@ -4,7 +4,10 @@
    with Consent Mode v2 signals); declining skips all tracking cookies.
    The footer's "Cookie settings" link reopens it; declining after accepting
    clears the ad cookies and reloads. Cloudflare Web Analytics is cookieless
-   and fires unconditionally. */
+   and fires unconditionally. On the home page's opening line the TV asks
+   instead (TempHero.astro, Dan 2026-12-13) through window.__ck: the same
+   choice, key and tags; the bar comes up only if the TV can't ask (no
+   script for it, or the plugins came without an answer). */
 ---
 
 <div
@@ -13,6 +16,7 @@
   role="region"
   aria-label="Cookie consent"
   aria-live="polite"
+  tabindex="-1"
   hidden
 >
   <div class="cb-inner">
@@ -105,9 +109,9 @@
     function showBanner() {
       banner.hidden = false;
       requestAnimationFrame(function () { banner.classList.add('cb--visible'); });
-      // Move focus to the banner for a11y
-      var acceptBtn = document.getElementById('cookie-accept');
-      if (acceptBtn) acceptBtn.focus();
+      // Move focus to the banner for a11y: to the bar itself, never to Accept (a focused Accept takes the next Space or
+      // Enter, a scroll key, as a yes; neither answer is picked for the visitor)
+      banner.focus({ preventScroll: true });
     }
 
     function hideBanner() {
@@ -134,6 +138,24 @@
     var stored = '';
     try { stored = localStorage.getItem(KEY) || ''; } catch (e) {}
 
+    // Accept / Decline, from the bar's keys or the TV's (TempHero.astro)
+    function choose(v) {
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+      var wasAccepted = stored === 'accepted';
+      stored = v;
+      if (!banner.hidden) hideBanner();
+      if (v === 'accepted') { initMetaPixel(); initGoogleAds(); }
+      // Tags already running on this page can't be unloaded: clear their
+      // cookies and reload so the page comes back without them.
+      else if (wasAccepted) { clearAdCookies(); location.reload(); }
+    }
+    // the home TV asks on its opening line, a first visit only (?ck=show: every time, for tests and the bench)
+    window.__ck = {
+      asks: document.documentElement.classList.contains('th-on') && (/[?&]ck=show\b/.test(location.search) || !stored),
+      set: choose,
+      bar: function () { window.__ck.asks = false; showBanner(); }
+    };
+
     if (stored === 'accepted') {
       initMetaPixel();
       initGoogleAds();
@@ -141,36 +163,18 @@
       denyGoogle();
       // No decision yet: show the banner once the page settles. Under the home TV's loading stage (TempHero.astro,
       // window.__thLd) it would lie over the gauge's foot: it comes 0.9 s after the TV's headline, by 12 s at the latest.
-      var ld = window.__thLd, once = false, show = function () { if (!once) { once = true; showBanner(); } };
+      // The TV's own question (window.__ckTv) takes the place of the bar there.
+      var ld = window.__thLd, once = false, show = function () { if (once || window.__ckTv) return; once = true; window.__ck.asks = false; showBanner(); };
       if (stored === 'declined') {}
       else if (ld && ld.stage && ld.line) { ld.line.then(function () { setTimeout(show, 900); }); setTimeout(show, 12000); }
-      else setTimeout(showBanner, 800);
+      else setTimeout(show, 800);
     }
 
     var acceptBtn = document.getElementById('cookie-accept');
     var declineBtn = document.getElementById('cookie-decline');
 
-    if (acceptBtn) {
-      acceptBtn.addEventListener('click', function () {
-        try { localStorage.setItem(KEY, 'accepted'); } catch (e) {}
-        stored = 'accepted';
-        hideBanner();
-        initMetaPixel();
-        initGoogleAds();
-      });
-    }
-
-    if (declineBtn) {
-      declineBtn.addEventListener('click', function () {
-        try { localStorage.setItem(KEY, 'declined'); } catch (e) {}
-        var wasAccepted = stored === 'accepted';
-        stored = 'declined';
-        hideBanner();
-        // Tags already running on this page can't be unloaded: clear their
-        // cookies and reload so the page comes back without them.
-        if (wasAccepted) { clearAdCookies(); location.reload(); }
-      });
-    }
+    if (acceptBtn) acceptBtn.addEventListener('click', function () { choose('accepted'); });
+    if (declineBtn) declineBtn.addEventListener('click', function () { choose('declined'); });
 
     // Footer "Cookie settings" link: reopen the banner to change the choice.
     document.addEventListener('click', function (e) {
@@ -183,6 +187,7 @@
 </script>
 
 <style>
+  .cb:focus { outline: none; }
   .cb {
     position: fixed;
     bottom: 0;
