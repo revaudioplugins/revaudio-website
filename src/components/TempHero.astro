@@ -1,10 +1,10 @@
 ---
 // The home page's opening screen until the long garage (HomeOpening.astro) is ready for everyone (Gil 2026-11-18,
 // for Black Friday): the garage's big line (tools/_home-opening/room.html, .read-b: the same words), shown ON the
-// home TV's glass (WordWall.astro's slot) in the TV's tint, in place of its menu. Once the tube is lit the line slams
-// onto the glass: Dan's look A "Slam", tuned on his bench https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f (his save
-// 2026-12-14; the five looks: https://claude.ai/artifact/Qcm3FQxWyxngkr24bf1ZdN): BUILT LIKE then CARS. land, the TV
-// jolts, a glint runs across, the sign-off is stamped on. Sizes are his bench's pixels on a 1254.75 px glass (--u, the CSS below).
+// home TV's glass (WordWall.astro's slot) in the TV's tint, in place of its menu. Once the tube is lit the line comes
+// up out of the tube: Dan's look A "Slam", tuned on his bench https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f (his save
+// 2026-12-14; the five looks: https://claude.ai/artifact/Qcm3FQxWyxngkr24bf1ZdN), then his motion of the same day: every
+// line rises toward you through a worn tape, and the tape goes bad now and then (snag, drop-out, warble, tracking, skip). Sizes are his bench's pixels on a 1254.75 px glass (--u, the CSS below).
 // The visitor's first scroll on it changes the channel: the line pixelates out and the menu powers on. With the
 // sale on and its intro still to show (SaleIntro.astro, window.__saleIntro), that scroll brings the offer up first,
 // and closing it changes the channel.
@@ -432,17 +432,31 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
       if (still) { th.classList.add('is-crisp'); state = 'on'; return; }
       await faces();
       if (state !== 'in') return;
-      // Dan's look A: the line slams onto the glass (CSS: th-slam, th-stamp, th-glint) and the whole TV jolts
+      // Dan 12-14: the lines come up out of the tube toward you through a worn tape (CSS: th-rise, th-in-ca), then the
+      // tape goes bad now and then
       th.classList.add('is-crisp', 'is-go');
-      wall.classList.add('th-jolt');
-      setTimeout(() => wall.classList.remove('th-jolt'), 700);
       state = 'on';
+      tapeT = window.setTimeout(tape, 1400, 'snag');
+    };
+
+    // the tape going bad now and then (the Showroom's rule for its tape voice, brand/VOICE.md in the films repo: clean
+    // between, at most one glitch every 2.7 s): a snag, a drop-out, a warble, a tracking band, a skip (CSS: th-g-*)
+    const read = th.querySelector<HTMLElement>('.th-read')!;
+    const TAPE = ['snag', 'drop', 'warble', 'track', 'skip'];
+    let tapeT = 0;
+    const tape = (kind?: string) => {
+      if (state !== 'on' || still) return;
+      read.dataset.g = kind || TAPE[Math.floor(Math.random() * TAPE.length)];
+      window.setTimeout(() => { delete read.dataset.g; }, 700);
+      tapeT = window.setTimeout(tape, 2700 + Math.random() * 2600);
     };
 
     // the channel change: the line breaks up and goes, the tube's power-on line opens on the menu
     const toMenu = async () => {
       if (state === 'out') return;
       state = 'out';
+      clearTimeout(tapeT);
+      delete read.dataset.g;
       removeListeners();
       ld?.drop(); // (still on the loading stage: the gauge goes at once)
       if (!still && !th.hidden) {
@@ -563,36 +577,65 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
      the upper left) and a shadow on the glass (20 px off, 22 px soft, .46); CARS. in the hot ink with its glow; the
      sign-off in RevAudio Showroom 40.9 px, turned -4.5deg, 102 px right and 10 px down of its place */
   .th { container-type: size; }
-  .th-read { --u: calc((100cqw + 32px) / 1254.75); margin-top: -3%; display: flex; flex-direction: column; align-items: center; }
+  .th-read { --u: calc((100cqw + 32px) / 1254.75); --th-tape: calc(1.2 * var(--u)); --th-ca: var(--th-tape); position: relative;
+    margin-top: -3%; display: flex; flex-direction: column; align-items: center; }
   .th-kick { margin: 0 0 .5em; font: 500 max(11px, calc(23.874 * var(--u)))/1 var(--font-mono); letter-spacing: .38em; color: var(--ww-ink-text);
+    text-shadow: calc(-.7 * var(--th-ca)) 0 0 rgb(255 60 90 / .5), calc(.7 * var(--th-ca)) 0 0 rgb(40 215 255 / .4);
     white-space: nowrap; translate: calc(-14 * var(--u)) 0; }
   .th-head { margin: 0; display: flex; gap: .2em; align-items: baseline; justify-content: center; white-space: nowrap;
     font: 400 calc(158 * var(--u))/.92 'Anton', Impact, 'Arial Narrow', sans-serif; letter-spacing: 0; font-synthesis: none; transform: skewX(-2deg);
     --th-side: hsl(calc(var(--ww-on-h, 26) - 2) 85% 22%); }
-  .th-w { position: relative; isolation: isolate; display: inline-block; color: var(--ww-ink); -webkit-text-stroke: calc(2 * var(--u)) currentColor; paint-order: stroke fill; }
-  .th-hot { color: var(--ww-ink-hot); text-shadow: 0 0 calc(22 * var(--u)) var(--ww-glow-hot); }
+  .th-w { position: relative; isolation: isolate; display: inline-block; color: var(--ww-ink); -webkit-text-stroke: calc(2 * var(--u)) currentColor; paint-order: stroke fill;
+    text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42); }
+  .th-hot { color: var(--ww-ink-hot); text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42), 0 0 calc(18 * var(--u)) var(--ww-glow); }
   .th-w::before { content: attr(data-t); content: attr(data-t) / ''; position: absolute; inset: 0; z-index: -1; color: var(--th-side);
     -webkit-text-stroke: calc(2 * var(--u)) var(--th-side); paint-order: stroke fill;
     text-shadow: calc(0.7071 * var(--u)) calc(0.7071 * var(--u)) 0 var(--th-side), calc(1.4142 * var(--u)) calc(1.4142 * var(--u)) 0 var(--th-side), calc(2.1213 * var(--u)) calc(2.1213 * var(--u)) 0 var(--th-side), calc(2.8284 * var(--u)) calc(2.8284 * var(--u)) 0 var(--th-side), calc(3.5356 * var(--u)) calc(3.5356 * var(--u)) 0 var(--th-side), calc(4.2427 * var(--u)) calc(4.2427 * var(--u)) 0 var(--th-side), calc(4.9498 * var(--u)) calc(4.9498 * var(--u)) 0 var(--th-side), calc(5.6569 * var(--u)) calc(5.6569 * var(--u)) 0 var(--th-side), calc(6.3640 * var(--u)) calc(6.3640 * var(--u)) 0 var(--th-side), calc(7.0711 * var(--u)) calc(7.0711 * var(--u)) 0 var(--th-side), calc(14.142 * var(--u)) calc(14.142 * var(--u)) calc(22 * var(--u)) rgb(0 0 0 / .46); }
   /* the glint that runs across the letters now and then */
-  .th-w::after { content: attr(data-t); content: attr(data-t) / ''; position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 0;
-    background: linear-gradient(100deg, transparent 42%, rgb(255 246 232 / .9) 50%, transparent 58%) 150% 0 / 300% 100% no-repeat;
+  .th-w::after { content: attr(data-t); content: attr(data-t) / ''; position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 0; text-shadow: none;
+    background: linear-gradient(100deg, transparent 42%, rgb(255 246 232 / .3) 50%, transparent 58%) 150% 0 / 300% 100% no-repeat;
     -webkit-background-clip: text; background-clip: text; pointer-events: none; }
   .th-sig { display: inline-block; align-self: flex-end; margin: .12em 4% 0 0; font: 400 max(20px, calc(40.88 * var(--u)))/1 'RevAudio Showroom', Impact, sans-serif;
-    font-palette: --th-sig; font-synthesis: none; color: #ffe9d4; letter-spacing: .02em; white-space: nowrap; rotate: -4.5deg; translate: calc(102 * var(--u)) calc(10 * var(--u)); }
-  /* the entrance (motion on): BUILT LIKE lands, CARS. 0.17 s later, the TV jolts as they hit, the sign-off is stamped on,
-     the small line closes up; then the glint every 4.2 s */
-  :global(html.motion-ok) .th.is-go .th-w { animation: th-slam .52s cubic-bezier(.2, .9, .3, 1) both; }
-  :global(html.motion-ok) .th.is-go .th-hot { animation-delay: .17s; }
-  :global(html.motion-ok) .th.is-go .th-w::after { animation: th-glint 4.2s ease-in-out 1.4s infinite; }
-  :global(html.motion-ok) .th.is-go .th-sig { animation: th-stamp .5s cubic-bezier(.3, 1.6, .5, 1) .78s both; }
-  :global(html.motion-ok) .th.is-go .th-kick { animation: th-tighten .9s cubic-bezier(.2, .8, .2, 1) both; }
-  :global(html.motion-ok .ww.th-jolt) { animation: th-jolt .34s linear .28s both; }
-  @keyframes th-slam { 0% { transform: scale(2.6); opacity: 0; } 45% { opacity: 1; } 62% { transform: scale(.95); } 78% { transform: scale(1.025); } 100% { transform: scale(1); opacity: 1; } }
-  @keyframes th-jolt { 0%, 100% { translate: 0 0; } 15% { translate: 0 7px; } 30% { translate: -3px -4px; } 45% { translate: 2px 3px; } 60% { translate: -1px -1px; } 75% { translate: 1px 1px; } }
-  @keyframes th-glint { 0% { background-position: 150% 0; } 45%, 100% { background-position: -50% 0; } }
-  @keyframes th-stamp { 0% { transform: scale(1.9); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-  @keyframes th-tighten { 0% { letter-spacing: .9em; opacity: 0; } 100% { letter-spacing: .38em; opacity: 1; } }
+    font-palette: --th-sig; font-synthesis: none; color: #ffe9d4; letter-spacing: .02em; white-space: nowrap; rotate: -4.5deg; text-shadow: calc(-1 * var(--th-ca)) 0 0 rgb(255 60 90 / .55), var(--th-ca) 0 0 rgb(40 215 255 / .42); translate: calc(102 * var(--u)) calc(10 * var(--u)); }
+  /* The way in (motion on; Dan 12-14: "coming in from the screen ... a bit glitchy ... ease off on the shine ... like it's gone
+     through a tape"): each line comes up out of the tube toward you, a few snags on the way, the tape's red/blue fringe wide
+     then settling to a light bleed (--th-ca); BUILT LIKE, CARS. 0.12 s later, the small line, the sign-off. A soft glint every
+     8.4 s. Then the tape goes bad now and then (the script: th-g-*). */
+  @property --th-ca { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  :global(html.motion-ok) .th.is-go .th-read { animation: th-in-ca 1.3s ease-out both; }
+  :global(html.motion-ok) .th.is-go .th-w { animation: th-rise .95s cubic-bezier(.16, .84, .3, 1) both; }
+  :global(html.motion-ok) .th.is-go .th-hot { animation-delay: .12s; }
+  :global(html.motion-ok) .th.is-go .th-kick { animation: th-rise-s .8s cubic-bezier(.16, .84, .3, 1) .34s both; }
+  :global(html.motion-ok) .th.is-go .th-sig { animation: th-rise-s .8s cubic-bezier(.16, .84, .3, 1) .62s both; }
+  :global(html.motion-ok) .th.is-go .th-w::after { animation: th-glint 8.4s ease-in-out 2.4s infinite; }
+  @keyframes th-in-ca { 0% { --th-ca: calc(10 * var(--u)); } 60% { --th-ca: calc(4 * var(--u)); } 100% { --th-ca: var(--th-tape); } }
+  @keyframes th-rise { 0% { transform: scale(.3); opacity: 0; } 14% { opacity: .35; } 20% { opacity: .1; } 28% { opacity: 1; }
+    46% { transform: scale(.78) translateX(-1.5%); animation-timing-function: steps(1, end); } 50% { transform: scale(.82) translateX(1.2%); animation-timing-function: steps(1, end); }
+    54% { transform: scale(.86); } 78% { transform: scale(1.03); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes th-rise-s { 0% { transform: scale(.45); opacity: 0; } 25% { opacity: .2; } 32% { opacity: 1; } 80% { transform: scale(1.04); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes th-glint { 0% { background-position: 150% 0; } 22%, 100% { background-position: -50% 0; } }
+  /* the tape going bad: a snag (it jumps sideways and back), a drop-out (it flickers away), a warble (it wobbles), a
+     tracking band (a bright band rolls up through it and it snags), a skip (it hops up a line) */
+  .th-read::after { content: ''; position: absolute; left: -8%; right: -8%; top: 100%; height: 16%; pointer-events: none; opacity: 0;
+    background: linear-gradient(transparent, rgb(255 236 214 / .1) 35%, rgb(255 236 214 / .16) 50%, rgb(255 236 214 / .1) 65%, transparent),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 7px); }
+  :global(html.motion-ok) .th-read[data-g='snag'] { animation: th-g-snag .26s linear both; }
+  :global(html.motion-ok) .th-read[data-g='drop'] { animation: th-g-drop .3s linear both; }
+  :global(html.motion-ok) .th-read[data-g='warble'] { animation: th-g-warble .5s ease-in-out both; }
+  :global(html.motion-ok) .th-read[data-g='skip'] { animation: th-g-skip .24s linear both; }
+  :global(html.motion-ok) .th-read[data-g='track'] { animation: th-g-snag .26s linear .2s both; }
+  :global(html.motion-ok) .th-read[data-g='track']::after { animation: th-g-band .6s linear both; }
+  @keyframes th-g-snag { 0%, 100% { translate: 0 0; --th-ca: var(--th-tape); }
+    18% { translate: calc(14 * var(--u)) 0; --th-ca: calc(6 * var(--u)); animation-timing-function: steps(1, end); }
+    40% { translate: calc(-7 * var(--u)) 0; animation-timing-function: steps(1, end); }
+    62% { translate: calc(3 * var(--u)) 0; --th-ca: calc(3 * var(--u)); animation-timing-function: steps(1, end); } }
+  @keyframes th-g-drop { 0%, 100% { opacity: 1; } 15% { opacity: .25; animation-timing-function: steps(1, end); } 30% { opacity: .9; animation-timing-function: steps(1, end); }
+    45% { opacity: .12; animation-timing-function: steps(1, end); } 65% { opacity: 1; } }
+  @keyframes th-g-warble { 0%, 100% { transform: none; --th-ca: var(--th-tape); } 20% { transform: skewX(2.5deg) scaleX(1.01); --th-ca: calc(3 * var(--u)); }
+    45% { transform: skewX(-2deg); } 70% { transform: skewX(1deg); --th-ca: calc(2 * var(--u)); } }
+  @keyframes th-g-skip { 0%, 100% { translate: 0 0; } 20% { translate: 0 calc(-8 * var(--u)); animation-timing-function: steps(1, end); }
+    45% { translate: 0 calc(4 * var(--u)); animation-timing-function: steps(1, end); } 70% { translate: 0 0; } }
+  @keyframes th-g-band { 0% { top: 100%; opacity: 0; } 12%, 88% { opacity: 1; } 100% { top: -20%; opacity: 0; } }
   /* a phone's tall glass (not in the bench): the big line in two rows as before, sized to the glass's width */
   @container (max-aspect-ratio: 4 / 5) {
     .th-head { flex-wrap: wrap; row-gap: 0; font-size: 21cqw; line-height: .96; }

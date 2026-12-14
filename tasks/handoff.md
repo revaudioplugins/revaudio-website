@@ -10,6 +10,11 @@ Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/font
   change keeps the pixel break-up (`paint()` now draws the 3D side). Phone glass (portrait): two rows, as before (not in the bench).
 - Checked: the built page against the bench at 1312x734 (boxes equal to the pixel; the kicker within 1 px), Chrome + WebKit at 1312 and
   1141x636, WebKit iPhone 13, the scroll to the menu, reduced motion (no animation, line shown), `npm run build`, smoke 50/50.
+- Then (Dan 12-14: "coming in from the screen ... a bit glitchy ... ease off on the shine ... like it's gone through a tape", for every
+  line on the screen): every line rises out of the tube toward you (scale .3 to 1, two snags on the way, the tape's red/blue fringe
+  10 px settling to 1.2 px, `@property --th-ca`); the jolt is gone; the glint at .3 every 8.4 s; CARS.' glow eased; then one tape fault
+  every 2.7 to 5.3 s (snag, drop-out, warble, tracking band, skip; the Showroom's tape-voice rule, films `brand/VOICE.md`). Checked in
+  Chrome and WebKit (sampled frame by frame), build. The bench's look A mirrors it, with knobs: tape bleed, glitch every, shine.
 - HELD, not on main: Dan 12-14 wants the kicker changed ("mechanical metaphors is a big word ... punchy"); its 3 fonts and 6 new wordings
   are on the bench. His pick goes into `.th-kick` (markup + font), then main. `feat/tv-cookies` (not on main) also edits TempHero: whoever
   lands second rebases.
