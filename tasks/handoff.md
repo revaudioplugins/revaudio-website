@@ -29,6 +29,32 @@ Claim: OPEN 2026-12-14, Claude Code "revaudio deck motion polish" [978f2b], Dan'
   `STEP_VH`/`ENDS` unchanged).
 - Next: Dan approves the agent team (proposed: 3 Opus builders A/B/C, 3 Sonnet measurers), build, measure, his pick,
   then main. Nothing goes to main before his pick.
+- 12-14 late ([978f2b]): BUILT, all four measured, waiting for Dan's pick. No agent team: one session built A, B and C
+  (cheaper, one shared engine). `9c6827b` + `8f81c0a` on `feat/deck-polish` (pushed); main untouched.
+  - Code: `walk-deck.ts` keeps runway, ScrollTrigger, measuring, teardown; a motion in `src/lib/deck-motion/` only maps
+    progress to poses. `today.ts` = the live motion moved out unchanged (same poses at the same scroll, checked). A
+    `a-slide.ts`, B `b-toss.ts`, C `c-heavy.ts` share `follow.ts`: an 80 ms stop detector and a settle that bends the
+    scroll map through (stop, rest), so the next scroll carries on from the pose on screen (no second landing). Dev
+    only: `?deal=a|b|c` and a DEAL switch lower-left (keys 0-3, swaps in place); the build has only today's (checked:
+    no switch, no `?deal=`, no A/B/C code in `dist/_astro`).
+  - Numbers (Dan's path = wheel through Lenis on a frame-exact clock, `film.cjs` + scratch analysis; stop times =
+    `trace.cjs`, real time, Mac at load 45-130 so coarse to a frame). Speed vs scroll: today 8.1x Chrome / 6.6x WebKit,
+    A 2.8/2.8, B 2.8/2.8, C 4.4/3.0 (C trails then catches up). Above the pile after a stop: today 25 / 19.5 px, A 0, B
+    2.1-2.5 (the catch), C 0. Rises again on the next scroll: today 25.8 / 22.5 px, A/B/C 0. Still after a part-way
+    stop: today 463/493 ms, A 383/368, B 416/417, C 396/394; after a flick: today 578/611, A 392/343, B 392/368, C
+    495/490 (C over 450). All four: fling to 14/14 and back to 01/14 at exact rest, 800 px leaves no inline style, 0
+    errors, both engines. Door haul the same for all four (4.88-4.94 s Chrome, 4.38-4.40 WebKit; today's 4.90 under
+    tonight's load vs 4.75 earlier). B fires 1-4 timed landings in a 13-tag fling (the last, slow ones).
+  - Tools: `trace.cjs` now checks every pass mark (4-frame speeds: WebKit applies a direct scrollTo a frame late, so
+    per-frame ratios alias); `film.cjs` films on Playwright's fake clock through real wheel events (ENGINE=webkit,
+    NOSHOT=1). Films (+ a 2x2 `grid.mp4`): `~/Pictures/project-renders/revaudio/2026-12-14-deck-motion/`.
+  - Dan's page: https://claude.ai/artifact/QXQqUtJ7xTZCGDLCXvQyjd (four synced films, chapters, slow motion, the
+    numbers, a Pick button per film saved to its db doc `pick/dan`). Real page: dev server 127.0.0.1:8954 from this
+    worktree, `/revlimiter/?deal=b#features`. My pick: B (lands like the crane door; every mark in both engines); A
+    close second.
+  - After the pick: bake the picked motion as the only one (drop the switch and the others, or keep today's as a
+    file?), DESIGN.md §3 pile paragraph, merge main in (main moved past the base), re-run trace + door, then main.
+    Not seen yet: Dan's own scroll on his trackpad, in Chrome and in his Safari.
 - rv close 12-14 ([3a349b]): the measuring lesson is on main (`tasks/lessons.md`, `c64d1ba`). Main has moved past this
   branch's base (`ffce202` another session's handoff, `c64d1ba`): merge main in before the work goes there. The old branch
   `origin/feat/inside-deck` holds only the 7 pre-rebase copies of commits now on main: stale, safe to delete, left alone.
