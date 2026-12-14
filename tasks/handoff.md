@@ -1,6 +1,6 @@
 ## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
 
-Claim: OPEN 2026-12-13, "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
+Claim: CLOSED 2026-12-14 (merged into main), "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
 pop-out and its keys), `src/components/CookieBanner.astro` (the bar stays down while the TV asks; the same choice and tags), this entry.
 WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV session's, `feat/into-the-tv`).
 - Dan, 12-13: "the cookies ... to be on the TV ... before they go to the plugin"; 3 designs on one pick page first, then the build.
@@ -51,7 +51,20 @@ WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV 
   nothing covers the keys or the Privacy link, room under "Step inside.", a real Decline per size (stored, no ad tag). Pick page:
   `~/Pictures/project-renders/revaudio/2026-12-13-tv-cookies/vibes/index.html`. Open legal point for Dan: the phone line (today's
   bar's too) never names analytics/advertising.
-- Next: Dan's pick (a number, or a COPY) → bake verbatim → re-run the checks above at his sizes → main (a live deploy).
+- 12-14, Dan tuned on the bench and pasted his COPY: baked verbatim (`d04b863`). Then, Dan: "the bottom bar ... all the way
+  down" + "3 different cookies": `240f39e` puts the box on the TV's foot (`--ck-y: 30px`: the frame's foot is ~31-35px at every
+  size, so px, not %; side padding 4.6em → 7em so the frame's round corners don't cover the cookie or Accept), and on a phone
+  keeps both keys on the first screen (the TV runs ~200px past a 664px-high screen: before this the keys sat below it; the box
+  rises to the screen's foot via `--ck-lift`, and the headline glides up via `--ck-push`, reset on an answer). Dan picked
+  cookie 2 Lit (`e0d2450`): an inline SVG in the TV ink, the chips cut out; the bench's other two (Outline, Pixel) stay
+  on the bench only. Checks on the final build: 5 sizes all OK (keys 112x42 / phone 163x48, contrast 14:1, words 12.07px,
+  room under "Step inside." 45-129px, a real Decline per size: stored, no ad tag, 0 errors); 390x664 + 375x667: the box
+  ends 8px above the screen's foot, 12px under "Step inside.". Also fixed (`386f669`, CookieBanner.astro): the bar put the
+  focus on Accept when it came up, so a visitor's next Space/Enter (scrolling) said yes (seen: 1 of 10 fresh test visits saved
+  "accepted" with no click, the TV skipped by a key first); it now focuses the bar itself; scroll keys checked in Chrome +
+  WebKit on / and /about/: no answer, no tag. Merged into main 12-14 (a live deploy). Not seen in Dan's
+  own Safari or on a real iPhone. Still open for Dan: the clearer phone line ("We use analytics and advertising cookies to
+  improve the site and our marketing.", also the bar's `.cb-short`). Bench `/cookielab` (local only): keep or delete, Dan's call.
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
