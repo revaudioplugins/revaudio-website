@@ -29,6 +29,10 @@ after the measuring and touches nothing here any more. The next session puts its
   `STEP_VH`/`ENDS` unchanged).
 - Next: Dan approves the agent team (proposed: 3 Opus builders A/B/C, 3 Sonnet measurers), build, measure, his pick,
   then main. Nothing goes to main before his pick.
+- rv close 12-14 ([3a349b]): the measuring lesson is on main (`tasks/lessons.md`, `c64d1ba`). Main has moved past this
+  branch's base (`ffce202` another session's handoff, `c64d1ba`): merge main in before the work goes there. The old branch
+  `origin/feat/inside-deck` holds only the 7 pre-rebase copies of commits now on main: stale, safe to delete, left alone.
+  Dev server 8954 stopped. Still owed from the last thread: Dan's own look at the 4.7 s door on revaudio.net.
 
 ## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), NOT on main
 
