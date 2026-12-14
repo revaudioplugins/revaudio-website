@@ -2,6 +2,8 @@
 
 Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
 (the What's inside section only: a runway div and the pile CSS), `DESIGN.md` §3 (one paragraph), this entry. Pages: /revlimiter, /radio-roulette, /the-ac.
+From 2026-12-14 also `src/components/CraneDropZone.astro` (the winch only: the haul back up and the empty hook's retract;
+the crane rounds' claims are closed and the `crane-door` worktree is clean).
 - Dan: the tag cards should not scroll down past the plugin; the section stays in place while you scroll and the tags change
   in it, "a card coming out of all the cards", three different ways, on a new branch.
 - Built (laptops ≥901px with motion on; phones, reduced motion, high contrast and no-JS keep today's layout): the grid
@@ -30,6 +32,16 @@ Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk
   failed (4 /widebeam film and voice timings, 1 sale-bundle TV). main `43a092d` under the same load failed more of the
   same file. The failed ones alone, one worker, on this tree: 17 passed. Nothing in them touches /[slug].
   First found and fixed: WebKit left the tags 110px under the stage with absolute + `translate: -50%`; now one grid cell.
+- 2026-12-14, Dan: the pile is good, but before it goes live "adjust the time of the door pulling up with the crane to the
+  new version of the website, this specific part". Measured (Chrome 1312x734, flick from the page bottom to the top, wait):
+  the door docked after 9.4 s on main, 10.0 s on this branch (the page is 598px longer; 4223px of it is the pile's runway,
+  which reads as one stuck screen). Built in `CraneDropZone.astro`: the winch keeps its locked 850 px/s, and while the door
+  is out of sight inside the runway it skips the rest of it (runway - one screen) in whole chain links, never across the
+  view; the chain's link is now a whole px (45.3 -> 45) so a skip leaves the chain on screen pixel-identical (checked:
+  Chrome and WebKit, 1x and 2x, max diff 7/255). Flick: 5.2-5.4 s (Chrome and WebKit); Radio Roulette 8.6 -> 6.6 s.
+  Every-frame logs: all skips with the door unseen before and after; the winch's own rate 850 throughout. Interrupts (back
+  down mid-haul: door falls, empty hook retracts, swaps; up again: docks) pass in Chrome and WebKit, no page errors. Build
+  OK. `?haul=now` = the old winch for Dan to compare (TEMP, goes at his pick). Not yet: Dan's own eyes on it.
 
 ## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
 
