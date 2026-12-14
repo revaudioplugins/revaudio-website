@@ -651,3 +651,14 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   `data-lenis-prevent`, or the wheel scrolls the page instead (the /doorlab panel, 2026-12-07).
 - **The bench's Copy CSS lists only drags.** Slider work in a bench lab panel lives in `window.__benchLab()` and the
   page's localStorage: read it from the open tab before saying "nothing changed".
+
+## 2026-12-14 — measuring scroll-scrubbed motion: frames in real time, a trackpad-like scroll, the moving part only ("ברנץ' לפלאגיני האודיו" [3a349b])
+
+- Stills taken after a scroll and a wait show only rests: the "What's inside" pile settles on `scrollEnd`, so a card
+  hanging in the air for half a second never reached a screenshot. Record poses every frame (rAF) while scrolling.
+- Playwright's `mouse.wheel` in Chrome is smoothed and slower than asked (aimed at 600 px/s, got ~235), and it is not
+  a trackpad. Drive the scroll in-page, one `scrollTo` per frame from a speed profile (steady, flick with decay, a
+  stop part-way, back), and check the speed you got.
+- A metric over "every visible tag" counted the covered tags resting on their messy pile offsets as hung in the air.
+  Measure the moving part only (the top tag), and try the metric on a known rest pose first.
+- Tool: `tools/deck-trace/trace.cjs` (+ `door-timing.cjs` for the crane door's 4.7 s), today's traces next to it.
