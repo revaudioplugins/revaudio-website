@@ -46,7 +46,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
   {/* the cookie question (the top of this file): today's two wordings word for word (CookieBanner.astro: the full one on a
       laptop, the short one on a phone), the keys the same size, Decline first as on the bar */}
   <div class="th-ck" data-th-ck role="region" aria-label="Cookie consent" aria-live="polite" hidden>
-    <strong class="ck-t"><span class="ck-emoji" aria-hidden="true">🍪</span> We use cookies</strong>
+    <strong class="ck-t"><span class="ck-emoji" aria-hidden="true"><svg class="ck-ico ck-ico-2" viewBox="0 0 32 32" aria-hidden="true"><mask id="ck-m2"><rect width="32" height="32" fill="#fff"/><circle cx="10.5" cy="12" r="2.1" fill="#000"/><circle cx="18" cy="20.5" r="2.3" fill="#000"/><circle cx="9.8" cy="21.5" r="1.8" fill="#000"/><circle cx="21.2" cy="14.8" r="1.7" fill="#000"/><circle cx="14.8" cy="15.6" r="1.2" fill="#000"/><circle cx="23" cy="22.6" r="1.5" fill="#000"/></mask><path d="M28.93 15.14 A13.0 13.0 0 1 1 15.05 3.53 A5.0 5.0 0 0 0 22.01 8.72 A5.4 5.4 0 0 0 28.93 15.14 Z" fill="currentColor" mask="url(#ck-m2)"/><circle cx="27.6" cy="5.2" r="1.1" fill="currentColor"/><circle cx="30" cy="8.6" r=".8" fill="currentColor"/></svg></span> We use cookies</strong>
     <p class="ck-b"><span class="ck-full">We use cookies and similar tracking technologies to understand how you interact with our site
         and to improve our marketing. By clicking <em>Accept All</em> you consent to our use of
         analytics and advertising cookies. You can also decline; the site works either way.
@@ -669,6 +669,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     --ck-delay: 1550;
     --ck-dur: 840ms;
     --ck-travel: 46px;
+    /* cookie: 2 Lit */
   }
   /* ── end of the bench block ── */
   .th-ck { position: absolute; z-index: 2; left: var(--ck-x); bottom: max(var(--ck-y), var(--ck-lift, 0px)); width: var(--ck-w); translate: -50% var(--ck-travel);
@@ -684,7 +685,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
   .ck-t { font: 400 var(--ck-title)/1 var(--ck-head-font); letter-spacing: .08em; text-transform: uppercase; color: var(--ww-ink-hot); white-space: nowrap;
     text-shadow: 0 0 calc(12px * var(--ck-glow)) var(--ww-glow-hot); }
   .ck-emoji { display: var(--ck-emoji); transform-origin: center bottom; }
-  /* a drawn cookie in the channel's own light (in place of the emoji) */
+  /* the cookie drawn in the channel's own light (Dan's pick 12-14: 2 Lit, solid light with the chips cut out, like CARS.) */
   .ck-emoji :global(svg) { display: inline-block; vertical-align: -0.18em; width: 1.05em; height: 1.05em; overflow: visible; filter: drop-shadow(0 0 calc(5px * var(--ck-glow)) var(--ww-glow-hot)); }
   :global(html.motion-ok) .ck-emoji { animation: ck-wobble 2.4s ease-in-out infinite; }
   @keyframes ck-wobble { 0%, 100% { transform: rotate(0) scale(1); } 15% { transform: rotate(-12deg) scale(1.15); } 30% { transform: rotate(10deg) scale(1.1); }
