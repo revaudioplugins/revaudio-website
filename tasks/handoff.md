@@ -1,3 +1,16 @@
+## 2026-12-14 — Meta pixel: two extra calls are blocked by the site's CSP; nothing is lost (Claude Code "home-loader push to main", Dan's Mac, Opus 5.5) — note only, no code
+
+- Seen: with cookies accepted, Meta's own config for the pixel (`connect.facebook.net/signals/config/2907572756308697`) also tries
+  to send to `https://demo-1.conversionsapigateway.com/events?cee=no` and `https://ov-1d104299d2a447049cdc73700c9309f7.ecs.us-west-2.on.aws/events?cee=no`.
+  The CSP `connect-src` blocks both: 4 console errors per page load. Seen on revaudio.net in Chrome (Playwright): the home page
+  2026-12-13, /plugins 2026-12-14.
+- Nothing lost: the PageView to `www.facebook.com/tr` answers 200 (checked 2026-12-14), and sales reach Meta from the licence
+  worker (CAPI, see `Cart.astro`).
+- The two addresses are in no file of this repo: Meta's settings for the pixel send them. Not known whether they are new.
+- Act only if someone sets up a Conversions API Gateway in Meta Events Manager: then its address goes into the CSP's
+  `connect-src`, which is a Cloudflare transform rule, not a repo file (`src/data/site.ts` says so). No fix asked; Dan asked
+  for this note 2026-12-14.
+
 ## 2026-12-14 — Into the TV: the press into the plugin's film, the short tour, the garage TV (Claude Code "RevAudio site cinematic plan" [0226d7], Dan's Mac, Opus 5.5) — branch `feat/into-the-tv` (worktree `.claude/worktrees/into-the-tv`, from main `43a092d`)
 
 Claim: OPEN 2026-12-14 (on Dan's word), "RevAudio site cinematic plan" [0226d7]. Plan approved by Dan 2026-12-13:
