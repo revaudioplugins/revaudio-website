@@ -20,9 +20,9 @@ Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/lib/texture
   with the CPU slowed 4x), WebKit 56-58 laptop, 52 on the emulated iPhone. `npm run build`, smoke 50/50.
 - Not checked: Dan's real Safari, a real phone.
 
-## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), NOT on main
+## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), merged to main `7b48014`, LIVE
 
-Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
+Claim: CLOSED 2026-12-14 (on main + LIVE, merge `7b48014`). Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
 - Dan 12-13: "make the Built like cars headline wow ... bigger, bolder, Step inside in our own font, 5 options"; six looks + five wordings on
   https://claude.ai/artifact/Qcm3FQxWyxngkr24bf1ZdN, then a bench https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f. 12-14 he pasted its COPY
   for look A with wording 5 (= his save, db doc `bench/dan`): baked as it is. Record: `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md`.
@@ -44,6 +44,14 @@ Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/font
   DRIFT page ships), the sign-off in VT323 neon red #ff3b30, filled, a 5-step side in #611612, its glow. The `--th-sig` Showroom palette is
   gone (unused). Phone: the same shrink (16.2cqw), one row now. Checked against the bench at 1312x734: the three boxes equal to the pixel;
   WebKit 1141x636 + iPhone 13, the scroll to the menu, reduced motion, build, smoke 50/50. Then main (a live deploy).
+- LANDED (Claude Code "RevAudio push live", Dan 12-14: "push to make them live, after a check"): main had taken the TV cookie box
+  (`feat/tv-cookies`) first, so `e9518d5` went in as one merge, `7b48014`, on top of it. `TempHero.astro`: the headline's styles + tape kept,
+  the box's `--ck-push` translate kept on `.th-read`, and the tape's snag/skip keyframes now carry `--ck-push` (they set the same
+  `translate`; without it the line dropped back under the box on a phone mid-glitch). Checked on the merged build and again on
+  revaudio.net as a first visit: Chrome 1312x734, WebKit 1141x636, WebKit iPhone 13: the three boxes equal to `e9518d5`, the box clears
+  the line at all three (phone: the line lifts 55 px), Decline and Accept both reach the menu, only Accept asks for the Meta and Google
+  tags. Build; full suite 163 passed, 1 WideBeam test failed under load and passed alone; Deploy, Smoke, Site watch green.
+  Then on Dan's word: :8963 stopped, branch `feat/blc-headline` (never on GitHub) and its worktree deleted. Not checked: a real phone.
 ## 2026-12-13 — "What's inside": the tags stay put while you scroll and swap in place, three motions to pick from (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/inside-deck` (worktree `.claude/worktrees/inside-deck`, from main `43a092d`)
 
 Claim: CLOSED 2026-12-14 (on main + LIVE, `f334559`), [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
