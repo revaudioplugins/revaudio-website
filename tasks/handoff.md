@@ -1,6 +1,6 @@
 ## 2026-12-13 — "What's inside": the tags stay put while you scroll and swap in place, three motions to pick from (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/inside-deck` (worktree `.claude/worktrees/inside-deck`, from main `43a092d`)
 
-Claim: OPEN 2026-12-13, [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
+Claim: CLOSED 2026-12-14 (on main + LIVE, `f334559`), [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
 (the What's inside section only: a runway div and the pile CSS), `DESIGN.md` §3 (one paragraph), this entry. Pages: /revlimiter, /radio-roulette, /the-ac.
 From 2026-12-14 also `src/components/CraneDropZone.astro` (the winch only: the haul back up and the empty hook's retract;
 the crane rounds' claims are closed and the `crane-door` worktree is clean).
@@ -52,7 +52,13 @@ the crane rounds' claims are closed and the `crane-door` worktree is clean).
   Roulette 8.3 -> 5.5 s. `?haul=now` removed. Re-checked on that tree: every skip unseen (flick, parked in the pile,
   just above it, steady 900 px/s; Chrome + WebKit; one WebKit skip came the frame after the door had left the view
   through a 16,000 px/s scroll, not by the skip), interrupts in both engines, no errors. DESIGN.md (motion canon) has
-  the rule. Not yet: Dan's own eyes on 4.7 in his browser. `?haul=now` = the old winch for Dan to compare (TEMP, goes at his pick). Not yet: Dan's own eyes on it.
+  the rule.
+- LIVE 2026-12-14 on Dan's "yes push it live": rebased onto main `9991783` (the cookie TV merge; only this file overlapped,
+  both entries kept), `astro build` OK, smoke 50/50, pushed as a fast-forward `9991783..f334559`; Deploy 49337326543 green.
+  revaudio.net measured (Playwright, real Chrome 1312x734 + WebKit 1141x636): the live script carries `STUCK = .53`;
+  RevLimiter crane start to door home 4.73 s (Chrome), 4.39 s (WebKit), Radio Roulette 5.48 s; the flick's one skip
+  (94 links) unseen, 0 errors. The remote branch `feat/inside-deck` still holds the pre-rebase commits (same code).
+  Not yet: Dan's own eyes on the live page; the cards' motion itself was not changed in this round.
 
 ## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
 
