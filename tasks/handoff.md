@@ -41,7 +41,8 @@ this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its s
   (`.th-ld` height from 100svh - nav - sale strip - 190 px). Measured 12 cases (1312x734, 1141x636, 1280x600, 1728x1000, 390x844,
   375x667, Christmas on / off): REVAUDIO 24 px or more clear of the bar in all. WebKit laptop, offline and phone looked at. Tests 58/58
   (57 on a first run, all on the re-run).
-- Benches (Dan 2026-12-11): five designs of the counter (https://claude.ai/artifact/Wki9YZvpZWjc4eH1v1boiq); then Dan asked for the real
+- Benches (Dan 2026-12-11): five designs of the counter (https://claude.ai/artifact/Wki9YZvpZWjc4eH1v1boiq; deleted 2026-12-14 on
+  Dan's word, its files and his save kept in `~/Pictures/project-renders/revaudio/2026-12-11-rev-counter-bench/`); then Dan asked for the real
   RevLimiter gauge, pixelated as part of the TV, with RevLimiter's own needle: the TV frame first, then the gauge, the switch-on only inside the
   frame. Bench: https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT (his settings save into its db doc `bench/dan`; the page was
   deleted 2026-12-13 on Dan's word, see "The bench" below).
