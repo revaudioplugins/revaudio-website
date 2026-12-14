@@ -1,3 +1,19 @@
+## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), NOT on main
+
+Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
+- Dan 12-13: "make the Built like cars headline wow ... bigger, bolder, Step inside in our own font, 5 options"; six looks + five wordings on
+  https://claude.ai/artifact/Qcm3FQxWyxngkr24bf1ZdN, then a bench https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f. 12-14 he pasted its COPY
+  for look A with wording 5 (= his save, db doc `bench/dan`): baked as it is. Record: `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md`.
+- Built: Anton 158 bench-px, set tight, 2deg lean, letters 2 px heavier, a 10 px 3D side down-right + a shadow on the glass, CARS. hot with
+  its glow; sign-off "TURN THE KEY." in RevAudio Showroom; kicker 23.9 px, .38em. Sizes via `--u` = one bench pixel of the 1254.75 px glass.
+  The slam entrance (BUILT LIKE, CARS., the TV jolts, the sign-off stamped, a glint every 4.2 s) replaces the pixel tune-in; the channel
+  change keeps the pixel break-up (`paint()` now draws the 3D side). Phone glass (portrait): two rows, as before (not in the bench).
+- Checked: the built page against the bench at 1312x734 (boxes equal to the pixel; the kicker within 1 px), Chrome + WebKit at 1312 and
+  1141x636, WebKit iPhone 13, the scroll to the menu, reduced motion (no animation, line shown), `npm run build`, smoke 50/50.
+- HELD, not on main: Dan 12-14 wants the kicker changed ("mechanical metaphors is a big word ... punchy"); its 3 fonts and 6 new wordings
+  are on the bench. His pick goes into `.th-kick` (markup + font), then main. `feat/tv-cookies` (not on main) also edits TempHero: whoever
+  lands second rebases.
+
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
 Claim: OPEN 2026-12-08, "RevAudio loading page options" [ac62ee]. Files: `src/components/TempHero.astro`, `src/components/WordWall.astro`

@@ -486,6 +486,21 @@
   font-display: swap;
   src: url(./fonts/revaudio-showroom-caps.woff2) format('woff2');
 }
+/* Anton (2026-12-14): the home TV's opening line, Dan's look A "Slam" (TempHero.astro), a heavier condensed face than Bebas
+   for "bolder". The fontsource latin cut of Google's Anton (OFL): fonts/Anton-OFL.txt. */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/anton-latin.woff2) format('woff2');
+}
+/* the opening line's sign-off in RevAudio Showroom, in the TV's orange (TempHero.astro) */
+@font-palette-values --th-sig {
+  font-family: 'RevAudio Showroom';
+  base-palette: 0;
+  override-colors: 0 #1c0b02, 1 #8a3812, 2 rgba(255, 200, 150, 0.97);
+}
 @font-palette-values --tag-on {
   font-family: 'RevAudio Showroom';
   base-palette: 0;
