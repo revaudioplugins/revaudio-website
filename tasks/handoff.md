@@ -1,3 +1,24 @@
+## 2026-12-14 — The home TV's "Scroll for the plugins" becomes "PRESS THE SCREEN" (Claude Code "Press the screen headline", Dan's Mac, Opus 5.5) — branch `feat/press-screen` (worktree `.claude/worktrees/press-screen`, from main `2883660`)
+
+Claim: CLOSED 2026-12-14 when pushed. Files: `src/components/TempHero.astro` (the `.th-down` button, its styles, `dnFit()`), this entry.
+- Dan 12-14: replace the line "scroll for the plugins" with "press the screen", 5 looks and 5 entrances. Pick page (private, db):
+  https://claude.ai/artifact/1iXHortYajqmWF37n2cNoP. His save (db doc `pick/dan`, 22:55): look A "TV message", entrance 3 "Tune in",
+  first visit = today's rule (the cookie box covers the line 1.55 s in; its keys lead on). Page source:
+  `~/Pictures/project-renders/revaudio/2026-12-14-press-the-screen/` (`page.src.html`, `build.py`).
+- Built: VT323 in the hot ink on a dark plate, a play mark (drawn in CSS, never an emoji), a blinking block cursor, the tape's red/blue edge; sizes in the line's --u
+  (31 px on a 1312 laptop, 46 px at 1920, never under 17 px); inverse video under the hand or the focus; it tunes in 0.35 s after the
+  line (0.8 s, motion on only). Name for a screen reader: "Press the screen: show the plugins". A press anywhere on the glass already
+  changed the channel; nothing changed there.
+- Also (not on the pick page): on a TV taller than the screen (a phone) the line rises to the screen's foot, never into the sign-off
+  (`dnFit()`, called from `ckOut()`, which every way the line comes up passes through; again on a new width). Before, "Scroll for
+  the plugins" sat below a phone's first screen (iPhone 13: y 793 on a 664 px screen; now 624-648).
+- Checked on the built site (`astro preview`): Chrome 1312x734 + 1920x1080, WebKit 1141x636, WebKit iPhone 13 + iPhone SE, returning
+  visitor (a stored choice) and first visit (`is-ck` hides it at 1.55 s), reduced motion (no animation, line on), a press on the glass
+  changes the channel in Chrome and WebKit, no page errors (only the local Cloudflare RUM CORS). Smoke 50/50. `sale-bundle-tv` mobile
+  fails 2/2, the same on unchanged main (the welcome pop-up covers "Add all").
+- Not checked: Dan's real Safari and a real iPhone. iPhone SE (320x568): the line stops 6 px under the screen's foot (the sign-off
+  leaves no more room).
+
 ## 2026-12-14 — Meta pixel: two extra calls are blocked by the site's CSP; nothing is lost (Claude Code "home-loader push to main", Dan's Mac, Opus 5.5) — note only, no code
 
 - Seen: with cookies accepted, Meta's own config for the pixel (`connect.facebook.net/signals/config/2907572756308697`) also tries
@@ -10,6 +31,7 @@
 - Act only if someone sets up a Conversions API Gateway in Meta Events Manager: then its address goes into the CSP's
   `connect-src`, which is a Cloudflare transform rule, not a repo file (`src/data/site.ts` says so). No fix asked; Dan asked
   for this note 2026-12-14.
+
 
 ## 2026-12-14 — Into the TV: the press into the plugin's film, the short tour, the garage TV (Claude Code "RevAudio site cinematic plan" [0226d7], Dan's Mac, Opus 5.5) — branch `feat/into-the-tv` (worktree `.claude/worktrees/into-the-tv`, from main `43a092d`)
 
