@@ -22,6 +22,12 @@ function markJoined(msg: string): void {
   });
 }
 
+/** Meta StartTrial for the RA – DRIFT campaign (Yoni 2026-12-15), cookie consent only, like widebeam/capture.ts. */
+function fireStartTrial(): void {
+  try { if (localStorage.getItem('ra-cookie-consent') !== 'accepted') return; } catch { return; }
+  try { (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.('track', 'StartTrial'); } catch { /* blocked */ }
+}
+
 export function initCaptures(): void {
   if (phone()) {
     let saved: string | null = null;
@@ -73,7 +79,10 @@ export function initCaptures(): void {
           // so that consent goes along as marketing, and the list relay still runs in the background.
           const res = await postJson(form.dataset.registerUrl, { email: fields.email, plugin: form.dataset.plugin, marketing: true });
           j = await res.json().catch(() => null);
-          if (j && j.ok) postJson(form.dataset.onceUrl!, { form: 'newsletter', ...fields }).catch(() => { /* list join is best-effort */ });
+          if (j && j.ok) {
+            postJson(form.dataset.onceUrl!, { form: 'newsletter', ...fields }).catch(() => { /* list join is best-effort */ });
+            fireStartTrial();
+          }
         } else {
           const res = await postJson(form.dataset.onceUrl!, { form: 'newsletter', ...fields });
           j = await res.json().catch(() => null);

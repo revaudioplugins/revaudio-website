@@ -1,3 +1,12 @@
+## 2026-12-15 - /drift: Meta StartTrial on a DRIFT trial sign-up (Claude Code `revaudio-3e [317c4e]`, Yoni's laptop 2) - main, PUSHED
+
+Claim: CLOSED 2026-12-15, `revaudio-3e`. Files: `src/lib/drift/capture.ts`, this entry.
+- Yoni: a Meta campaign for DRIFT (`RA - DRIFT`, $10/day) optimising Start trial. The DRIFT forms sent no pixel event, so
+  Meta had nothing to learn from. `fireStartTrial()` = `fbq('track','StartTrial')` after `/download/register` answers ok,
+  only with `ra-cookie-consent` = accepted (same guard as `widebeam/capture.ts`). No Google Ads conversion added (Google's
+  conversion action counts RevLimiter trials; add it on a Google DRIFT campaign).
+- Checks: `npm run build` green; `/drift` loads `hoisted.*.js`, which imports `rack.*.js` holding the guarded call.
+
 ## 2026-12-14 — Meta pixel: two extra calls are blocked by the site's CSP; nothing is lost (Claude Code "home-loader push to main", Dan's Mac, Opus 5.5) — note only, no code
 
 - Seen: with cookies accepted, Meta's own config for the pixel (`connect.facebook.net/signals/config/2907572756308697`) also tries
