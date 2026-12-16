@@ -1,3 +1,38 @@
+## 2026-12-16 — The home TV's line on a phone: Dan's "Tower" from his phone bench (Claude Code "Mobile headline bench" [59b948], Dan's Mac, Opus 5.5) — branch `feat/mobile-headline` (worktree `.claude/worktrees/mobile-headline-bake`, from main `d767dcd`)
+
+Claim: CLOSED 2026-12-16, "Mobile headline bench" [59b948]. Files: `src/components/TempHero.astro`, this entry.
+- Dan: five phone layouts of the home TV's first screen on a local bench (live page + CSS on top, the iOS Simulator following
+  it), then tuning one. His save 2026-12-16 16:10: option 2 "Tower" (BUILT / LIKE / CARS. in three rows, 30.5cqw, set at .9;
+  small line 4.4cqw; sign-off 12cqw, -6deg, .72cqw / 3.39cqw; the 3D side in proportion to the letters; the block's centre 42%
+  down the part of the glass on the first screen; "scroll for the plugins" 20 px over that screen's foot). He said "apply" with
+  the rule that the line shrinks while the cookie box needs the room.
+- Built: a phone block in TempHero's styles (`@media (orientation: portrait)` + `@container (max-aspect-ratio: 4 / 5) and
+  (max-width: 560px)`, after `.th-down`'s rules so its `bottom` wins), on top of the old tall-glass block (kept: an upright
+  tablet keeps today's look). Script: `hlPlace()` sets `--hl-top`, `--hl-vis`, `--hl-gh` on `.th`; `ckFit()` now also shrinks
+  the line (`--ck-fit`, a `scale` on `.th-read` from its top, never under .6) on a phone when rising 40 px under the glass's
+  top is not enough; both run from one ResizeObserver (`.th`, `.th-read`), which replaces the width-change `resize` listener.
+  `ckFit` also subtracts the line's current lift now (the old code added it on a re-fit). The channel change's picture
+  (`paint()`) draws a run that wraps word by word where each stands (BUILT / LIKE was one row), at the size seen (the
+  shrink) and with a phone's 3D side in proportion to the letters; on a laptop its picture is identical to main's.
+- Checks (bench = his values on main `d767dcd` + the bench CSS, served locally): boxes of the line, small line, big line,
+  sign-off and the scroll line equal to the bench within 0.6 px at 402x714, 375x553, 375x667, 390x664, 440x790 (WebKit),
+  402x714 in Chrome and with reduced motion. First visit, sign-off foot to the box: 402x714 12.3 px (lift 19), 390x664 11.4
+  (fit .937), 375x667 12.3 (fit .985), 375x553 11.9 (fit .735), 440x790 16.2. Equal to main: 1312x734 Chrome and 1141x636
+  WebKit (both visits), upright tablets 768x1024 / 820x1180, sideways 568x320, 553x375, 667x375, 844x390, 1024x768. One change
+  off the phone: a sideways 714x402 first visit lifts the line 10 px more (main left the sign-off 0.9 px on the box; now 9.1
+  px over it), from the re-fit. Scroll and Decline go to the menu, `--ck-fit` cleared; turning a small phone and back puts the
+  line back to the pixel; high contrast as before (no line on the TV). `npx playwright test tests/smoke.spec.ts` 50 passed.
+  Chrome 360x560 / 320x480 first visit: fit .762 / .655, sign-off 12 px over the box. `?ld=plain` (the code late): the
+  line placed as on a normal load. iOS Simulator (iPhone 17 Pro, iOS 26.5, real Safari): first visit clears the box;
+  returning view, "scroll for the plugins" over Safari's bar. Not seen: a real phone.
+- Seen in passing, not changed: the channel change's picture smears the big line's face (its shadow offset is not reset
+  before the face, `paint()`), on main too, laptop included; it shows for about 50 ms under the blocks.
+- For `feat/press-screen` (`c611bcd`, another session's, not on main): its `dnFit()` sets `.th-down`'s `bottom` inline and
+  will override this block's phone `bottom`; at its rebase, keep one of the two on a phone (Dan's call), and merge the script
+  next to `ckFit` by hand.
+- Bench (not in git): `~/Pictures/project-renders/revaudio/2026-12-16-mobile-headline/` (`server.py`, `desk.html`,
+  `phone.js`, `options.js`, his save in `saves/dan.json`). Record: `~/workspace/revaudio/stages/04_website/output/2026-12-16-mobile-headline.md`.
+
 ## 2026-12-15 - /drift: Meta StartTrial on a DRIFT trial sign-up (Claude Code `revaudio-3e [317c4e]`, Yoni's laptop 2) - main, PUSHED
 
 Claim: CLOSED 2026-12-15, `revaudio-3e`. Files: `src/lib/drift/capture.ts`, this entry.

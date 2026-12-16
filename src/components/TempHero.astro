@@ -386,45 +386,58 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
         const cs = getComputedStyle(el);
         const range = document.createRange();
         range.selectNodeContents(n);
-        const r = range.getBoundingClientRect();
-        if (!r.width) continue;
-        g.save();
-        g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        if ('letterSpacing' in g) (g as any).letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.translate(r.left - box.left + r.width / 2, r.top - box.top + r.height / 2);
-        const rot = el.closest('.th-sig') ? getComputedStyle(el.closest('.th-sig')!).rotate : 'none';
-        if (rot && rot !== 'none') g.rotate((parseFloat(rot) * Math.PI) / 180);
-        const hollow = cs.color === 'rgba(0, 0, 0, 0)' || cs.color === 'transparent';
-        const ink = hollow ? cs.getPropertyValue('-webkit-text-stroke-color') || cs.color : cs.color;
-        if (el.closest('.th-w')) {
-          // the big line: its lean, the shadow on the glass, the 3D side step by step, then the letter with its weight
-          const side = getComputedStyle(el.closest('.th-w')!, '::before').color;
-          g.transform(1, 0, Math.tan((SLAM.skew * Math.PI) / 180), 1, 0, 0);
-          g.fillStyle = side;
-          g.shadowColor = `rgba(0, 0, 0, ${SLAM.cs})`;
-          g.shadowBlur = SLAM.cb * u;
-          g.shadowOffsetX = SLAM.cd * u * ux;
-          g.shadowOffsetY = SLAM.cd * u * uy;
-          g.fillText(text, SLAM.dep * u * ux, SLAM.dep * u * uy);
-          g.shadowColor = 'transparent';
-          for (let i = SLAM.dep; i >= 1; i--) g.fillText(text, i * u * ux, i * u * uy);
+        if (!range.getBoundingClientRect().width) continue;
+        // a run that wraps (a phone's BUILT / LIKE) word by word, each where it stands; the letters at the size they are seen
+        // (a phone's line shrunk for the cookie box), and a phone's 3D side in proportion to them, as its CSS has it
+        const parts: [string, DOMRect][] = [];
+        if (range.getClientRects().length > 1) {
+          for (const m of n.textContent!.matchAll(/\S+/g)) {
+            range.setStart(n, m.index!);
+            range.setEnd(n, m.index! + m[0].length);
+            parts.push([m[0], range.getBoundingClientRect()]);
+          }
+        } else parts.push([text, range.getBoundingClientRect()]);
+        const sc = parseFloat(getComputedStyle(read).scale) || 1, fs = parseFloat(cs.fontSize) * sc;
+        const uw = phone() ? fs / 121.66 : u;
+        for (const [text, r] of parts) {
+          g.save();
+          g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+          if ('letterSpacing' in g) (g as any).letterSpacing = cs.letterSpacing === 'normal' ? '0px' : `${parseFloat(cs.letterSpacing) * sc}px`;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.translate(r.left - box.left + r.width / 2, r.top - box.top + r.height / 2);
+          const rot = el.closest('.th-sig') ? getComputedStyle(el.closest('.th-sig')!).rotate : 'none';
+          if (rot && rot !== 'none') g.rotate((parseFloat(rot) * Math.PI) / 180);
+          const hollow = cs.color === 'rgba(0, 0, 0, 0)' || cs.color === 'transparent';
+          const ink = hollow ? cs.getPropertyValue('-webkit-text-stroke-color') || cs.color : cs.color;
+          if (el.closest('.th-w')) {
+            // the big line: its lean, the shadow on the glass, the 3D side step by step, then the letter with its weight
+            const side = getComputedStyle(el.closest('.th-w')!, '::before').color;
+            g.transform(1, 0, Math.tan((SLAM.skew * Math.PI) / 180), 1, 0, 0);
+            g.fillStyle = side;
+            g.shadowColor = `rgba(0, 0, 0, ${SLAM.cs})`;
+            g.shadowBlur = SLAM.cb * uw;
+            g.shadowOffsetX = SLAM.cd * uw * ux;
+            g.shadowOffsetY = SLAM.cd * uw * uy;
+            g.fillText(text, SLAM.dep * uw * ux, SLAM.dep * uw * uy);
+            g.shadowColor = 'transparent';
+            for (let i = SLAM.dep; i >= 1; i--) g.fillText(text, i * uw * ux, i * uw * uy);
+            g.shadowColor = ink;
+            g.shadowBlur = el.closest('.th-hot') ? 22 * uw : 0;
+            g.strokeStyle = ink;
+            g.lineWidth = SLAM.wt * uw;
+            g.strokeText(text, 0, 0);
+            g.fillStyle = ink;
+            g.fillText(text, 0, 0);
+            g.restore();
+            continue;
+          }
           g.shadowColor = ink;
-          g.shadowBlur = el.closest('.th-hot') ? 22 * u : 0;
-          g.strokeStyle = ink;
-          g.lineWidth = SLAM.wt * u;
-          g.strokeText(text, 0, 0);
-          g.fillStyle = ink;
-          g.fillText(text, 0, 0);
+          g.shadowBlur = 10;
+          if (hollow) { g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeText(text, 0, 0); }
+          else { g.fillStyle = ink; g.fillText(text, 0, 0); }
           g.restore();
-          continue;
         }
-        g.shadowColor = ink;
-        g.shadowBlur = 10;
-        if (hollow) { g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeText(text, 0, 0); }
-        else { g.fillStyle = ink; g.fillText(text, 0, 0); }
-        g.restore();
       }
       return full;
     };
@@ -455,19 +468,55 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     if (ckAsk) (window as any).__ckTv = true; // (the bar leaves the question to the TV)
     // a TV taller than the screen (a phone): the box rises to the screen's foot, so both keys are on the first screen;
     // and the headline makes room above it, into the empty glass at the top
-    let ckW = innerWidth;
+    // the lines themselves, taken before the texture kit wraps and copies them
+    const read = th.querySelector<HTMLElement>('.th-read')!, kick = th.querySelector<HTMLElement>('.th-kick')!, sig = th.querySelector<HTMLElement>('.th-sig')!;
+    const phone = () => getComputedStyle(read).getPropertyValue('--hl-on').trim() === '1'; // (the CSS's phone block is on)
+    // a phone's tall glass (Dan's phone bench, 2026-12-16): Safari's bar leaves only the top of the glass on the first
+    // screen, so the line's centre goes 42% of the way down that part (--hl-top), and "scroll for the plugins" 20 px
+    // over its foot (--hl-vis, --hl-gh)
+    const hlPlace = () => {
+      if (th.hidden || !phone()) return;
+      th.classList.add('kt-measure');
+      const r = th.getBoundingClientRect(), y0 = r.top + scrollY, top = Math.max(y0, 0);
+      const vis = Math.max(120, Math.min(y0 + r.height, innerHeight) - top);
+      const cs = getComputedStyle(read), t = parseFloat(cs.top) || 0, ty = parseFloat(cs.translate.split(' ')[1]) || 0;
+      const rr = read.getBoundingClientRect(), rest = rr.top + scrollY - ty + rr.height / (parseFloat(cs.scale) || 1) / 2 - t;
+      th.classList.remove('kt-measure');
+      th.style.setProperty('--hl-vis', `${Math.round(vis)}px`);
+      th.style.setProperty('--hl-gh', `${Math.round(r.height)}px`);
+      th.style.setProperty('--hl-top', `${Math.round(top + vis * 0.42 - rest)}px`);
+    };
+    // a TV taller than the screen (a phone): the box rises to the screen's foot, so both keys are on the first screen;
+    // and the headline makes room above it, into the empty glass at the top. On a phone, when rising as far as 40 px
+    // under the glass's top still leaves the sign-off on the box, the line also shrinks to fit (--ck-fit, at least .6)
     const ckFit = () => {
       const over = th.getBoundingClientRect().bottom + scrollY - innerHeight;
       ckBox!.style.setProperty('--ck-lift', over > 0 ? `${Math.ceil(over) + 8}px` : '0px');
-      const read = th.querySelector<HTMLElement>('.th-read'), kick = th.querySelector<HTMLElement>('.th-kick'), sig = th.querySelector<HTMLElement>('.th-sig');
-      if (!read || !kick || !sig) return;
       th.classList.add('kt-measure'); // (the texture layers' moves set aside: the lines where they stand)
-      const top = th.getBoundingClientRect().top - (parseFloat(getComputedStyle(read).translate.split(' ')[1]) || 0); // (as if not moved yet)
-      const push = Math.min(sig.getBoundingClientRect().bottom - top + 12 - ckBox!.offsetTop, kick.getBoundingClientRect().top - top - 40);
+      const cs = getComputedStyle(read), ty = parseFloat(cs.translate.split(' ')[1]) || 0, s = parseFloat(cs.scale) || 1;
+      const t0 = th.getBoundingClientRect().top;
+      // as if not moved yet: R = the line's top (the shrink's origin), k = the small line's top, b = the sign-off's foot
+      const R = read.getBoundingClientRect().top - ty - t0;
+      const k = R + (kick.getBoundingClientRect().top - ty - t0 - R) / s, b = R + (sig.getBoundingClientRect().bottom - ty - t0 - R) / s;
       th.classList.remove('kt-measure');
-      th.style.setProperty('--ck-push', `${Math.max(0, Math.round(push))}px`);
+      const room = ckBox!.offsetTop - 12; // (the sign-off's foot 12 px over the box)
+      let push = Math.max(0, Math.min(b - room, k - 40)), fit = 1;
+      if (b - push > room && phone()) {
+        const kt = Math.min(k, 40); // (the small line's top after: 40 px under the glass's top, or where it is if higher)
+        fit = Math.max(0.6, (room - kt) / (b - k));
+        push = Math.max(0, R + fit * (k - R) - kt);
+      }
+      th.style.setProperty('--ck-push', `${Math.round(push)}px`);
+      if (fit < 1) th.style.setProperty('--ck-fit', fit.toFixed(3));
+      else th.style.removeProperty('--ck-fit');
     };
-    if (ckAsk) addEventListener('resize', () => { if (!ckDone && !ckBox!.hidden && innerWidth !== ckW) { ckW = innerWidth; ckFit(); } }, { passive: true });
+    // a new size (the faces in, a turned phone): the place again, and the room for the box while it is up
+    const refit = new ResizeObserver(() => {
+      hlPlace();
+      if (ckAsk && !ckDone && !ckBox!.hidden) ckFit();
+    });
+    refit.observe(th);
+    refit.observe(read);
     const ckOut = () => {
       if (!ckAsk || ckDone) return;
       const ms = parseFloat(getComputedStyle(ckBox!).getPropertyValue('--ck-delay')) || 0;
@@ -486,6 +535,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
       b.classList.add('is-pressed');
       ck?.set(b.dataset.ckAnswer as 'accepted' | 'declined');
       th.style.removeProperty('--ck-push'); // (the headline back in its place, should the line come back)
+      th.style.removeProperty('--ck-fit');
       setTimeout(toMenu, still ? 0 : 160);
     }));
 
@@ -517,7 +567,6 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
         'worn-print': { on: true, to: 'all', p: { boil: 6, drift: 0.95, grain: 1.05, gsize: 1.1, ink: 1, scratch: 1, tint: 0, tintc: '#a8743c', wear: 0.25 }, m: { dust: { amt: 2, on: true, w: 0.2 }, weave: { amt: 0, on: true, w: 0.9 } } },
       },
     };
-    const read = th.querySelector<HTMLElement>('.th-read')!;
     let tex: { destroy(): void; load(s: unknown): void; replay(o: unknown): void } | null = null, texW = innerWidth, texT = 0;
     const texOk = () => !still && H.classList.contains('motion-ok') && !H.classList.contains('hc');
     const texStop = () => { clearTimeout(texT); tex?.destroy(); tex = null; };
@@ -703,7 +752,8 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
      his save 2026-12-14 22:31 (the script below, TEXTURE). His save turned today's tape off: the rise out of the tube, the
      fringe settling, the glint and its five faults are gone; the line comes up as it stands, then the kit's modules run
      (src/lib/texture-kit/, a mirror of the shared kit). The fringe stays at its resting 1.2 px. */
-  /* a phone's tall glass (not in the bench): the big line in two rows as before, sized to the glass's width */
+  /* a tall glass (an upright tablet; a phone's gets Dan's Tower on top of this, below): the big line in two rows, sized to
+     the glass's width */
   @container (max-aspect-ratio: 4 / 5) {
     .th-head { flex-wrap: wrap; row-gap: 0; font-size: 16.2cqw; line-height: .96; }
     .th-read { max-width: 100%; }
@@ -717,6 +767,23 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
   :global(html.motion-ok) .th.is-crisp .th-down i { animation: th-blink 1.1s steps(1, end) infinite; }
   @keyframes th-blink { 50% { opacity: 0; } }
   @media (max-width: 720px) { .th-down { font-size: 11px; letter-spacing: .18em; } }
+  /* a phone held upright (its glass tall and at most 560 px wide): Dan's phone bench, option 2 "Tower", his save
+     2026-12-16 16:10, on top of the block above. The big line in three rows (BUILT / LIKE / CARS.) at 30.5cqw, set at .9;
+     the small line 4.4cqw; the sign-off 12cqw, turned -6deg, .72cqw right and 3.39cqw down; the 3D side, glow and shadow in
+     proportion to the letters, as on the laptop. The script places the block (--hl-top: its centre 42% of the way down the
+     glass that is on the first screen), puts "scroll for the plugins" 20 px over that screen's foot, and shrinks the line
+     while the cookie box needs the room (--ck-fit) */
+  @media (orientation: portrait) {
+    @container (max-aspect-ratio: 4 / 5) and (max-width: 560px) {
+      .th-read { --hl-on: 1; top: var(--hl-top, 0px); scale: var(--ck-fit, 1); transform-origin: 50% 0;
+        transition: translate var(--ck-dur) cubic-bezier(.22, 1, .36, 1), scale var(--ck-dur) cubic-bezier(.22, 1, .36, 1); }
+      .th-kick { font-size: max(11px, 4.4cqw); }
+      .th-head { --u: calc(1em / 121.66); flex-direction: column; align-items: center; gap: 0; font-size: 30.5cqw; line-height: .9; }
+      .th-w:not(.th-hot) { white-space: normal; width: min-content; }
+      .th-sig { --u: calc(1em / 53.144); font-size: 12cqw; rotate: -6deg; translate: .72cqw 3.39cqw; }
+      .th-down { bottom: calc(var(--hl-gh, 0px) - var(--hl-vis, 0px) + 20px); }
+    }
+  }
 
   /* The loading stage (the file's top). 1. The TV frame first: the set (cabinet, glass, its glare) is held back until
      the script fades it in (html.ld-fr: its sharp cabinet decoded, or 0.6 s), at Dan's pace (--ld-ff); its own layer
