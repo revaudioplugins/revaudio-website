@@ -67,11 +67,14 @@ test.describe('the trial plate on a phone', () => {
         window.scrollTo(0, Math.round(f.getBoundingClientRect().top + scrollY - (top - 80)));
       });
       await expect.poll(async () => { const v = await view(page); return v.formTop < v.top; }).toBe(true);
-      // let the page settle where the visitor stopped: the reveals above the plate change its
-      // place in the page by ~14px in their first few hundred ms (seen in WebKit at 3x)
-      const docTop = () => page.evaluate(() => Math.round(document.querySelector('#tp-form')!.getBoundingClientRect().top + scrollY));
-      let last = NaN;
-      await expect.poll(async () => { const t = await docTop(); const same = t === last; last = t; return same; }, { intervals: [300] }).toBe(true);
+      // The headlines above the plate rise word by word once scrolled past (splittext.ts), then revert to
+      // plain text, ~7px shorter each: wait until every one above the plate has reverted, so the plate is
+      // where the visitor sees it before the press (the component re-checks on arrival for a revert mid-glide)
+      await expect.poll(() => page.evaluate(() => {
+        const formTop = document.querySelector('#tp-form')!.getBoundingClientRect().top;
+        return [...document.querySelectorAll('[data-split]')]
+          .filter((h) => h.getBoundingClientRect().top < formTop && h.childElementCount > 0).length;
+      }), { message: 'the headlines above the plate have finished their reveal' }).toBe(0);
       const before = (await calls(page)).length;
 
       await page.locator('#trial .get-btn').tap();
