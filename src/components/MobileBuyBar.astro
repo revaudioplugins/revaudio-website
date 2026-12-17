@@ -134,6 +134,7 @@ const registerUrl = site.downloadGate.workerUrl + '/download/register';
 <script>
   const bar = document.querySelector('[data-mobile-buybar]');
   const target = document.querySelector('[data-buy-aside]');
+  const trial = document.getElementById('trial');
   if (bar) {
     // The trial layout stacks two rows, so the bar runs taller than the 64px
     // default — publish the real height so the FAB/footer/scroll offsets that
@@ -143,10 +144,11 @@ const registerUrl = site.downloadGate.workerUrl + '/download/register';
     syncH();
     window.addEventListener('resize', syncH);
   }
-  if (bar && target) {
+  if (bar && (target || trial)) {
     // away beside the buy card AND beside the footer, so the bar never sits
-    // over the page end (Dan 2026-10-06)
-    const zones = [target, document.querySelector('.site-footer')].filter((z): z is Element => !!z);
+    // over the page end (Dan 2026-10-06); and beside the trial plate, so its
+    // "Get it" is the only trial key on screen (card 15, 2026-12-17)
+    const zones = [target, trial, document.querySelector('.site-footer')].filter((z): z is Element => !!z);
     const hits = new Set<Element>();
     const set = () => bar.classList.toggle('is-away', hits.size > 0);
     const io = new IntersectionObserver((entries) => {

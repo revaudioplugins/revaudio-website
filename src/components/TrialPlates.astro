@@ -630,6 +630,8 @@ const screw = await getImage({ src: screwImg, width: 96, format: 'webp' });
 </style>
 
 <script>
+  import { lenis, DUR_ANCHOR } from '../lib/motion';
+
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   document.querySelectorAll<HTMLElement>('[data-trial-plates]').forEach((section) => {
@@ -683,13 +685,30 @@ const screw = await getImage({ src: screwImg, width: 96, format: 'webp' });
       } catch (_) {}
     }
 
+    // An empty or bad press has to show itself (card 20): the plate can sit
+    // under the sticky top bars, so its top comes to 12px under their bottom
+    // edge: the plate, the error line and "Get it" then share the screen, and
+    // the field stays in the top part above a phone keyboard. No move when
+    // the whole block (plate to key) is already on screen. Same road as the
+    // site's # links (Lenis); under reduced motion Lenis is off and it jumps.
+    function bringIntoView() {
+      const nav = document.querySelector('[data-site-nav]');
+      const top = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+      const r = form.getBoundingClientRect();
+      if (r.top >= top && submit.getBoundingClientRect().bottom <= window.innerHeight) return;
+      const y = Math.max(0, window.scrollY + r.top - top - 12);
+      if (lenis) lenis.scrollTo(y, { duration: DUR_ANCHOR, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+      else window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+    }
+
     async function register() {
       if (inFlight) return;
       const v = email.value.trim();
       if (!EMAIL_RE.test(v)) {
         err.textContent = 'That plate number doesn’t look like an email.';
         shake();
-        email.focus();
+        email.focus({ preventScroll: true });
+        bringIntoView();
         return;
       }
       inFlight = true;
