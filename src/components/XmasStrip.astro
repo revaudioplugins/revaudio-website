@@ -97,8 +97,8 @@ const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
       let t = 0;
       btn.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(btn.dataset.xmasCode || ''); } catch { return; }
-        // where the code goes: the buyer pastes it in Paddle's payment window
-        if (note) note.textContent = 'Copied · paste at payment';
+        // the cart opens Paddle with the code already applied: nothing to paste
+        if (note) note.textContent = 'Applied for you at payment';
         btn.classList.add('is-copied');
         clearTimeout(t);
         t = window.setTimeout(() => { btn.classList.remove('is-copied'); if (note) note.textContent = ''; }, 1600);
