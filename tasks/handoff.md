@@ -1,3 +1,37 @@
+## 2026-12-17 — The phone site: QA, then five polish days (Claude Code "RevAudio mobile polish" [ab9af2], Dan's Mac, Fable 5.2) — branch `feat/phone-polish-d1` (worktree `.claude/worktrees/phone-polish`, from main `ffa291c`)
+
+Claim: OPEN 2026-12-17 (plan approved by Dan 2026-12-17), "RevAudio mobile polish" [ab9af2]. Nothing built yet.
+Plan, Dan's picks and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
+QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkCkLE9q3sXdxci; record
+`~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-qa.md`.
+- What it is: three walkers went through revaudio.net on a phone (2026-12-17, main `ffa291c`); Dan marked the cards; five
+  work days, each one push to main after its checks. Each day opens in its own session and claims its files here that day.
+- Day 1 files (the sale's words, and what blocks a trial): `src/components/Cart.astro` (one line in the drawer's summary
+  while a season runs; the checkout call does not change), `src/components/XmasStrip.astro` (the text after the copy),
+  `src/components/HeroFacts.astro` and the price lines of the other paid pages (the sale price, shown only under
+  `html[data-season]`), `src/components/WelcomeDiscountPopup.astro` + `tests/welcome-discount-popup.spec.ts` (no 10% pop-up
+  while `html[data-season]` or `html[data-sale]` is set; the spec gets a fixed clock), `src/components/AudioDemoRack.astro`
+  (the floating A/B dock stays away while `#trial` is on screen), `src/components/MobileBuyBar.astro` (`#trial` joins the
+  zones that send the bar away), `src/components/TrialPlates.astro` (an empty press scrolls the plate into view).
+- For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
+  go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect
+  them on main before 30.12. Cards that come to your new RevLimiter page as requirements instead of being built on
+  today's page (Dan, 2026-12-17): the two hero links as real keys, the A/B switch in view with the tracks, the What's
+  inside arrows beside the counter, the page's document end folded with a next step, the door's press area, a buy line
+  near the page's end, the player's key opening the cart, one name for the trial, one price line, one bottom bar; and for
+  the TV, a card's own address (`/?plugin=<slug>`) opening the card (your `popstate`). On 3.1 this work checks what is
+  live: if the new RevLimiter page is not, those cards come back here as small fixes.
+- For `feat/garage-home` (claims `Cart.astro`, `WelcomeDiscountPopup.astro`) and the 2026-11-17 WIDE BEAM claim (both
+  pop-ups): the Day 1 changes above touch those files; both are a few lines.
+- Later days, claimed here on their day: Day 2 `Header.astro`, `XmasStrip.astro` / `SaleStrip.astro`, `CartFab.astro`,
+  `Footer.astro`, `CookieBanner.astro`; Day 3 `WordWall.astro` (only the category keys' and list pictures' CSS, the
+  PRODUCT PAGE key in the card and opening the card from its top; the picture's press and `popstate` stay with
+  into-the-TV), `TrialGateModal.astro`; Day 4 `obdtune.astro`, `[slug].astro` (The AC's parts), `drift/DriftPlayBurst.astro`,
+  `drift/DriftCreators.astro`, `src/styles/revfx.css` (Yoni's open `revaudio-2f` claim: asked first), WIDE BEAM's film
+  frame; Day 5 `support.astro`, `thank-you.astro`, `review.astro`, `404.astro`.
+- The private "before" copy of `ffa291c` (worktree `.claude/worktrees/mobile-qa`, detached, nothing committed) is served on
+  127.0.0.1:8990 by `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/kit/serve.py`. Leave both.
+
 ## 2026-12-16 — The home TV's line on a phone: Dan's "Tower" from his phone bench (Claude Code "Mobile headline bench" [59b948], Dan's Mac, Opus 5.5) — branch `feat/mobile-headline` (worktree `.claude/worktrees/mobile-headline-bake`, from main `d767dcd`)
 
 Claim: CLOSED 2026-12-16, "Mobile headline bench" [59b948]. Files: `src/components/TempHero.astro`, this entry.

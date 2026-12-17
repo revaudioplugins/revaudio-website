@@ -1,3 +1,15 @@
+# The phone site: five polish days after the 2026-12-17 QA (Dan 2026-12-17, "RevAudio mobile polish" [ab9af2])
+
+Plan (approved by Dan 2026-12-17) and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
+Claim: `tasks/handoff.md` (2026-12-17 entry). Each day: its fixes built, Dan's picks on the day's page, the checks, one push.
+
+- [ ] Day 1: the sale's words (the cart line, the strip's text after the copy, the sale price by the price on the plugin pages), the 10% pop-up held while a sale runs (ships after Dan says Gil heard), and what blocks a trial on RevLimiter and Radio Roulette (the A/B dock over "Get it", the two trial keys at the plate, the empty press)
+- [ ] Day 2: the frame on every page (the pinned bars, the cart button only with something in the cart, the menu, the footer on phones, the cookie box over the way forward on plugin pages)
+- [ ] Day 3: the home TV (PRODUCT PAGE as a full key, the card opens from its top, 44 px category keys, list pictures on a small phone, the GAS 2 box) and the small print (a 12 px floor by list; OBDTUNE's formats line centred)
+- [ ] Day 4: the other plugin pages (OBDTUNE's first screen, The AC, DRIFT and RevFX at 360 px, WIDE BEAM's film frame; one price line, one bottom bar and one trial name on these pages)
+- [ ] Day 5: Support, thank-you, review, 404; the 27-page measuring pass against 17.12; the three walkers once more; Dan's thumb list
+- [ ] 3.1: check what is live; the cards parked for the new RevLimiter page come back as small fixes if it is not
+
 # Into the TV: the plugin film, the short tour, the garage TV (Dan 2026-12-11 to 12-14, "RevAudio site cinematic plan" [0226d7]) — six weeks, 13.12–23.1
 
 Plan (approved by Dan 2026-12-13): `~/workspace/revaudio/stages/04_website/output/2026-12-13-into-the-tv.md`; phone page
