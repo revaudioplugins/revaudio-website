@@ -17,7 +17,8 @@
  * drives it from the real success, on every gate at once.
  * Pre-open (no registerUrl) the form posts itself, urlencoded, to /form-once?form=newsletter, as WbGet does.
  */
-import { widebeam, askFor, buyFor, buyable, formatsLine, projector, onceUrl as formOnceUrl } from '../../../data/widebeam';
+import { widebeam, askFor, buyFor, buyable, formatsLine, projector, onceUrl as formOnceUrl, fmtUsd } from '../../../data/widebeam';
+import { christmas } from '../../../data/season';
 
 interface Props {
   /** the instance's id prefix (each gate on the page has its own) */
@@ -43,6 +44,7 @@ const keyWords = ask.key.replace(/ ▸$/, '');
         >{buy.key}</button>
       </div>
       <p class="wbp-eng wbp-or">{projector.orTry()}</p>
+      <p class="wbp-eng wbp-xmas"><b>{fmtUsd(Math.round(widebeam.priceUsd! * (100 - christmas.pct)) / 100)}</b> with code {christmas.code}</p>
     </div>
   ) : (
     <p class="wbp-stamp wbp-ask-head">{ask.label}</p>
@@ -82,3 +84,19 @@ const keyWords = ask.key.replace(/ ▸$/, '');
   <p class="wbp-fine wbp-terms"><span id={`${id}-micro`}>{ask.micro}</span>{canBuy && buy.trust && <>{' '}<span class="wbp-sep" aria-hidden="true"> · </span><span class="wbp-trust">{buy.trust}</span></>}</p>
   <p class="wbp-fine wbp-formats">{formatsLine()}</p>
 </div>
+
+<style is:global>
+  /* (global, not scoped: a scoped style would stamp every element here, and widebeam.spec.ts reads the no-JS line
+     from the served HTML) Christmas (src/data/season.ts): the price with the code, under the "or try" line in its engraved type, on a line
+     of its own; shown only under html[data-season='xmas'], so it leaves with the season (no JS) */
+  /* no row gap above it (a negative margin of the row's own gap), so it adds only its own height */
+  .wbp-buyrow .wbp-xmas { display: none; flex-basis: 100%; margin: -14px 0 0; font-size: .95rem; } /* beats .wbp-page :where(p) */
+  .wbp-ask--card .wbp-xmas, .wbp-ask--face .wbp-xmas { flex-basis: auto; margin-top: calc(-1 * var(--wbp-gap)); } /* columns */
+  .wbp-xmas b { font-weight: 600; }
+  html[data-season='xmas'] .wbp-xmas { display: block; }
+  /* the glass row's own row-gap on short phones (src/styles/widebeam/projector/s1.css) */
+  @media (max-width: 560px) and (max-height: 700px) { .wbp-ask--glass .wbp-xmas { margin-top: -6px; } }
+  /* the shortest phones with the cookie banner up (lift.ts): the card's consent line needs the room, the strip above
+     already says the code; the line comes back once the banner is answered */
+  @media (max-width: 560px) and (max-height: 600px) { html[data-wbp-lifted] .wbp-ask--glass .wbp-xmas { display: none; } }
+</style>
