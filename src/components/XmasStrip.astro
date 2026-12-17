@@ -37,12 +37,15 @@ const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
   <section class="xs-bar" aria-label={`${christmas.name} sale`}>
     <span class="xs-kicker">Merry Christmas</span>
     <span class="xs-ribbon"><b>{christmas.pct}%</b> off <span class="xs-wide">everything</span></span>
-    <button type="button" class="xs-tag" data-xmas-code={christmas.code} aria-label={`Copy code ${christmas.code}`}>
-      <span class="xs-tag-hole" aria-hidden="true"></span>
-      <span class="xs-tag-with">code</span>
-      <span class="xs-tag-code">{christmas.code}</span>
+    {/* the note sits beside the tag, not in it: the tag's clip-path would cut it to the tag's width */}
+    <span class="xs-tagwrap">
+      <button type="button" class="xs-tag" data-xmas-code={christmas.code} aria-label={`Copy code ${christmas.code}`}>
+        <span class="xs-tag-hole" aria-hidden="true"></span>
+        <span class="xs-tag-with">code</span>
+        <span class="xs-tag-code">{christmas.code}</span>
+      </button>
       <span class="xs-copied" aria-live="polite" data-xmas-copied></span>
-    </button>
+    </span>
     <span class="xs-ends">
       <span class="xs-ends-label">Ends in</span>
       <span class="xs-odo" aria-hidden="true" data-xmas-count></span>
@@ -90,11 +93,12 @@ const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
     setInterval(render, 1000);
 
     strip.querySelectorAll<HTMLButtonElement>('[data-xmas-code]').forEach((btn) => {
-      const note = btn.querySelector<HTMLElement>('[data-xmas-copied]');
+      const note = btn.parentElement?.querySelector<HTMLElement>('[data-xmas-copied]');
       let t = 0;
       btn.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(btn.dataset.xmasCode || ''); } catch { return; }
-        if (note) note.textContent = 'Copied';
+        // where the code goes: the buyer pastes it in Paddle's payment window
+        if (note) note.textContent = 'Copied · paste at payment';
         btn.classList.add('is-copied');
         clearTimeout(t);
         t = window.setTimeout(() => { btn.classList.remove('is-copied'); if (note) note.textContent = ''; }, 1600);
@@ -190,22 +194,27 @@ const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
   .xs-tag-with { font: 600 0.6rem/1 var(--font-mono); letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.7; }
   .xs-tag-code { font-family: var(--font-display); font-size: 1.22rem; line-height: 1; letter-spacing: 0.12em; color: #8e141c; }
   .xs-tag:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; }
+  .xs-tagwrap { position: relative; display: inline-flex; }
+  /* right edge on the tag's right edge, growing left over the ribbon, never toward the countdown */
   .xs-copied {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50%;
-    padding: 0.2rem 0.5rem;
+    right: 0;
+    top: 0;
+    bottom: 0; /* the tag's full height, so its words do not peek over the note */
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem;
     background: #8e141c;
     color: #fff4e2;
     font: 600 0.58rem/1 var(--font-mono);
-    letter-spacing: 0.3em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+    white-space: nowrap;
     opacity: 0;
     transition: opacity 0.2s;
     pointer-events: none;
   }
-  .is-copied .xs-copied { opacity: 1; }
+  .is-copied + .xs-copied { opacity: 1; }
 
   .xs-ends { display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
   .xs-ends-label { font: 600 0.6rem/1 var(--font-mono); letter-spacing: 0.28em; text-transform: uppercase; color: #a9c7b4; }
