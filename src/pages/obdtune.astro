@@ -19,6 +19,7 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { obdtune, buyable, registerUrl, fmtUsd } from '../data/obdtune';
 import { salePhases } from '../data/sale';
+import { christmas } from '../data/season';
 import { READINGS, INDEX, KEY_LABEL } from '../data/obdtune-parts';
 import stillSrc from '../assets/obdtune/unit-still.png';
 import '../styles/obdtune.css';
@@ -94,6 +95,9 @@ const home = READINGS.home;
             >or buy · {fmtUsd(obdtune.priceUsd!)}</button>
           )}
           {canBuy && (
+            <p class="obd-xmas"><b>{fmtUsd(Math.round(obdtune.priceUsd! * (100 - christmas.pct)) / 100)}</b> · {christmas.code} applied at payment</p>
+          )}
+          {canBuy && (
             <>
               <button
                 type="button" class="rv-btn rv-btn--stack obd-try obd-sale"
@@ -123,6 +127,14 @@ const home = READINGS.home;
     </section>
   </div>
 </BaseLayout>
+
+<style>
+  /* Christmas (src/data/season.ts): the price with the code under "or buy", plain words like the buy line; shown only
+     under html[data-season='xmas'], so it leaves with the season (no JS). The Black Friday face (.obd-sale) is apart. */
+  .obd-xmas { display: none; margin: -6px 0 0; text-align: center; font: 500 13px/1.3 var(--font-body, Inter, system-ui, sans-serif); color: var(--obd-ink-2); }
+  .obd-xmas b { color: var(--obd-lamp); font-weight: 700; }
+  :global(html[data-season='xmas']) .obd-xmas { display: block; }
+</style>
 
 <script>
   import { initObdtune } from '../lib/obdtune/init';

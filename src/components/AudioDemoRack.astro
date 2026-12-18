@@ -153,9 +153,10 @@ const cartPrice = plugin.regularPriceUsd ?? plugin.introPriceUsd;
     const glassSwitch = rack.querySelector<HTMLElement>('.glass [data-ab-switch]');
     const mobileMq = window.matchMedia('(max-width: 900px)');
     let switchInView = true;
+    let trialInView = false;
     const isPlaying = () => current !== null && !current.before.paused;
     const updateArmFloat = () => {
-      rack.classList.toggle('arm-afloat', mobileMq.matches && isPlaying() && !switchInView);
+      rack.classList.toggle('arm-afloat', mobileMq.matches && isPlaying() && !switchInView && !trialInView);
     };
     if (glassSwitch) {
       const io = new IntersectionObserver(
@@ -168,6 +169,17 @@ const cartPrice = plugin.regularPriceUsd ?? plugin.introPriceUsd;
         { rootMargin: '0px 0px -72px 0px', threshold: 0.4 },
       );
       io.observe(glassSwitch);
+      // The dock would sit on the trial plate's "Get it" key (card 14): it
+      // steps aside while any of #trial is on screen. The section's heading
+      // runs ~90px ahead of the plate, so the dock is gone before the plate
+      // reaches it, and back once the whole section has left.
+      const trial = document.getElementById('trial');
+      if (trial) {
+        new IntersectionObserver((entries) => {
+          trialInView = entries[entries.length - 1].isIntersecting;
+          updateArmFloat();
+        }, { rootMargin: '0px', threshold: 0 }).observe(trial);
+      }
       mobileMq.addEventListener('change', updateArmFloat);
     }
 
