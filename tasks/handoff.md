@@ -62,6 +62,15 @@ Claim: OPEN 2026-12-14, Claude Code "revaudio deck motion polish" [978f2b], Dan'
     below 901 px leaves 10 tags with `transform: rotate(...)` inline on top of their CSS `rotate`, so their tilt doubles
     (1.8 deg -> 3.6 deg). trace.cjs's resize run reads 0 only after the earlier runs; ONLY=jumps shows the 10.
   - Dev server 8954 still running from this worktree (serves the page Dan has open); stop it once he has picked.
+  - Close 12-18 ([978f2b]): still no pick (the page's db doc `pick/dan` is empty; Dan's pick not given in chat either).
+    Port 8954 was found down on 12-18 (not stopped by this session). To show Dan the real page again, from this
+    worktree: `npx astro dev --host 127.0.0.1 --port 8954`, then `/revlimiter/?deal=b#features`.
+  - Also this session, on Dan's word (12-15 to 12-18; git only, nothing on main): local branch `feat/gas2-taxi`, its
+    worktree and `carousel-drift-backup-1011` deleted, both kept in
+    `~/projects/revaudio/_branch-backups/revaudio-website-backup-branches-2026-12-15.bundle`; backed up to same-named
+    GitHub branches: `wb/car-speed-1122`, `night/2026-12-15-notes`, `feat/press-screen` (the last two still track
+    origin/main locally). `feat/site-watch`: the one-line fix `d4de93d` (live-check fails the run even when the mail
+    step failed) is on its GitHub branch only; that branch already went to main on 12-06, so main lacks the fix.
 - rv close 12-14 ([3a349b]): the measuring lesson is on main (`tasks/lessons.md`, `c64d1ba`). Main has moved past this
   branch's base (`ffce202` another session's handoff, `c64d1ba`): merge main in before the work goes there. The old branch
   `origin/feat/inside-deck` holds only the 7 pre-rebase copies of commits now on main: stale, safe to delete, left alone.
