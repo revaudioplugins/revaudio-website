@@ -3,7 +3,7 @@
 Plan (approved by Dan 2026-12-17) and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
 Claim: `tasks/handoff.md` (2026-12-17 entry). Each day: its fixes built, Dan's picks on the day's page, the checks, one push.
 
-- [ ] Day 1: the sale's words (the cart line, the strip's text after the copy, the sale price by the price on the plugin pages), the 10% pop-up held while a sale runs (ships after Dan says Gil heard), and what blocks a trial on RevLimiter and Radio Roulette (the A/B dock over "Get it", the two trial keys at the plate, the empty press)
+- [x] Day 1 (main, 2026-12-18): what blocked a trial on RevLimiter and Radio Roulette (the A/B dock over "Get it", the two trial keys at the plate, the empty press), the sale's words (the strip's note after a press on the code tag, the sale price line on the plugin pages), the cart's terms row as one plate. The cart's own sale line is Gil's `b0465ea`. Parked on Gil's answer, not pushed: the 10% pop-up held while a sale runs. Open from Dan's notes: the cart's big number showing the price after a discount (options first).
 - [ ] Day 2: the frame on every page (the pinned bars, the cart button only with something in the cart, the menu, the footer on phones, the cookie box over the way forward on plugin pages)
 - [ ] Day 3: the home TV (PRODUCT PAGE as a full key, the card opens from its top, 44 px category keys, list pictures on a small phone, the GAS 2 box) and the small print (a 12 px floor by list; OBDTUNE's formats line centred)
 - [ ] Day 4: the other plugin pages (OBDTUNE's first screen, The AC, DRIFT and RevFX at 360 px, WIDE BEAM's film frame; one price line, one bottom bar and one trial name on these pages)

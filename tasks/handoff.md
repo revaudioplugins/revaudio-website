@@ -1,18 +1,32 @@
 ## 2026-12-17 — The phone site: QA, then five polish days (Claude Code "RevAudio mobile polish" [ab9af2], Dan's Mac, Fable 5.2) — branch `feat/phone-polish-d1` (worktree `.claude/worktrees/phone-polish`, from main `ffa291c`)
 
-Claim: OPEN 2026-12-17 (plan approved by Dan 2026-12-17), "RevAudio mobile polish" [ab9af2]. Nothing built yet.
+Claim: OPEN 2026-12-17 (plan approved by Dan 2026-12-17), "RevAudio mobile polish" [ab9af2]. Day 1 is in the push that
+carries this line (2026-12-18); Days 2 to 5 are not started.
 Plan, Dan's picks and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
 QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkCkLE9q3sXdxci; record
 `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-qa.md`.
 - What it is: three walkers went through revaudio.net on a phone (2026-12-17, main `ffa291c`); Dan marked the cards; five
   work days, each one push to main after its checks. Each day opens in its own session and claims its files here that day.
-- Day 1 files (the sale's words, and what blocks a trial): `src/components/Cart.astro` (one line in the drawer's summary
-  while a season runs; the checkout call does not change), `src/components/XmasStrip.astro` (the text after the copy),
-  `src/components/HeroFacts.astro` and the price lines of the other paid pages (the sale price, shown only under
-  `html[data-season]`), `src/components/WelcomeDiscountPopup.astro` + `tests/welcome-discount-popup.spec.ts` (no 10% pop-up
-  while `html[data-season]` or `html[data-sale]` is set; the spec gets a fixed clock), `src/components/AudioDemoRack.astro`
-  (the floating A/B dock stays away while `#trial` is on screen), `src/components/MobileBuyBar.astro` (`#trial` joins the
-  zones that send the bar away), `src/components/TrialPlates.astro` (an empty press scrolls the plate into view).
+- Day 1, as it went to main on 2026-12-18 (Dan's picks on the day page, round 2 of the QA wall):
+  - What blocked a trial (QA cards 14, 15, 20): `src/components/AudioDemoRack.astro` (the floating A/B dock stays away
+    while `#trial` is on screen), `src/components/MobileBuyBar.astro` (the bar leaves while `#trial` is on screen),
+    `src/components/TrialPlates.astro` (an empty or wrong press brings the plate up under the bars with the cursor in it,
+    and re-checks its landing once, because the two headings above it settle ~7 px shorter about a second after
+    arriving), new `tests/trial-plate-phone.spec.ts` (clock pinned).
+  - The sale's words (card 22): `src/components/XmasStrip.astro` (after a press on the code tag the note beside it says
+    "Applied for you at payment"; wider than a phone it covers the tag only), and one line under the price or the buy
+    key, "$29.40 · SANTA applied at payment", in `src/components/HeroFacts.astro`, `src/pages/obdtune.astro` and
+    `src/components/widebeam/projector/WbpGate.astro` (all three gates). The line shows only under
+    `html[data-season='xmas']`, reads `src/data/season.ts`, and leaves with the season with no push. Not on RevFX
+    (`RfxHero.astro` is in Yoni's open claim) and not on DRIFT (no buy key today).
+  - `src/components/Cart.astro`: ONLY the CSS of the terms row (`.cd-agree`, card 27: one plate, a 28 px box). The season
+    line and the code that rides into Paddle are Gil's `b0465ea`; this work's own cart line was dropped for it.
+  - NOT in, do not push: the 10% pop-up held while a sale runs (`WelcomeDiscountPopup.astro` + its spec). Built, then
+    parked on Gil's answer of 2026-12-17 (it would stop the pop-up's email collection during a sale). It sits on the
+    local branch `feat/phone-polish-d1-popup`.
+  - Open from Dan's notes of 2026-12-18, not built: the cart's big number should show what the buyer pays when a
+    discount applies. Options first, Dan picks, Gil hears. A personal `?offer=` code carries no percentage in the
+    browser, so only a season can show a number.
 - For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
   go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect
   them on main before 30.12. Cards that come to your new RevLimiter page as requirements instead of being built on
@@ -21,8 +35,9 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
   near the page's end, the player's key opening the cart, one name for the trial, one price line, one bottom bar; and for
   the TV, a card's own address (`/?plugin=<slug>`) opening the card (your `popstate`). On 3.1 this work checks what is
   live: if the new RevLimiter page is not, those cards come back here as small fixes.
-- For `feat/garage-home` (claims `Cart.astro`, `WelcomeDiscountPopup.astro`) and the 2026-11-17 WIDE BEAM claim (both
-  pop-ups): the Day 1 changes above touch those files; both are a few lines.
+- For `feat/garage-home` (claims `Cart.astro`, `WelcomeDiscountPopup.astro`): Day 1 changed only the terms row's CSS in
+  `Cart.astro`; the pop-ups are untouched. For the 2026-11-17 WIDE BEAM claim: `WbpGate.astro` got a `.wbp-buykey`
+  wrapper around the buy key and one `.wbp-xmas` line under it, shown only in the Christmas season.
 - Later days, claimed here on their day: Day 2 `Header.astro`, `XmasStrip.astro` / `SaleStrip.astro`, `CartFab.astro`,
   `Footer.astro`, `CookieBanner.astro`; Day 3 `WordWall.astro` (only the category keys' and list pictures' CSS, the
   PRODUCT PAGE key in the card and opening the card from its top; the picture's press and `popstate` stay with
