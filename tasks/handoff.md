@@ -47,6 +47,36 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
 - The private "before" copy of `ffa291c` (worktree `.claude/worktrees/mobile-qa`, detached, nothing committed) is served on
   127.0.0.1:8990 by `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/kit/serve.py`. Leave both.
 
+## 2026-12-14 — The home TV's "Scroll for the plugins" becomes "PRESS THE SCREEN" (Claude Code "Press the screen headline", Dan's Mac, Opus 5.5) — branch `feat/press-screen` (worktree `.claude/worktrees/press-screen`, from main `2883660`)
+
+Claim: CLOSED 2026-12-18, on main (see the last point). Files: `src/components/TempHero.astro` (the `.th-down` button, its styles, `dnFit()`), this entry.
+- Dan 12-14: replace the line "scroll for the plugins" with "press the screen", 5 looks and 5 entrances. Pick page (private, db):
+  https://claude.ai/artifact/1iXHortYajqmWF37n2cNoP. His save (db doc `pick/dan`, 22:55): look A "TV message", entrance 3 "Tune in",
+  first visit = today's rule (the cookie box covers the line 1.55 s in; its keys lead on). Page source:
+  `~/Pictures/project-renders/revaudio/2026-12-14-press-the-screen/` (`page.src.html`, `build.py`).
+- Built: VT323 in the hot ink on a dark plate, a play mark (drawn in CSS, never an emoji), a blinking block cursor, the tape's red/blue edge; sizes in the line's --u
+  (31 px on a 1312 laptop, 46 px at 1920, never under 17 px); inverse video under the hand or the focus; it tunes in 0.35 s after the
+  line (0.8 s, motion on only). Name for a screen reader: "Press the screen: show the plugins". A press anywhere on the glass already
+  changed the channel; nothing changed there.
+- Also (not on the pick page): on a TV taller than the screen (a phone) the line rises to the screen's foot, never into the sign-off
+  (`dnFit()`, called from `ckOut()`, which every way the line comes up passes through; again on a new width). Before, "Scroll for
+  the plugins" sat below a phone's first screen (iPhone 13: y 793 on a 664 px screen; now 624-648).
+- Checked on the built site (`astro preview`): Chrome 1312x734 + 1920x1080, WebKit 1141x636, WebKit iPhone 13 + iPhone SE, returning
+  visitor (a stored choice) and first visit (`is-ck` hides it at 1.55 s), reduced motion (no animation, line on), a press on the glass
+  changes the channel in Chrome and WebKit, no page errors (only the local Cloudflare RUM CORS). Smoke 50/50. `sale-bundle-tv` mobile
+  fails 2/2, the same on unchanged main (the welcome pop-up covers "Add all").
+- Not checked: Dan's real Safari and a real iPhone. iPhone SE (320x568): the line stops 6 px under the screen's foot (the sign-off
+  leaves no more room).
+- 2026-12-18, how it reached main ("RevAudio mobile polish" [ab9af2], on Dan's word that day: put PRESS THE SCREEN live,
+  then tune it on a bench): the 12-14 commit (`c611bcd`) no longer applied, because on 12-16 main got the phone "Tower"
+  (`ffa291c`), which rewrote the same region. Merged by hand: the Tower is untouched (the small line, the headline and the
+  sign-off sit exactly where they sit live at 402, 375 and 360 wide); on a Tower phone the line sits where the Tower put
+  the old one, 20 px over the first screen's foot, and `dnFit()` keeps out of it there (it clears its inline `bottom` and
+  returns while `--hl-on` is 1); `dnFit()` runs from main's `refit` observer, with no `resize` listener of its own; the
+  old 11 px phone rule is gone, the line is 17 px on a phone. A laptop shows the 12-14 build exactly (31 px at 1312,
+  46 px at 1920, 26.8 px at 1141). Next: Dan's bench for its size, look and place. The 12-14 branch `feat/press-screen`
+  (local and on GitHub), its worktree and its preview on 8972 are that session's and are no longer needed.
+
 ## 2026-12-16 — The home TV's line on a phone: Dan's "Tower" from his phone bench (Claude Code "Mobile headline bench" [59b948], Dan's Mac, Opus 5.5) — branch `feat/mobile-headline` (worktree `.claude/worktrees/mobile-headline-bake`, from main `d767dcd`)
 
 Claim: CLOSED 2026-12-16, "Mobile headline bench" [59b948]. Files: `src/components/TempHero.astro`, this entry.
