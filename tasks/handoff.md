@@ -159,9 +159,17 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
     line fits keeps Dan's size. Checked on the build (the bench's `checks/07-short-windows.cjs` and
     `08-fix-check.cjs`): whole at 1312x520 and 1141x500 in Chrome and WebKit, with motion on too; at fourteen short
     sizes and four turned phones never more cut than before; Dan's own screens unchanged (198 measured values equal
-    to the first bake). As before, not from this change: a drag of the window's height alone, under about 540 px,
-    does not place the line again (the observer watches the TV's box, so a phone's own bars do not move it), and on
-    a phone turned on its side the line is under the first screen.
+    to the first bake). Measured before and after (`checks/09-drag.cjs`), not from this change: the line is placed
+    again only while the TV's box changes (the observer watches the box, so a phone's own bars do not move it), and
+    the box stops at 462 px tall, a window about 600 px tall. A window dragged shorter than that without a reload
+    keeps the line where it was, so it ends up cut (dragged in 20 px steps to 520: before cut by 18 px, now by 8;
+    in the jump 540, 530, 525, 520: before cut by 4, now by 8); a reload places it right. And on a phone turned on
+    its side the line is under the first screen. Both are for the home TV day of the phone polish (Day 3).
+  - LIVE since 2026-12-18 18:36 Israel time: main `e81851d`, PR #38, a fast-forward of the two commits (Dan, 17:53:
+    "תעלה את זה כשהבדיקות ירוקות"). GitHub's run on the PR: pass (169 passed, 1 flaky on retry, 6 skipped); on main
+    after the push: 170 passed, 6 skipped; Deploy and Site watch (live) green. Checked on
+    revaudio.net, read-only (`checks/06-live.cjs`): equal to the checked build at six sizes, whole at 1312x520
+    (Chrome, WebKit) and 1141x500, a press opens the plugins, a first visit hides the line under the cookie box.
   - Checked on the build (the bench's `checks/04-dan-values.cjs` and `05-baked-sweep.cjs`): equal to the bench with his
     values (box, type, spacing, padding, shadows) at seven sizes where the guard is idle; a sweep of 32 screens (phones
     320 to 430 wide and 450 to 780 tall, turned phones, laptop windows 430 to 1300 tall, tablets): no overlap that
