@@ -152,6 +152,16 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
     comes down, as far as the place it had before (7%; 20 px over the first screen's foot on the Tower), and on a
     phone shorter than about 520 px the type also comes down, to the 17 px it had. The guard is idle on Dan's own two
     bench screens (402x714 and 1312x734) and on every size where his place fits.
+  - Added the same day, after a fresh-eyes check of the first bake (`5fa829e`): in a wide window shorter than about
+    530 px the bigger type was cut by the screen's foot where the line before the bench still fitted (1312x520: cut
+    by 8 px, before 4 px over the foot). `dnFit()` now brings the type down there, as far as the size it had before
+    the bench (31/44 of its CSS size, never under 17 px), and only where the foot would cut it: a window where the
+    line fits keeps Dan's size. Checked on the build (the bench's `checks/07-short-windows.cjs` and
+    `08-fix-check.cjs`): whole at 1312x520 and 1141x500 in Chrome and WebKit, with motion on too; at fourteen short
+    sizes and four turned phones never more cut than before; Dan's own screens unchanged (198 measured values equal
+    to the first bake). As before, not from this change: a drag of the window's height alone, under about 540 px,
+    does not place the line again (the observer watches the TV's box, so a phone's own bars do not move it), and on
+    a phone turned on its side the line is under the first screen.
   - Checked on the build (the bench's `checks/04-dan-values.cjs` and `05-baked-sweep.cjs`): equal to the bench with his
     values (box, type, spacing, padding, shadows) at seven sizes where the guard is idle; a sweep of 32 screens (phones
     320 to 430 wide and 450 to 780 tall, turned phones, laptop windows 430 to 1300 tall, tablets): no overlap that

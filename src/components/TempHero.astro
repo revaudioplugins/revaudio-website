@@ -516,7 +516,8 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     // sign-off's foot: where the place above would pass that (a short phone, a short window) it comes down, as far as
     // the place it had before the bench (7%; on the Tower 20 px over the first screen's foot). A phone so short that
     // even there the line would stand on the sign-off (under 8 px between them) gets smaller type as well, down to the
-    // 17 px it had. Inline styles only while one of these moves it (and what was set before a turn is cleared)
+    // 17 px it had; so does a short window where the screen's foot would cut the line, down to the size it had before
+    // the bench. Inline styles only while one of these moves it (and what was set before a turn is cleared)
     const dn = th.querySelector<HTMLElement>('.th-down'), dnSig = th.querySelector<HTMLElement>('.th-sig');
     const dnFit = () => {
       if (!dn || !dnSig) return;
@@ -537,7 +538,13 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
         return;
       }
       const rise = over > 0 ? Math.round(over + 16) : 0;
-      if (rise || g.height * 0.135 > room) dn.style.bottom = `max(7%, min(max(13.5%, ${rise}px), ${room}px))`;
+      let r = room;
+      if (rise && rise - 16 > room) { // (the line would be cut: the type comes down to keep its rise, not under the size it had before the bench)
+        const fs = parseFloat(getComputedStyle(dn).fontSize), h = dn.offsetHeight;
+        const k = Math.min(1, Math.max(31 / 44, 17 / fs, 1 - (rise - room) / h));
+        if (k < 1 && h) { dn.style.fontSize = `${(fs * k).toFixed(2)}px`; r = Math.round(room + h * (1 - k)); }
+      }
+      if (rise || g.height * 0.135 > r) dn.style.bottom = `max(7%, min(max(13.5%, ${rise}px), ${r}px))`;
     };
     // a new size (the faces in, a turned phone): the place again, and the room for the box while it is up
     const refit = new ResizeObserver(() => {
