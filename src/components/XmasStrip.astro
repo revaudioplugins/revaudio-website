@@ -215,6 +215,11 @@ const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
     pointer-events: none;
   }
   .is-copied + .xs-copied { opacity: 1; }
+  /* wider than a phone the note's one line (~190 px) is wider than the room between the ribbon and the countdown, so
+     it covers the tag alone, in two lines */
+  @media (min-width: 721px) {
+    .xs-copied { left: 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.15; }
+  }
 
   .xs-ends { display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
   .xs-ends-label { font: 600 0.6rem/1 var(--font-mono); letter-spacing: 0.28em; text-transform: uppercase; color: #a9c7b4; }
