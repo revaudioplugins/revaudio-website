@@ -83,6 +83,8 @@ Claim: CLOSED 2026-12-18 (B baked and sent to main), Claude Code "revaudio deck 
   build: 161 pass; mobile-safari `/plugins` Black Friday add-all times out on "element not stable" under load (passes in
   main's CI; no pile on phones). The film is not frame-exact under heavy load: the same code filmed twice differs, so
   compare the analyze-film.py numbers, not frames.
+  Main moved again before the push: merged once more (`4a1a0c9`, no conflict, no pile file touched) and re-checked on
+  that build at load 7: film Chrome 2.81x / WebKit 2.84x, 2.5 px, 0; traces pass in both engines; door 4.75 s.
   Still not seen: Dan's own trackpad on revaudio.net, Chrome and Safari. The doubled tilt after a resize (above) is left.
 - rv close 12-14 ([3a349b]): the measuring lesson is on main (`tasks/lessons.md`, `c64d1ba`). Main has moved past this
   branch's base (`ffce202` another session's handoff, `c64d1ba`): merge main in before the work goes there. The old branch
