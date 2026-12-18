@@ -112,7 +112,33 @@ Claim: OPEN 2026-12-14 (on Dan's word), "RevAudio site cinematic plan" [0226d7].
   `~/workspace/revaudio/stages/04_website/output/2026-12-07-lessons-tv.md`, waiting on Dan's picks) becomes the garage TV; the
   home TV's loading gauge, cookie box and opening line stay as they are; What's inside (`src/lib/walkthrough.ts`,
   `src/lib/walk-deck.ts`, Dan's 12-13 pile) moves into the tour unchanged.
-- Next: the week 1 press on an unlisted page, opened in Dan's Safari first.
+- Next (as of 12-14): the week 1 press on an unlisted page, opened in Dan's Safari first.
+
+Session end 2026-12-18 ([0226d7] closed). The claim stays OPEN for this plan: the session that builds it writes its own name
+here and takes it over (or Dan drops it).
+- State: on main only `ce5088c` (this entry + the six weeks in `tasks/todo.md`), pushed, Deploy + Smoke green. Worktree
+  `.claude/worktrees/into-the-tv` (`feat/into-the-tv`) at `ce5088c`: clean, no commits, behind main; fast-forward it first.
+- **Nothing is built.** The week 1 press was never started and its gate (Thu 17.12) has passed: the six weeks need new dates
+  with Dan before the build starts, the go-live after 30.12 included. Not done from the plan's first steps either: the
+  throwaway `feat/garage-home` merge and asking that claim's session to hand it over.
+- Found for the build (12-14), read before writing code:
+  - No iframe for the opened page: the live headers send `X-Frame-Options: DENY` and a `frame-src` without `'self'`, and
+    the house rule says no iframes on revaudio.net. The layer is same-document, as the plan says.
+  - First decide how the plugin's page gets into the home page: built into the hidden page, or fetched when the visitor
+    reaches for the screen (injected scripts don't run; compare the stylesheet links of `dist/index.html` and
+    `dist/revlimiter/index.html`; check the CSP's `connect-src`). Today's parts start at page load and several follow
+    the window's scroll: re-read `CraneDropZone`, `BuyButtonCrane` and `walk-deck` as they are now; what drives the door's
+    haul decides the "door lands in the opened page" row. Test the way production will use.
+  - Thinnest spike first, on one hidden page: press, sound, dive, film, scroll, door, Back. Test `dist/` under the live
+    headers (the `csp-serve.py` pattern in this file), then deploy it, because the iPhone can't reach localhost.
+  - `WordWall.astro`: aim for no change, or one guarded `popstate` line. The picture is a plain `<figure class="ww-ui">`,
+    so the press can attach from the new page's own script.
+  - The 77-second ad as a 720p stand-in; check its size before it goes into `public/film/` (main's history keeps it).
+- Since then: `feat/press-screen` (`c611bcd`, another session's, not on main) puts "PRESS THE SCREEN" on the home TV, the
+  invitation for this press; the 12-17 phone-polish note at the top of this file lists requirements for the new page.
+- On Dan: the two messages for Gil (scripts by 22.12, recording by 27.12) and Yoni were drafted 12-14, sent unknown; the new
+  dates; the `feat/garage-home` claim before week 4; the Sound Lessons TV's open picks (week 3).
+- Not checked: the plan page on a real iPhone (WebKit only). Its source: `~/Pictures/project-renders/revaudio/2026-12-12-into-the-tv-plan-page/source/`.
 
 ## 2026-12-14 — The home TV's line: Dan's texture bench applied (Claude Code "Texture + glitch bench kit", Dan's Mac, Opus 5.5) — branch `feat/blc-texture` (worktree `.claude/worktrees/blc-texture`, from main `7b48014`)
 
