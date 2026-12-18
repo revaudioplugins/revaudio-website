@@ -4,7 +4,8 @@
 // a steady deal of two tags, a stop part-way through a deal, then on the same way, a flick, back one tag, and
 // three mouse-wheel notches. Frames are cut to the pile; ffmpeg makes <name>.mp4.
 // Run from an output folder, against a dev server:
-//   NODE_PATH=<repo>/node_modules node tools/deck-trace/film.cjs 8954 today '' a '?deal=a' b '?deal=b' c '?deal=c'
+//   NODE_PATH=<repo>/node_modules node tools/deck-trace/film.cjs 8954 b ''   (pairs of name + query string; the four
+//   of 2026-12-14 were filmed with the dev-only ?deal=a|b|c switch, gone since the bake of B)
 // ENGINE=webkit (1141x636) runs the same script in the Safari engine; NOSHOT=1 logs the poses only (no frames, no film).
 const pw = require('playwright');
 const fs = require('fs');

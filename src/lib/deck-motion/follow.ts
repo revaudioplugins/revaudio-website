@@ -1,4 +1,4 @@
-/* What A, B and C share: the scroll -> position map with a rest around every tag, a stop
+/* The pile's scroll engine (toss.ts runs on it; A and C shared it until Dan picked B): the scroll -> position map with a rest around every tag, a stop
    detector, and the settle that never lands a tag twice.
    Today's two faults, fixed here once: (1) the stop was read off ScrollTrigger's
    scrollEnd, 200-250 ms after the last scroll, and a 0.22 s glide came after it; here a

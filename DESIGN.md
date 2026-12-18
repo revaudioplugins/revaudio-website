@@ -87,6 +87,14 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   messy pile of three under it; the tag moves with the scroll, back up lifts it off. 42vh of scroll per tag, a stop
   half-way lets the tag glide to the nearer rest and never moves the page. Phones, reduced motion, high contrast and no
   script keep the list above. Code: `src/lib/walk-deck.ts`.
+  **The tag is tossed onto the pile** (Dan, 2026-12-18: "I picked B, bake it as the only motion", of four motions filmed
+  side by side on https://claude.ai/artifact/QXQqUtJ7xTZCGDLCXvQyjd: the first motion, A "Clean slide", B "Toss and
+  land", C "Heavy hand"): the scroll carries the tag up to just above the pile (6% bigger, tilted 4 deg, never more than
+  3 px up the screen); past 82% of its deal the hand lets go and the drop plays in time, like the crane door: it falls
+  with gravity, touches down with a 2.5 px catch, and the tag under it is nudged into the pile at that moment. Back up
+  picks it up again. A stop part-way drops it (past half-way) or slides it back, and the next scroll carries on from the
+  pose on screen: no tag lands twice. The tag moves at most ~2.8x the scroll (the first motion: 8x). Code:
+  `src/lib/deck-motion/toss.ts` on `follow.ts`.
   **Every tag is different** (Dan, 2026-12-07: "I want ... every tag will be different. Right now all the tags are the
   same", then "Less wear, it's too much wear, and give it also on the fonts"; three directions on
   https://claude.ai/artifact/Y6tCYi9iRUTYVQsBv3aZrj, then B and A built into these pages side by side; his pick **A**):

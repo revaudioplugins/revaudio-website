@@ -1,7 +1,7 @@
 /* The pile's motions (walk-deck.ts) share one engine: walk-deck owns the runway, the
    ScrollTrigger, the measuring and the teardown; a motion only turns the runway's
-   scroll progress into a top position p and a pose per tag. Today's motion is
-   `today.ts`; A, B and C are dev-only candidates (?deal=a|b|c) until Dan picks one. */
+   scroll progress into a top position p and a pose per tag. The motion is `toss.ts`
+   (Dan's pick B, 2026-12-18). */
 
 export type Pile = { x: number; y: number; r: number };
 export type Pose = { x: number; y: number; rotation: number; scale: number };
@@ -24,12 +24,10 @@ export type DeckEnv = {
 };
 
 export type DeckMotion = {
-  /** A scroll update; jump = go straight there (refresh, resize, a variant switch). */
+  /** A scroll update; jump = go straight there (refresh, resize). */
   progress: (progress: number, jump: boolean) => void;
   /** Stops every tween and ticker the motion started. */
   kill: () => void;
-  /** Dev switch only: come to rest now, as after a stop (today's motion settles only on scrollEnd). */
-  settleNow?: () => void;
 };
 
 export type MotionFactory = (env: DeckEnv) => DeckMotion;

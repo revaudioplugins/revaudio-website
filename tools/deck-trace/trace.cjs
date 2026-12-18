@@ -6,7 +6,7 @@
 // Run from the folder that should get the t2-*.json traces, against a dev server:
 //   NODE_PATH=<repo>/node_modules node tools/deck-trace/trace.cjs chromium 8954 '' revlimiter   (1312x734, real Chrome)
 //   NODE_PATH=<repo>/node_modules node tools/deck-trace/trace.cjs webkit 8954 '' revlimiter     (1141x636)
-// Arg 3 is a query string, e.g. '?deal=b', for a dev-only variant. Numbers of 2026-12-14: baseline-2026-12-14/.
+// Arg 3 is an optional query string. Numbers of 2026-12-14 (today's motion, before B): baseline-2026-12-14/.
 // Columns: card/scroll = how far the fastest tag moves per px of scroll over 4 frames (timing-free; the pass mark is
 // <= ~3); px/s = top speed over 4 frames (max and 95th percentile); drops = frames later than 25 ms;
 // hung = ms the top tag stays >3 px above rest or >101% after the stop, and the most px it sits above rest; still = ms from the stop to the last

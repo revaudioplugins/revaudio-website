@@ -1,4 +1,4 @@
-/* B · "Toss and land" (candidate, dev only until Dan picks). The scroll brings the tag up
+/* B · "Toss and land" (Dan's pick, 2026-12-18: "בחרתי B"). The scroll brings the tag up
    to just above the pile (held: a little bigger, a little up, tilted); past TOSS of its
    deal the hand lets go and the drop plays in time, like the crane door: it falls with
    gravity (accelerating), touches down with a 2.5 px catch, and the tag under it is

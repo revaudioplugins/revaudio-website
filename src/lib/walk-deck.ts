@@ -11,13 +11,12 @@
    always lands right. Laptops with motion on only (≥901px, no reduced motion, no
    high contrast); everyone else keeps the list. GSAP folds each tag's CSS tilt
    (`rotate`) into its own transform, so every pose sets `rotation`. Hidden tags go
-   to opacity 0, never visibility, so a screen reader still reads all of them. */
+   to opacity 0, never visibility, so a screen reader still reads all of them.
+   The motion is Dan's pick B "Toss and land" (2026-12-18, of today's and A/B/C on
+   feat/deck-polish): deck-motion/toss.ts. */
 import { gsap, ScrollTrigger } from './motion';
-import { clamp, type DeckEnv, type DeckMotion, type MotionFactory, type PoseFn } from './deck-motion/types';
-import { today } from './deck-motion/today';
-import { slide } from './deck-motion/a-slide';
-import { toss } from './deck-motion/b-toss';
-import { heavy } from './deck-motion/c-heavy';
+import { clamp, type DeckEnv, type DeckMotion, type PoseFn } from './deck-motion/types';
+import { toss } from './deck-motion/toss';
 
 type Opts = {
   root: HTMLElement;
@@ -29,11 +28,6 @@ type Opts = {
 const STEP_VH = 0.42; // scroll per tag, in screen heights (the list was 36vh cards + gaps)
 const ENDS = 0.35;    // extra rest, in tags, before the first deal and after the last
 const PEEK = 3;       // how many tags show under the top one
-
-/* The motions (src/lib/deck-motion/). The live site runs today's; A, B and C are dev-only
-   candidates until Dan picks one (?deal=a|b|c, or the switch in the corner of the page).
-   The build drops them: import.meta.env.DEV is false there. */
-const MOTIONS: Record<string, MotionFactory> = import.meta.env.DEV ? { today, a: slide, b: toss, c: heavy } : { today };
 
 // Fixed "random" per tag, so the pile looks the same every visit.
 const rnd = (i: number, k: number): number => {
@@ -63,11 +57,6 @@ export function initDeck({ root, steps, mq, setActive }: Opts): void {
   let idx = -1;           // the tag on top (drives setActive)
   let fromBelow = 0;      // how far below the pile a dealt tag starts
   let motion: DeckMotion | null = null;
-  let motionName = 'today';
-  if (import.meta.env.DEV) {
-    const q = new URLSearchParams(location.search).get('deal');
-    if (q && MOTIONS[q]) motionName = q;
-  }
 
   const measure = (): void => {
     const deckH = Math.max(...steps.map((s) => s.offsetHeight)) + 56;
@@ -120,7 +109,7 @@ export function initDeck({ root, steps, mq, setActive }: Opts): void {
     root.classList.add('deck');
     idx = -1;
     measure();
-    motion = MOTIONS[motionName](env);
+    motion = toss(env);
     st = ScrollTrigger.create({
       trigger: run,
       start: () => `top ${stuckLine()}px`,
@@ -160,20 +149,4 @@ export function initDeck({ root, steps, mq, setActive }: Opts): void {
   document.fonts?.ready.then(() => { if (on) ScrollTrigger.refresh(); });
   const shot = root.querySelector<HTMLImageElement>('.stage-frame .walk-shot.base');
   if (shot && !shot.complete) shot.addEventListener('load', () => { if (on) ScrollTrigger.refresh(); }, { once: true });
-
-  // Dev only: swap the motion in place, same scroll position, no layout change.
-  if (import.meta.env.DEV) {
-    const swap = (name: string): void => {
-      if (!MOTIONS[name]) return;
-      motionName = name;
-      if (!on || !st) return;
-      motion?.kill();
-      gsap.killTweensOf(steps);
-      motion = MOTIONS[name](env);
-      motion.progress(st.progress, true);
-      motion.settleNow?.();
-    };
-    (window as unknown as { __deck?: object }).__deck = { names: Object.keys(MOTIONS), get: () => motionName, set: swap, isOn: () => on };
-    import('./deck-motion/dev-switch').then((m) => m.mountDealSwitch());
-  }
 }
