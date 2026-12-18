@@ -44,7 +44,7 @@ const xmasUsd = (usd: number) => {
   {/* its own group, so it wraps whole (phones: its own line); shown only under html[data-season='xmas'] */}
   {buyable && plugin.introPriceUsd != null && (
     <ul class="hf-group hf-xmas">
-      <li><span class="hf-xmas-usd">{xmasUsd(plugin.introPriceUsd)}</span> with code {christmas.code}</li>
+      <li><span class="hf-xmas-usd">{xmasUsd(plugin.introPriceUsd)}</span> · {christmas.code} applied at payment</li>
     </ul>
   )}
 </div>

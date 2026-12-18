@@ -95,7 +95,7 @@ const home = READINGS.home;
             >or buy · {fmtUsd(obdtune.priceUsd!)}</button>
           )}
           {canBuy && (
-            <p class="obd-xmas"><b>{fmtUsd(Math.round(obdtune.priceUsd! * (100 - christmas.pct)) / 100)}</b> with code {christmas.code}</p>
+            <p class="obd-xmas"><b>{fmtUsd(Math.round(obdtune.priceUsd! * (100 - christmas.pct)) / 100)}</b> · {christmas.code} applied at payment</p>
           )}
           {canBuy && (
             <>
