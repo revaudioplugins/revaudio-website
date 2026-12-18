@@ -670,3 +670,16 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   (`tabindex="-1"`, `focus({ preventScroll: true })`), never an answer key. Check: fresh visits pressing Space, Enter, ArrowDown
   and PageDown leave `ra-cookie-consent` empty and fire no tag (Chrome + WebKit).
 - The lead was one odd run in a verifier's report ("accepted", no click). Rerun an odd result 10x before calling it a flake.
+
+## 2026-12-16 — the home TV's line on a phone: the dissolve picture, and phone-only container rules ("Mobile headline bench" [59b948])
+
+- `TempHero`'s `paint()` draws the line a second time, as a canvas picture for the channel change. The phone Tower (wrapped
+  rows, `scale` while the cookie box is up, `--u` per element) first went in without it, so the picture showed one wide row and
+  the laptop's 3D depth for about 50 ms. A reviewer caught it, not a check. Rule: any change to the line's layout is
+  repeated in `paint()`; capture the dissolve frame at that size and compare it with the page.
+- `@container (max-aspect-ratio: 4 / 5)` also matches an upright iPad (the Tower filled its glass to the top edge) and a small
+  phone turned sideways (the small line went off the screen). Rule: a phone-only layout sits in `@media (orientation:
+  portrait)` with a `max-width` on the glass; compare 768x1024, 568x320 and 1312x734 with main, box by box.
+- Container-query rules add no specificity: a phone rule placed above the base rule for the same selector loses. Put it after.
+- The texture kit wraps `.th-read` and each line in its own wrappers and moves them: take element references before it runs,
+  and measure with `.kt-measure` on (it zeroes the kit's transforms only).

@@ -66,6 +66,10 @@ Claim: CLOSED 2026-12-16, "Mobile headline bench" [59b948]. Files: `src/componen
   next to `ckFit` by hand.
 - Bench (not in git): `~/Pictures/project-renders/revaudio/2026-12-16-mobile-headline/` (`server.py`, `desk.html`,
   `phone.js`, `options.js`, his save in `saves/dan.json`). Record: `~/workspace/revaudio/stages/04_website/output/2026-12-16-mobile-headline.md`.
+- 2026-12-17, on Dan's "delete the bench": the :8981 server stopped; worktrees `mobile-headline` (detached `d767dcd`) and
+  `mobile-headline-bake` removed; local branch `feat/mobile-headline` deleted (`ffa291c`, in main; never pushed as a branch).
+  The bench folder above stays (his save); its `server.py` line 24 still points at the removed worktree's `dist/`.
+  Left: Dan's own look on a real iPhone.
 
 ## 2026-12-15 - /drift: Meta StartTrial on a DRIFT trial sign-up (Claude Code `revaudio-3e [317c4e]`, Yoni's laptop 2) - main, PUSHED
 
