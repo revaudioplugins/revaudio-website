@@ -76,9 +76,182 @@ Claim: OPEN 2026-12-14, Claude Code "revaudio deck motion polish" [978f2b], Dan'
   `origin/feat/inside-deck` holds only the 7 pre-rebase copies of commits now on main: stale, safe to delete, left alone.
   Dev server 8954 stopped. Still owed from the last thread: Dan's own look at the 4.7 s door on revaudio.net.
 
-## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), NOT on main
+## 2026-12-17 — The phone site: QA, then five polish days (Claude Code "RevAudio mobile polish" [ab9af2], Dan's Mac, Fable 5.2) — branch `feat/phone-polish-d1` (worktree `.claude/worktrees/phone-polish`, from main `ffa291c`)
 
-Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
+Claim: OPEN 2026-12-17 (plan approved by Dan 2026-12-17), "RevAudio mobile polish" [ab9af2]. Nothing built yet.
+Plan, Dan's picks and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
+QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkCkLE9q3sXdxci; record
+`~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-qa.md`.
+- What it is: three walkers went through revaudio.net on a phone (2026-12-17, main `ffa291c`); Dan marked the cards; five
+  work days, each one push to main after its checks. Each day opens in its own session and claims its files here that day.
+- Day 1 files (the sale's words, and what blocks a trial): `src/components/Cart.astro` (one line in the drawer's summary
+  while a season runs; the checkout call does not change), `src/components/XmasStrip.astro` (the text after the copy),
+  `src/components/HeroFacts.astro` and the price lines of the other paid pages (the sale price, shown only under
+  `html[data-season]`), `src/components/WelcomeDiscountPopup.astro` + `tests/welcome-discount-popup.spec.ts` (no 10% pop-up
+  while `html[data-season]` or `html[data-sale]` is set; the spec gets a fixed clock), `src/components/AudioDemoRack.astro`
+  (the floating A/B dock stays away while `#trial` is on screen), `src/components/MobileBuyBar.astro` (`#trial` joins the
+  zones that send the bar away), `src/components/TrialPlates.astro` (an empty press scrolls the plate into view).
+- For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
+  go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect
+  them on main before 30.12. Cards that come to your new RevLimiter page as requirements instead of being built on
+  today's page (Dan, 2026-12-17): the two hero links as real keys, the A/B switch in view with the tracks, the What's
+  inside arrows beside the counter, the page's document end folded with a next step, the door's press area, a buy line
+  near the page's end, the player's key opening the cart, one name for the trial, one price line, one bottom bar; and for
+  the TV, a card's own address (`/?plugin=<slug>`) opening the card (your `popstate`). On 3.1 this work checks what is
+  live: if the new RevLimiter page is not, those cards come back here as small fixes.
+- For `feat/garage-home` (claims `Cart.astro`, `WelcomeDiscountPopup.astro`) and the 2026-11-17 WIDE BEAM claim (both
+  pop-ups): the Day 1 changes above touch those files; both are a few lines.
+- Later days, claimed here on their day: Day 2 `Header.astro`, `XmasStrip.astro` / `SaleStrip.astro`, `CartFab.astro`,
+  `Footer.astro`, `CookieBanner.astro`; Day 3 `WordWall.astro` (only the category keys' and list pictures' CSS, the
+  PRODUCT PAGE key in the card and opening the card from its top; the picture's press and `popstate` stay with
+  into-the-TV), `TrialGateModal.astro`; Day 4 `obdtune.astro`, `[slug].astro` (The AC's parts), `drift/DriftPlayBurst.astro`,
+  `drift/DriftCreators.astro`, `src/styles/revfx.css` (Yoni's open `revaudio-2f` claim: asked first), WIDE BEAM's film
+  frame; Day 5 `support.astro`, `thank-you.astro`, `review.astro`, `404.astro`.
+- The private "before" copy of `ffa291c` (worktree `.claude/worktrees/mobile-qa`, detached, nothing committed) is served on
+  127.0.0.1:8990 by `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/kit/serve.py`. Leave both.
+
+## 2026-12-16 — The home TV's line on a phone: Dan's "Tower" from his phone bench (Claude Code "Mobile headline bench" [59b948], Dan's Mac, Opus 5.5) — branch `feat/mobile-headline` (worktree `.claude/worktrees/mobile-headline-bake`, from main `d767dcd`)
+
+Claim: CLOSED 2026-12-16, "Mobile headline bench" [59b948]. Files: `src/components/TempHero.astro`, this entry.
+- Dan: five phone layouts of the home TV's first screen on a local bench (live page + CSS on top, the iOS Simulator following
+  it), then tuning one. His save 2026-12-16 16:10: option 2 "Tower" (BUILT / LIKE / CARS. in three rows, 30.5cqw, set at .9;
+  small line 4.4cqw; sign-off 12cqw, -6deg, .72cqw / 3.39cqw; the 3D side in proportion to the letters; the block's centre 42%
+  down the part of the glass on the first screen; "scroll for the plugins" 20 px over that screen's foot). He said "apply" with
+  the rule that the line shrinks while the cookie box needs the room.
+- Built: a phone block in TempHero's styles (`@media (orientation: portrait)` + `@container (max-aspect-ratio: 4 / 5) and
+  (max-width: 560px)`, after `.th-down`'s rules so its `bottom` wins), on top of the old tall-glass block (kept: an upright
+  tablet keeps today's look). Script: `hlPlace()` sets `--hl-top`, `--hl-vis`, `--hl-gh` on `.th`; `ckFit()` now also shrinks
+  the line (`--ck-fit`, a `scale` on `.th-read` from its top, never under .6) on a phone when rising 40 px under the glass's
+  top is not enough; both run from one ResizeObserver (`.th`, `.th-read`), which replaces the width-change `resize` listener.
+  `ckFit` also subtracts the line's current lift now (the old code added it on a re-fit). The channel change's picture
+  (`paint()`) draws a run that wraps word by word where each stands (BUILT / LIKE was one row), at the size seen (the
+  shrink) and with a phone's 3D side in proportion to the letters; on a laptop its picture is identical to main's.
+- Checks (bench = his values on main `d767dcd` + the bench CSS, served locally): boxes of the line, small line, big line,
+  sign-off and the scroll line equal to the bench within 0.6 px at 402x714, 375x553, 375x667, 390x664, 440x790 (WebKit),
+  402x714 in Chrome and with reduced motion. First visit, sign-off foot to the box: 402x714 12.3 px (lift 19), 390x664 11.4
+  (fit .937), 375x667 12.3 (fit .985), 375x553 11.9 (fit .735), 440x790 16.2. Equal to main: 1312x734 Chrome and 1141x636
+  WebKit (both visits), upright tablets 768x1024 / 820x1180, sideways 568x320, 553x375, 667x375, 844x390, 1024x768. One change
+  off the phone: a sideways 714x402 first visit lifts the line 10 px more (main left the sign-off 0.9 px on the box; now 9.1
+  px over it), from the re-fit. Scroll and Decline go to the menu, `--ck-fit` cleared; turning a small phone and back puts the
+  line back to the pixel; high contrast as before (no line on the TV). `npx playwright test tests/smoke.spec.ts` 50 passed.
+  Chrome 360x560 / 320x480 first visit: fit .762 / .655, sign-off 12 px over the box. `?ld=plain` (the code late): the
+  line placed as on a normal load. iOS Simulator (iPhone 17 Pro, iOS 26.5, real Safari): first visit clears the box;
+  returning view, "scroll for the plugins" over Safari's bar. Not seen: a real phone.
+- Seen in passing, not changed: the channel change's picture smears the big line's face (its shadow offset is not reset
+  before the face, `paint()`), on main too, laptop included; it shows for about 50 ms under the blocks.
+- For `feat/press-screen` (`c611bcd`, another session's, not on main): its `dnFit()` sets `.th-down`'s `bottom` inline and
+  will override this block's phone `bottom`; at its rebase, keep one of the two on a phone (Dan's call), and merge the script
+  next to `ckFit` by hand.
+- Bench (not in git): `~/Pictures/project-renders/revaudio/2026-12-16-mobile-headline/` (`server.py`, `desk.html`,
+  `phone.js`, `options.js`, his save in `saves/dan.json`). Record: `~/workspace/revaudio/stages/04_website/output/2026-12-16-mobile-headline.md`.
+- 2026-12-17, on Dan's "delete the bench": the :8981 server stopped; worktrees `mobile-headline` (detached `d767dcd`) and
+  `mobile-headline-bake` removed; local branch `feat/mobile-headline` deleted (`ffa291c`, in main; never pushed as a branch).
+  The bench folder above stays (his save); its `server.py` line 24 still points at the removed worktree's `dist/`.
+  Left: Dan's own look on a real iPhone.
+
+## 2026-12-15 - /drift: Meta StartTrial on a DRIFT trial sign-up (Claude Code `revaudio-3e [317c4e]`, Yoni's laptop 2) - main, PUSHED
+
+Claim: CLOSED 2026-12-15, `revaudio-3e`. Files: `src/lib/drift/capture.ts`, this entry.
+- Yoni: a Meta campaign for DRIFT (`RA - DRIFT`, $10/day) optimising Start trial. The DRIFT forms sent no pixel event, so
+  Meta had nothing to learn from. `fireStartTrial()` = `fbq('track','StartTrial')` after `/download/register` answers ok,
+  only with `ra-cookie-consent` = accepted (same guard as `widebeam/capture.ts`). No Google Ads conversion added (Google's
+  conversion action counts RevLimiter trials; add it on a Google DRIFT campaign).
+- Checks: `npm run build` green; `/drift` loads `hoisted.*.js`, which imports `rack.*.js` holding the guarded call.
+
+## 2026-12-14 — Meta pixel: two extra calls are blocked by the site's CSP; nothing is lost (Claude Code "home-loader push to main", Dan's Mac, Opus 5.5) — note only, no code
+
+- Seen: with cookies accepted, Meta's own config for the pixel (`connect.facebook.net/signals/config/2907572756308697`) also tries
+  to send to `https://demo-1.conversionsapigateway.com/events?cee=no` and `https://ov-1d104299d2a447049cdc73700c9309f7.ecs.us-west-2.on.aws/events?cee=no`.
+  The CSP `connect-src` blocks both: 4 console errors per page load. Seen on revaudio.net in Chrome (Playwright): the home page
+  2026-12-13, /plugins 2026-12-14.
+- Nothing lost: the PageView to `www.facebook.com/tr` answers 200 (checked 2026-12-14), and sales reach Meta from the licence
+  worker (CAPI, see `Cart.astro`).
+- The two addresses are in no file of this repo: Meta's settings for the pixel send them. Not known whether they are new.
+- Act only if someone sets up a Conversions API Gateway in Meta Events Manager: then its address goes into the CSP's
+  `connect-src`, which is a Cloudflare transform rule, not a repo file (`src/data/site.ts` says so). No fix asked; Dan asked
+  for this note 2026-12-14.
+
+## 2026-12-14 — Into the TV: the press into the plugin's film, the short tour, the garage TV (Claude Code "RevAudio site cinematic plan" [0226d7], Dan's Mac, Opus 5.5) — branch `feat/into-the-tv` (worktree `.claude/worktrees/into-the-tv`, from main `43a092d`)
+
+Claim: OPEN 2026-12-14 (on Dan's word), "RevAudio site cinematic plan" [0226d7]. Plan approved by Dan 2026-12-13:
+`~/workspace/revaudio/stages/04_website/output/2026-12-13-into-the-tv.md` (phone page https://claude.ai/artifact/FeiECCyfoWjXVWPtMBaXHV).
+- New files (mine): `src/components/plugin-film/`, `src/lib/plugin-film/`, `src/components/garage-tv/`, `src/data/lessons.ts`,
+  `public/film/`, two unlisted pages (the home page with the press; RevLimiter's new page), `tests/plugin-film.spec.ts`,
+  `tests/garage-tv.spec.ts`.
+- Changed behind a switch that stays off until the go-live after 30.12 (mine): `src/data/plugins.ts` (a `film` entry and its
+  switch), `src/pages/[slug].astro` (the What's inside claim [3a349b] closed 12-14), `astro.config.mjs` (NOINDEX).
+- `src/components/WordWall.astro`: only the press (the picture's click and its `popstate`), agreed 12-13 with the 12-08
+  "RevAudio loading page options" claim, which keeps the boot (its entry says so too). `TempHero.astro` and
+  `CookieBanner.astro` are not touched.
+- Later, only after agreeing with their owners: `HomeOpening.astro` and `tools/_home-opening/` (the open 11-18
+  `feat/garage-home` claim; its session is not running, Dan decides, needed in week 4), the two pop-ups (the 11-17 WIDE BEAM
+  claim), and at the go-live `BuyButtonCrane`, `CraneDropZone`, `TrialStamp`, `TrialPlates`, `MobileBuyBar`, `AudioDemoRack`.
+- Builds on, does not redo: the Sound Lessons TV (look B, Gil's GAS 2 cabinet; record
+  `~/workspace/revaudio/stages/04_website/output/2026-12-07-lessons-tv.md`, waiting on Dan's picks) becomes the garage TV; the
+  home TV's loading gauge, cookie box and opening line stay as they are; What's inside (`src/lib/walkthrough.ts`,
+  `src/lib/walk-deck.ts`, Dan's 12-13 pile) moves into the tour unchanged.
+- Next (as of 12-14): the week 1 press on an unlisted page, opened in Dan's Safari first.
+
+Session end 2026-12-18 ([0226d7] closed). The claim stays OPEN for this plan: the session that builds it writes its own name
+here and takes it over (or Dan drops it).
+- State: on main only `ce5088c` (this entry + the six weeks in `tasks/todo.md`), pushed, Deploy + Smoke green. Worktree
+  `.claude/worktrees/into-the-tv` (`feat/into-the-tv`) at `ce5088c`: clean, no commits, behind main; fast-forward it first.
+- **Nothing is built.** The week 1 press was never started and its gate (Thu 17.12) has passed: the six weeks need new dates
+  with Dan before the build starts, the go-live after 30.12 included. Not done from the plan's first steps either: the
+  throwaway `feat/garage-home` merge and asking that claim's session to hand it over.
+- Found for the build (12-14), read before writing code:
+  - No iframe for the opened page: the live headers send `X-Frame-Options: DENY` and a `frame-src` without `'self'`, and
+    the house rule says no iframes on revaudio.net. The layer is same-document, as the plan says.
+  - First decide how the plugin's page gets into the home page: built into the hidden page, or fetched when the visitor
+    reaches for the screen (injected scripts don't run; compare the stylesheet links of `dist/index.html` and
+    `dist/revlimiter/index.html`; check the CSP's `connect-src`). Today's parts start at page load and several follow
+    the window's scroll: re-read `CraneDropZone`, `BuyButtonCrane` and `walk-deck` as they are now; what drives the door's
+    haul decides the "door lands in the opened page" row. Test the way production will use.
+  - Thinnest spike first, on one hidden page: press, sound, dive, film, scroll, door, Back. Test `dist/` under the live
+    headers (the `csp-serve.py` pattern in this file), then deploy it, because the iPhone can't reach localhost.
+  - `WordWall.astro`: aim for no change, or one guarded `popstate` line. The picture is a plain `<figure class="ww-ui">`,
+    so the press can attach from the new page's own script.
+  - The 77-second ad as a 720p stand-in; check its size before it goes into `public/film/` (main's history keeps it).
+- Since then: `feat/press-screen` (`c611bcd`, another session's, not on main) puts "PRESS THE SCREEN" on the home TV, the
+  invitation for this press; the 12-17 phone-polish note at the top of this file lists requirements for the new page.
+- On Dan: the two messages for Gil (scripts by 22.12, recording by 27.12) and Yoni were drafted 12-14, sent unknown; the new
+  dates; the `feat/garage-home` claim before week 4; the Sound Lessons TV's open picks (week 3).
+- Not checked: the plan page on a real iPhone (WebKit only). Its source: `~/Pictures/project-renders/revaudio/2026-12-12-into-the-tv-plan-page/source/`.
+
+## 2026-12-14 — The home TV's line: Dan's texture bench applied (Claude Code "Texture + glitch bench kit", Dan's Mac, Opus 5.5) — branch `feat/blc-texture` (worktree `.claude/worktrees/blc-texture`, from main `7b48014`)
+
+Claim: CLOSED 2026-12-14, on main + LIVE (`f7ed03b`, deploy 20:45 UTC success). Files: `src/components/TempHero.astro`, `src/lib/texture-kit/` (new: `kit.js`, `glitch-moves.js`, `crt-phosphor.js`, `vhs-tape.js`, `worn-print.js`, `index.js`), this entry.
+- Live on revaudio.net (Chrome 1312x734, WebKit 1141x636, WebKit iPhone 13, a Chrome phone with the CPU 4x): the four modules mount with
+  his values, 19 moves fire, the lines' boxes = without the kit (0 px), the channel change clears it, high contrast stops it, reduced
+  motion loads nothing, no page or console error. Frame rate with the kit on vs removed on the live page: Chrome 60 vs 60, emulated iPhone
+  61 vs 61-62 (its slowest 5% of frames 5-7 ms longer). Opened for Dan in his Chrome. Worktree `.claude/worktrees/blc-texture` can go.
+- 23:30, open: Dan tuned a second round ("saved it, apply the bench") but nothing reached the bench's `bench/dan`; his COPY text
+  is asked for. The bench's Save is fixed (v2, waits for the db). The next apply changes only `TEXTURE` in TempHero's script: build it on
+  top of `feat/press-screen` `c611bcd` (another session's TempHero change, push with Dan) or on main once that landed. Record:
+  `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md` (last section). Checks to rerun: the scripts in
+  `~/Pictures/project-renders/revaudio/2026-12-13-built-like-cars/texture-bench/tools/` (`site-check.cjs`, `csp_server.py`, `all-on.cjs`).
+- Dan 12-14: a bench for "the texture and vibe of everything, no composition no resizing, just movement and texture" on the line, built as
+  a reusable kit (revaudio-shared `skills/tuning-bench/templates/texture-kit/`, `e9aac9a`). Bench: https://claude.ai/artifact/JQHFMKZiFhXywPKU6y4XiK.
+  Then "saved it, apply the bench" (his save = its db doc `bench/dan`, 22:31): baked as it is.
+- His save: glitch moves (start values), CRT phosphor (afterglow .8, bloom .5, convergence 4, flicker 2.7, scanlines .2), VHS tape (bleed .2,
+  dropouts 1.3, head-switch .4, tracking .3, jitter and smear 0; roll strength 1.3), worn print (wear .25, grain 1.05, drift .95, no tint;
+  dust strength 2, weave strength 0), all on the whole block; one glitch every 3.5 s + up to 0.8 s. Today's tape OFF: the rise out of the
+  tube, the fringe settling, the glint and its five faults are gone (CSS + script); the fringe stays at its resting 1.2 px.
+- How: `src/lib/texture-kit/` = a mirror of the shared kit (a header line names the source; copy again, never edit here), loaded as one
+  lazy chunk (73.6 KB, 26 KB gzip) once the line is up, only with `html.motion-ok` and no `html.hc` (high contrast turned on live stops it).
+  The kit wraps each line in its own layers (slot + one wrapper per module); the lines' boxes never move. It goes before the channel
+  change draws the line (`texStop()` in `toMenu`). A new width restarts it at the new size. The cookie box measures the lines with
+  `.kt-measure` (the layers' moves set aside). The `th-plain` path (code came late) gets no texture, as it got no tape before.
+- Checked on the built site under the live security headers (copied from revaudio.net): Chrome 1312x734, WebKit 1141x636, WebKit
+  iPhone 13: the four modules mount with his values, every move fires (19), nothing broken; the three lines' boxes with the kit = without
+  it (0 px); the channel change: kit gone, the plain line breaks up, the menu; reduced motion: no kit, the line shown; high contrast: the
+  kit stops; no CSP violation or page error from the kit (only Cloudflare's beacon refusing localhost); fps Chrome 60 (also phone size
+  with the CPU slowed 4x), WebKit 56-58 laptop, 52 on the emulated iPhone. `npm run build`, smoke 50/50.
+- Not checked: Dan's real Safari, a real phone.
+
+## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), merged to main `7b48014`, LIVE
+
+Claim: CLOSED 2026-12-14 (on main + LIVE, merge `7b48014`). Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
 - Dan 12-13: "make the Built like cars headline wow ... bigger, bolder, Step inside in our own font, 5 options"; six looks + five wordings on
   https://claude.ai/artifact/Qcm3FQxWyxngkr24bf1ZdN, then a bench https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f. 12-14 he pasted its COPY
   for look A with wording 5 (= his save, db doc `bench/dan`): baked as it is. Record: `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md`.
@@ -100,6 +273,14 @@ Claim: OPEN 2026-12-14. Files: `src/components/TempHero.astro`, `src/styles/font
   DRIFT page ships), the sign-off in VT323 neon red #ff3b30, filled, a 5-step side in #611612, its glow. The `--th-sig` Showroom palette is
   gone (unused). Phone: the same shrink (16.2cqw), one row now. Checked against the bench at 1312x734: the three boxes equal to the pixel;
   WebKit 1141x636 + iPhone 13, the scroll to the menu, reduced motion, build, smoke 50/50. Then main (a live deploy).
+- LANDED (Claude Code "RevAudio push live", Dan 12-14: "push to make them live, after a check"): main had taken the TV cookie box
+  (`feat/tv-cookies`) first, so `e9518d5` went in as one merge, `7b48014`, on top of it. `TempHero.astro`: the headline's styles + tape kept,
+  the box's `--ck-push` translate kept on `.th-read`, and the tape's snag/skip keyframes now carry `--ck-push` (they set the same
+  `translate`; without it the line dropped back under the box on a phone mid-glitch). Checked on the merged build and again on
+  revaudio.net as a first visit: Chrome 1312x734, WebKit 1141x636, WebKit iPhone 13: the three boxes equal to `e9518d5`, the box clears
+  the line at all three (phone: the line lifts 55 px), Decline and Accept both reach the menu, only Accept asks for the Meta and Google
+  tags. Build; full suite 163 passed, 1 WideBeam test failed under load and passed alone; Deploy, Smoke, Site watch green.
+  Then on Dan's word: :8963 stopped, branch `feat/blc-headline` (never on GitHub) and its worktree deleted. Not checked: a real phone.
 ## 2026-12-13 — "What's inside": the tags stay put while you scroll and swap in place, three motions to pick from (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/inside-deck` (worktree `.claude/worktrees/inside-deck`, from main `43a092d`)
 
 Claim: CLOSED 2026-12-14 (on main + LIVE, `f334559`), [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
@@ -164,7 +345,7 @@ the crane rounds' claims are closed and the `crane-door` worktree is clean).
 
 ## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
 
-Claim: CLOSED 2026-12-14 (merged into main), "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
+Claim: CLOSED 2026-12-14 (merged into main, live since ~16:35; rv close the same day), "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
 pop-out and its keys), `src/components/CookieBanner.astro` (the bar stays down while the TV asks; the same choice and tags), this entry.
 WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV session's, `feat/into-the-tv`).
 - Dan, 12-13: "the cookies ... to be on the TV ... before they go to the plugin"; 3 designs on one pick page first, then the build.
@@ -201,7 +382,7 @@ WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV 
   the legal reader and keeps the TV; WebKit 1141x636 and WebKit phone 390x844 (keys 50 px). Repo suite: 162 passed, 6 skipped,
   2 failed (WIDE BEAM voice, :202 and :217) that pass when run alone (parallel load, not this change).
   Gap, test pin only: under `?ld=plain` the module waits for a line that never comes, so neither the box nor the bar asks.
-- Bench (Dan's call, the tuning-bench skill): `src/pages/cookielab.astro`, local only (in `.git/info/exclude`, noindex): the real
+- Bench (Dan's call, the tuning-bench skill): `src/pages/cookielab.astro`, noindex; local only until 12-14, then in git on branch `feat/tv-cookies` only (see below): the real
   home TV with the box always up and a panel (place, size, width, layout, type, keys, box, the pop; drag the box, corner dot =
   size, side dot = width; the panel drags by its title bar, H folds it). Served by the production preview,
   http://127.0.0.1:8946/cookielab/ (rebuild after a change: `npx astro build`). COPY = the block to paste VERBATIM over the
@@ -228,7 +409,17 @@ WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV 
   "accepted" with no click, the TV skipped by a key first); it now focuses the bar itself; scroll keys checked in Chrome +
   WebKit on / and /about/: no answer, no tag. Merged into main 12-14 (a live deploy). Not seen in Dan's
   own Safari or on a real iPhone. Still open for Dan: the clearer phone line ("We use analytics and advertising cookies to
-  improve the site and our marketing.", also the bar's `.cb-short`). Bench `/cookielab` (local only): keep or delete, Dan's call.
+  improve the site and our marketing.", also the bar's `.cb-short`); consent text has an owner, Yoni (lessons.md 2026-10-07).
+- LIVE 12-14 ~16:35: `9991783` pushed on Dan's own `!` line (it arrived as chat; run for him), deploy + smoke green. Checked on
+  revaudio.net (fresh first visit, ad hosts aborted, no Accept click): Chrome 1312x734, WebKit 1141x636 and
+  390x844: the box 30px above the TV's foot, both keys on the first screen, the bar down while the TV asks (`tabindex=-1`), a real
+  Decline = `declined`, 0 tags, 0 errors. Same result after the headline merge `7b48014` and the texture `f7ed03b`.
+- Bench: committed on Dan's word ("commit and push the bench", 12-14) on `feat/tv-cookies` only, `eca2e9e`, never main (it would
+  be a public page there; no other lab is on main). Served locally by the production preview from worktree `tv-cookies`, :8946.
+- Open (texture session's code, flagged, not touched): since `f7ed03b` short phones are tight. `ckFit` measures the lines under
+  `.kt-measure` (12px room under AUDIO PLUGINS), but the line as shown sits ~17px lower: 390x664 and 375x667 = -5px between the
+  sig's box and the cookie box's top (the tilted glyphs end on the box's top line; no words or keys covered). 390x844: 134px, fine.
+  Fix belongs with the texture kit's owner: measure where the line is shown, or add the kit's resting offset to the push.
 
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
@@ -316,8 +507,8 @@ this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its s
   and popstate handling belong to the into-the-TV session (branch `feat/into-the-tv`, agreed 12-13; its own claim follows).
 - To drop the gauge and keep the fixes: in `src/lib/loading-stage.ts` (`STAGE_START`) delete `H.classList.add('ld-on');`, and the
   `STAGE_ART` line in `index.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
-- Not checked: Dan's own Safari at his 115% zoom (pictured both ways in Chrome, not seen on his screen), a real iPhone, a real slow
-  line, the live site after the push.
+- Checked since: Dan's own Safari ("the gauge looks right in Safari", Dan 2026-12-14); the live site after the push (LIVE above).
+- Not checked: a real iPhone, a real slow line.
   Not built: the offline helper file (a service worker; Dan's answer owed), look 3's LINK lamp, the site-wide
   "You're offline" strip (deferred).
 

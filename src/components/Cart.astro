@@ -2,7 +2,8 @@
 import { getImage } from 'astro:assets';
 import { pluginImage } from '../lib/images';
 import { plugins } from '../data/plugins';
-import { saleBundle } from '../data/sale';
+import { saleBundle, salePhases } from '../data/sale';
+import { christmas } from '../data/season';
 import bundleThumbSrc from '../assets/sale/bundle-thumb.png';
 import TermsContent from './legal/TermsContent.astro';
 import EulaContent from './legal/EulaContent.astro';
@@ -66,9 +67,16 @@ for (const p of plugins) {
 checkoutMap[saleBundle.slug] = saleBundle.paddlePriceId;
 const bundleThumb = await getImage({ src: bundleThumbSrc, width: 288, format: 'webp' });
 cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, until: Date.parse(saleBundle.until), meta: saleBundle.meta, includes: saleBundle.slugs };
+// Site-wide seasonal codes (Gil 2026-12-17: people missed SANTA because only Paddle's own field took it). Keyed by
+// the head gate's html[data-sale] / html[data-season] value; the cart names the code and rides it into Paddle.
+// Personal codes never go here. A new season adds its line.
+const seasonCodes: Record<string, { name: string; code: string; pct: number; start: number; end: number }> = {};
+for (const p of salePhases) seasonCodes[p.id] = { name: p.name, code: p.code, pct: p.pct, start: Date.parse(p.start), end: Date.parse(p.end) };
+seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: christmas.pct, start: Date.parse(christmas.start), end: Date.parse(christmas.end) };
 ---
 
 <script is:inline type="application/json" data-cart-catalog set:html={JSON.stringify(cartCatalog).replace(/</g, '\\u003c')}></script>
+<script is:inline type="application/json" data-cart-seasons set:html={JSON.stringify(seasonCodes).replace(/</g, '\\u003c')}></script>
 
 <script
   is:inline
@@ -112,6 +120,7 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
       <div class="cd-sub"><span>Subtotal <small>USD</small></span><span data-cart-subtotal>$0</span></div>
       <p class="cd-tax">Any applicable tax is calculated at payment.</p>
       <p class="cd-offer" data-cart-offer hidden></p>
+      <p class="cd-offer cd-season" data-cart-season hidden></p>
     </div>
     <p class="cd-next">Next, enter your details and choose a payment method.</p>
     <label class="cd-agree" data-agree-label>
@@ -209,6 +218,20 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
         return o && OFFER_RE.test(o.code || '') && o.slug ? o : null;
       } catch (e) { return null; }
     }
+    // ---- Site-wide seasonal code (BF, CM, Christmas…) ----
+    // Live on the same instants as its strip, on every page (a tab left open past the end drops it); a dev
+    // preview (?sale= / ?season=) wears it too. The cart names the code and the price after it; checkout opens
+    // with it applied. It beats a personal offer (one code per order and the season's is the bigger one); the
+    // personal code stays unused for later.
+    var seasons = {};
+    try { seasons = JSON.parse(document.querySelector('[data-cart-seasons]').textContent || '{}'); } catch (e) {}
+    function seasonNow() {
+      if (html.dataset.seasonPreview || html.dataset.salePreview) return seasons[html.dataset.season || html.dataset.sale] || null;
+      var now = Date.now();
+      for (var id in seasons) if (now >= seasons[id].start && now < seasons[id].end) return seasons[id];
+      return null;
+    }
+
     // The offer only counts while its plugin is in the cart.
     function offerFor(cart) {
       var o = currentOffer();
@@ -552,6 +575,17 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
         offerEl.textContent = offerItem ? 'Your personal discount on ' + offerItem.name + ' is applied at payment.' : '';
         offerEl.hidden = !offerItem;
       }
+      var seasonEl = drawer && drawer.querySelector('[data-cart-season]');
+      var season = seasonNow();
+      if (seasonEl) {
+        // The bundle has its own price: the code doesn't take more off it.
+        var off = season ? c.reduce(function (s, i) { return s + (catalog[i.slug] && catalog[i.slug].includes ? 0 : (i.price || 0) * (i.qty || 1)); }, 0) * season.pct / 100 : 0;
+        if (season && off > 0) {
+          seasonEl.textContent = season.name + ': ' + season.pct + '% off with code ' + season.code + ', applied automatically at payment. You pay ' + money(Math.round((sub - off) * 100) / 100) + '.';
+          if (offerEl) offerEl.hidden = true;
+        }
+        seasonEl.hidden = !(season && off > 0);
+      }
     }
 
     function openDrawer() {
@@ -629,7 +663,9 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
           customData: customData
         };
         var offer = offerFor(items);
-        if (offer) {
+        var season = seasonNow();
+        if (season) checkout.discountCode = season.code;
+        else if (offer) {
           checkout.discountCode = offer.code;
           checkout.settings = { showAddDiscounts: false, allowDiscountRemoval: false };
         }
