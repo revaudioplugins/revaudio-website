@@ -1,6 +1,6 @@
 ## 2026-12-14 — "What's inside" pile: polishing the cards' motion (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/deck-polish` (worktree `.claude/worktrees/inside-deck`, from main `7b48014`)
 
-Claim: OPEN 2026-12-14, Claude Code "revaudio deck motion polish" [978f2b], Dan's Mac, Opus 5.5 (took it over from
+Claim: CLOSED 2026-12-18 (B baked and sent to main), Claude Code "revaudio deck motion polish" [978f2b], Dan's Mac, Opus 5.5 (took it over from
 [3a349b], which stopped after the measuring and touches nothing here any more). Files:
 `src/lib/walk-deck.ts`, new `src/lib/deck-motion/*` (dev-only variants until Dan picks), `tools/deck-trace/`, `DESIGN.md`
 §3 (the pile paragraph), this entry. Not the runway length (`STEP_VH`, `ENDS`): the door's 4.7 s haul counts on it.
@@ -71,6 +71,19 @@ Claim: OPEN 2026-12-14, Claude Code "revaudio deck motion polish" [978f2b], Dan'
     GitHub branches: `wb/car-speed-1122`, `night/2026-12-15-notes`, `feat/press-screen` (the last two still track
     origin/main locally). `feat/site-watch`: the one-line fix `d4de93d` (live-check fails the run even when the mail
     step failed) is on its GitHub branch only; that branch already went to main on 12-06, so main lacks the fix.
+- 12-18 ([978f2b]): Dan picked B ("בחרתי B, תאפה אותו כתנועה היחידה"). Baked `e0ae0b7`: walk-deck runs
+  `deck-motion/toss.ts` (was `b-toss.ts`) on `follow.ts`; today's, A, C, the DEAL switch and `?deal` deleted (in git
+  history at `5f68865`); B's own code unchanged but for comments. DESIGN.md §3 has the pick. Main merged in (`3821d32`,
+  only this file conflicted: this block on top of main's).
+  Checked on the production build (`astro preview`): Dan's-path film (Lenis wheel) Chrome 2.81x the scroll, 2.5 px catch,
+  no second landing (two clean runs; a third under load average 218 spiked); WebKit 2.84x, 2.5 px, 0. trace.cjs on
+  revlimiter (Chrome x3, WebKit), the-ac (both), radio-roulette (Chrome): stop to still 386-476 ms, fling to the last tag
+  and back to 01 at rest, jumps at rest, 0 errors (the one fail, Chrome revlimiter's fling stopping at 09, was the load:
+  passed twice after). Door 4.73 s Chrome / 4.39 WebKit. Build has no switch, no `__deck`, no A/C. Smoke tests vs this
+  build: 161 pass; mobile-safari `/plugins` Black Friday add-all times out on "element not stable" under load (passes in
+  main's CI; no pile on phones). The film is not frame-exact under heavy load: the same code filmed twice differs, so
+  compare the analyze-film.py numbers, not frames.
+  Still not seen: Dan's own trackpad on revaudio.net, Chrome and Safari. The doubled tilt after a resize (above) is left.
 - rv close 12-14 ([3a349b]): the measuring lesson is on main (`tasks/lessons.md`, `c64d1ba`). Main has moved past this
   branch's base (`ffce202` another session's handoff, `c64d1ba`): merge main in before the work goes there. The old branch
   `origin/feat/inside-deck` holds only the 7 pre-rebase copies of commits now on main: stale, safe to delete, left alone.
