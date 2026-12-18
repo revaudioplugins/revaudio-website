@@ -137,8 +137,36 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
   into-the-TV), `TrialGateModal.astro`; Day 4 `obdtune.astro`, `[slug].astro` (The AC's parts), `drift/DriftPlayBurst.astro`,
   `drift/DriftCreators.astro`, `src/styles/revfx.css` (Yoni's open `revaudio-2f` claim: asked first), WIDE BEAM's film
   frame; Day 5 `support.astro`, `thank-you.astro`, `review.astro`, `404.astro`.
-- The private "before" copy of `ffa291c` (worktree `.claude/worktrees/mobile-qa`, detached, nothing committed) is served on
-  127.0.0.1:8990 by `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/kit/serve.py`. Leave both.
+- The private "before" copy of `ffa291c` (worktree `.claude/worktrees/mobile-qa`, detached, nothing committed) is kept;
+  its server on 127.0.0.1:8990 was stopped on 2026-12-18 (start it again with
+  `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/kit/serve.py`).
+- 2026-12-18, `src/components/TempHero.astro`, the home TV's "PRESS THE SCREEN" line made "sexier and bigger" (Dan's
+  note on the Day 1 page, then his own bench; he sent its COPY text at 17:16 and wrote "push it"). Baked as it is
+  into the `.th-down` / `.th-dn` rules, the tune-in's last frame, a new `th-dn-breathe` and `dnFit()`; nothing else in
+  the file moved. His values: no plate, letters only; size 44 on the glass, 13.5% over the TV's foot; on the phone
+  Tower 7.4cqw, 83 px over the first screen's foot; spacing .02em; glow 2.5; fringe 5; at rest it glows in and out
+  every 3 s (`--th-dn-b`), off with reduced motion. Words, play mark, cursor, ink and font are as before.
+  - One thing is this session's and not Dan's: a guard in `dnFit()`. With his two heights as plain numbers the line
+    stood on the red sign-off on short phones (49 px into it at 375x553, 4 px at 375x629) and came within 4 px of it
+    in a short laptop window. Now its top stays 24 px under the sign-off's foot everywhere: on a short screen it
+    comes down, as far as the place it had before (7%; 20 px over the first screen's foot on the Tower), and on a
+    phone shorter than about 520 px the type also comes down, to the 17 px it had. The guard is idle on Dan's own two
+    bench screens (402x714 and 1312x734) and on every size where his place fits.
+  - Checked on the build (the bench's `checks/04-dan-values.cjs` and `05-baked-sweep.cjs`): equal to the bench with his
+    values (box, type, spacing, padding, shadows) at seven sizes where the guard is idle; a sweep of 32 screens (phones
+    320 to 430 wide and 450 to 780 tall, turned phones, laptop windows 430 to 1300 tall, tablets): no overlap that
+    the layout before did not already have (the Tower itself does not fit a phone under 500 px tall: before and
+    after), never on the cart button, no sideways scroll; motion on in Chrome and WebKit (tune-in, then the glow
+    going 0 to 1 and back, the fringe settling at 5); under the hand the lit block; a press opens the plugins; a
+    turned phone; a first visit (the cookie box up, the line hidden). No test in `tests/` or `site-watch/` reads the
+    line. Not seen: a real phone, Dan's own Safari.
+  - The bench (local, not in git): `~/Pictures/project-renders/revaudio/2026-12-18-press-screen-bench/` (`python3
+    server.py`, port 8983, `/__pb/desk.html`); his COPY text is in its `saves/`. Its `page.js` mirrors the rules of
+    `3c2aafe`: after this bake it is behind, so regenerate it before another round. Its Save button did not write a
+    file for Dan (his values came by COPY): find out why before it is used again.
+  - For the texture round (the 12-14 entry's next apply, only `TEXTURE` in this file's script) and for into-the-TV:
+    the line's rules and `dnFit()` are new as of this commit; nothing in the texture kit, the cookie box, `hlPlace()`
+    or `ckFit()` changed.
 
 ## 2026-12-14 — The home TV's "Scroll for the plugins" becomes "PRESS THE SCREEN" (Claude Code "Press the screen headline", Dan's Mac, Opus 5.5) — branch `feat/press-screen` (worktree `.claude/worktrees/press-screen`, from main `2883660`)
 

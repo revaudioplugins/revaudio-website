@@ -472,7 +472,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     const read = th.querySelector<HTMLElement>('.th-read')!, kick = th.querySelector<HTMLElement>('.th-kick')!, sig = th.querySelector<HTMLElement>('.th-sig')!;
     const phone = () => getComputedStyle(read).getPropertyValue('--hl-on').trim() === '1'; // (the CSS's phone block is on)
     // a phone's tall glass (Dan's phone bench, 2026-12-16): Safari's bar leaves only the top of the glass on the first
-    // screen, so the line's centre goes 42% of the way down that part (--hl-top), and "scroll for the plugins" 20 px
+    // screen, so the line's centre goes 42% of the way down that part (--hl-top), and "press the screen" 83 px
     // over its foot (--hl-vis, --hl-gh)
     const hlPlace = () => {
       if (th.hidden || !phone()) return;
@@ -510,20 +510,34 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
       if (fit < 1) th.style.setProperty('--ck-fit', fit.toFixed(3));
       else th.style.removeProperty('--ck-fit');
     };
-    // the same for "press the screen": on a TV taller than the screen it rises to the screen's foot (never up into the
-    // sign-off), so a phone sees it on the first screen. A phone held upright (the Tower, --hl-on) keeps the CSS's own
-    // place, 20 px over the first screen's foot: no inline bottom there (and one set before a turn is cleared)
+    // the same for "press the screen" (Dan's bench, 2026-12-18): the CSS places it, 13.5% over the TV's foot, and on a
+    // phone held upright (the Tower, --hl-on) 83 px over the first screen's foot. On a TV taller than the screen it rises
+    // to 16 px over the screen's foot, so the line is on the first screen. Everywhere its top stays 24 px under the
+    // sign-off's foot: where the place above would pass that (a short phone, a short window) it comes down, as far as
+    // the place it had before the bench (7%; on the Tower 20 px over the first screen's foot). A phone so short that
+    // even there the line would stand on the sign-off (under 8 px between them) gets smaller type as well, down to the
+    // 17 px it had. Inline styles only while one of these moves it (and what was set before a turn is cleared)
     const dn = th.querySelector<HTMLElement>('.th-down'), dnSig = th.querySelector<HTMLElement>('.th-sig');
     const dnFit = () => {
       if (!dn || !dnSig) return;
       dn.style.removeProperty('bottom');
-      if (phone()) return;
-      const g = th.getBoundingClientRect(), over = g.bottom + scrollY - innerHeight;
-      if (over <= 0) return;
+      dn.style.removeProperty('font-size');
+      const tower = phone(), g = th.getBoundingClientRect(), over = g.bottom + scrollY - innerHeight;
       th.classList.add('kt-measure'); // (the texture layers' moves set aside, as in ckFit)
-      const room = g.bottom - dnSig.getBoundingClientRect().bottom - dn.offsetHeight - 24;
+      // the sign-off's foot where it rests: the cookie box's push and shrink taken out, as in ckFit
+      const cs = getComputedStyle(read), ty = parseFloat(cs.translate.split(' ')[1]) || 0, s = parseFloat(cs.scale) || 1;
+      const rt = read.getBoundingClientRect().top - ty, foot = rt + (dnSig.getBoundingClientRect().bottom - ty - rt) / s;
+      const room = Math.round(g.bottom - foot - dn.offsetHeight - 24); // (the highest bottom that keeps the 24 px)
       th.classList.remove('kt-measure');
-      dn.style.bottom = `max(7%, ${Math.round(Math.min(over + 16, room))}px)`;
+      if (tower) {
+        const base = (parseFloat(th.style.getPropertyValue('--hl-gh')) || 0) - (parseFloat(th.style.getPropertyValue('--hl-vis')) || 0);
+        if (base + 83 > room) dn.style.bottom = `${Math.max(base + 20, room)}px`;
+        const past = base + 20 - room - 16, h = dn.offsetHeight; // (how far its top is past 8 px under the sign-off)
+        if (past > 0 && h) dn.style.fontSize = `${Math.max(17, parseFloat(getComputedStyle(dn).fontSize) * (1 - past / h)).toFixed(2)}px`;
+        return;
+      }
+      const rise = over > 0 ? Math.round(over + 16) : 0;
+      if (rise || g.height * 0.135 > room) dn.style.bottom = `max(7%, min(max(13.5%, ${rise}px), ${room}px))`;
     };
     // a new size (the faces in, a turned phone): the place again, and the room for the box while it is up
     const refit = new ResizeObserver(() => {
@@ -783,23 +797,32 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
      Sizes are the pick page's pixels on the 1254.75 px glass (--u, as the line's); never under 17 px (a phone's glass). Under
      the hand or the focus: inverse video, like the menu's lit key. The way in (motion on): it tunes in 0.35 s after the line,
      flickering in sideways like a channel being found, the fringe wide then settling (0.8 s). A first visit: the cookie box
-     still covers it 1.55 s in (.th.is-ck below), Dan's pick. */
+     still covers it 1.55 s in (.th.is-ck below), Dan's pick.
+     "Sexier and bigger": Dan's bench of 2026-12-18 (his COPY text of 17:16, kept beside the bench in
+     ~/Pictures/project-renders/revaudio/2026-12-18-press-screen-bench/saves/), baked as it is. No plate, the letters only
+     (the plate and its frame line are gone; the padding, .65 of the old one, still sizes the lit block under the hand);
+     size 44 on the glass's 1254.75 px, 13.5% over the TV's foot; on a phone held upright 7.4cqw, 83 px over the first
+     screen's foot (the Tower block below); spacing .02em; glow 2.5 (25 on the glass); fringe 5, also where the tune-in
+     settles. At rest (motion on) it glows in and out every 3 s at strength 1.1 (--th-dn-b, 0 to 1: a second halo of the
+     ink, .352em), from the moment the tune-in ends. The script's dnFit keeps it off the sign-off on short screens. */
   @property --th-dn-ca { syntax: '<length>'; inherits: true; initial-value: 1.2px; }
-  .th-down { --u: calc((100cqw + 32px) / 1254.75); --th-dn-ca: calc(1.2 * var(--u)); position: absolute; left: 50%; bottom: 7%; translate: -50% 0;
+  @property --th-dn-b { syntax: '<number>'; inherits: true; initial-value: 0; }
+  .th-down { --u: calc((100cqw + 32px) / 1254.75); --th-dn-ca: calc(5 * var(--u)); position: absolute; left: 50%; bottom: 13.5%; translate: -50% 0;
     appearance: none; border: 0; background: none; cursor: pointer; padding: 0; white-space: nowrap;
-    font: 400 max(17px, calc(31 * var(--u)))/1 'VT323', monospace; font-synthesis: none; letter-spacing: .1em; color: var(--ww-ink-hot); }
-  .th-dn { display: inline-flex; align-items: center; gap: .4em; padding: .23em .52em .16em; background: rgb(8 4 2 / .58);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ww-ink) 28%, transparent);
-    text-shadow: calc(-1 * var(--th-dn-ca)) 0 0 rgb(255 60 90 / .55), var(--th-dn-ca) 0 0 rgb(40 215 255 / .42), 0 0 calc(10 * var(--u)) var(--ww-glow); }
+    font: 400 max(17px, calc(44 * var(--u)))/1 'VT323', monospace; font-synthesis: none; letter-spacing: .02em; color: var(--ww-ink-hot); }
+  .th-dn { display: inline-flex; align-items: center; gap: .4em; padding: .1495em .338em .104em;
+    text-shadow: calc(-1 * var(--th-dn-ca)) 0 0 rgb(255 60 90 / .55), var(--th-dn-ca) 0 0 rgb(40 215 255 / .42), 0 0 calc(25 * var(--u)) var(--ww-glow),
+      0 0 .352em color-mix(in srgb, var(--ww-ink-hot) calc(var(--th-dn-b) * 100%), transparent); }
   /* the play mark, drawn (a ▶ character can turn into an emoji on a phone) */
   .th-dn b { width: .48em; height: .56em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .th-dn u { display: inline-block; width: .5em; height: .82em; margin-left: -.15em; background: currentColor; text-decoration: none;
     box-shadow: 0 0 calc(8 * var(--u)) var(--ww-glow-hot); }
   .th-down:is(:hover, :focus-visible) .th-dn { background: var(--ww-ink-hot); color: var(--ww-ink-on); text-shadow: none; }
   .th-down:focus-visible { outline: 2px solid var(--ww-ink-hot); outline-offset: 3px; }
-  :global(html.motion-ok) .th.is-crisp .th-dn { animation: th-dn-tune .8s .35s both; }
+  :global(html.motion-ok) .th.is-crisp .th-dn { animation: th-dn-tune .8s .35s both, th-dn-breathe 3s 1.15s ease-in-out infinite; }
   :global(html.motion-ok) .th.is-crisp .th-dn u { animation: th-blink 1s steps(1, end) infinite; }
   @keyframes th-blink { 50% { opacity: 0; } }
+  @keyframes th-dn-breathe { 0%, 100% { --th-dn-b: 0; } 50% { --th-dn-b: 1; } }
   @keyframes th-dn-tune {
     0% { opacity: 0; transform: translateX(calc(-18 * var(--u))) scaleY(1.9) skewX(14deg); --th-dn-ca: calc(14 * var(--u)); animation-timing-function: steps(1, end); }
     10% { opacity: .8; transform: translateX(calc(-18 * var(--u))) scaleY(1.9) skewX(14deg); animation-timing-function: steps(1, end); }
@@ -809,14 +832,15 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
     46% { opacity: 1; transform: translateX(calc(5 * var(--u))) scaleY(.9) skewX(-2deg); --th-dn-ca: calc(5 * var(--u)); animation-timing-function: steps(1, end); }
     60% { opacity: .6; animation-timing-function: steps(1, end); }
     68% { opacity: 1; transform: translateX(calc(-2 * var(--u))); --th-dn-ca: calc(3 * var(--u)); }
-    100% { opacity: 1; transform: none; --th-dn-ca: calc(1.2 * var(--u)); }
+    100% { opacity: 1; transform: none; --th-dn-ca: calc(5 * var(--u)); }
   }
   /* a phone held upright (its glass tall and at most 560 px wide): Dan's phone bench, option 2 "Tower", his save
      2026-12-16 16:10, on top of the block above. The big line in three rows (BUILT / LIKE / CARS.) at 30.5cqw, set at .9;
      the small line 4.4cqw; the sign-off 12cqw, turned -6deg, .72cqw right and 3.39cqw down; the 3D side, glow and shadow in
      proportion to the letters, as on the laptop. The script places the block (--hl-top: its centre 42% of the way down the
-     glass that is on the first screen), puts "scroll for the plugins" 20 px over that screen's foot, and shrinks the line
-     while the cookie box needs the room (--ck-fit) */
+     glass that is on the first screen), puts "press the screen" 83 px over that screen's foot (Dan's bench of
+     2026-12-18, with its size, 7.4cqw; lower on a short phone, see dnFit), and shrinks the line while the cookie box
+     needs the room (--ck-fit) */
   @media (orientation: portrait) {
     @container (max-aspect-ratio: 4 / 5) and (max-width: 560px) {
       .th-read { --hl-on: 1; top: var(--hl-top, 0px); scale: var(--ck-fit, 1); transform-origin: 50% 0;
@@ -825,7 +849,7 @@ import gaugeCode from '../lib/revlimiter-gauge.js?raw';
       .th-head { --u: calc(1em / 121.66); flex-direction: column; align-items: center; gap: 0; font-size: 30.5cqw; line-height: .9; }
       .th-w:not(.th-hot) { white-space: normal; width: min-content; }
       .th-sig { --u: calc(1em / 53.144); font-size: 12cqw; rotate: -6deg; translate: .72cqw 3.39cqw; }
-      .th-down { bottom: calc(var(--hl-gh, 0px) - var(--hl-vis, 0px) + 20px); }
+      .th-down { bottom: calc(var(--hl-gh, 0px) - var(--hl-vis, 0px) + 83px); font-size: max(17px, 7.4cqw); }
     }
   }
 
