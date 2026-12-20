@@ -117,10 +117,11 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
   <ul class="cd-items" data-cart-items aria-label="Plugins in your cart"></ul>
   <div class="cd-foot" data-cart-foot hidden>
     <div class="cd-summary">
-      <div class="cd-sub"><span>Subtotal <small>USD</small></span><span data-cart-subtotal>$0</span></div>
+      <div class="cd-sub" data-cart-sub><span>Subtotal <small>USD</small></span><span data-cart-subtotal>$0</span></div>
+      <p class="cd-offer cd-season" data-cart-season hidden></p>
+      <div class="cd-pay" data-cart-pay hidden><span>You pay <small>USD</small></span><span data-cart-pay-amount></span></div>
       <p class="cd-tax">Any applicable tax is calculated at payment.</p>
       <p class="cd-offer" data-cart-offer hidden></p>
-      <p class="cd-offer cd-season" data-cart-season hidden></p>
     </div>
     <p class="cd-next">Next, enter your details and choose a payment method.</p>
     <label class="cd-agree" data-agree-label>
@@ -580,11 +581,18 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
       if (seasonEl) {
         // The bundle has its own price: the code doesn't take more off it.
         var off = season ? c.reduce(function (s, i) { return s + (catalog[i.slug] && catalog[i.slug].includes ? 0 : (i.price || 0) * (i.qty || 1)); }, 0) * season.pct / 100 : 0;
-        if (season && off > 0) {
-          seasonEl.textContent = season.name + ': ' + season.pct + '% off with code ' + season.code + ', applied automatically at payment. You pay ' + money(Math.round((sub - off) * 100) / 100) + '.';
+        // Dan's pick C (2026-12-20): the price after the code is the big number, on a "You pay" row of its own.
+        var payEl = drawer.querySelector('[data-cart-pay]');
+        var payOn = !!(season && off > 0);
+        if (payOn) {
+          seasonEl.textContent = season.name + ': ' + season.pct + '% off with code ' + season.code + ', applied automatically at payment.';
+          if (payEl) payEl.querySelector('[data-cart-pay-amount]').textContent = money(Math.round((sub - off) * 100) / 100);
           if (offerEl) offerEl.hidden = true;
         }
-        seasonEl.hidden = !(season && off > 0);
+        seasonEl.hidden = !payOn;
+        if (payEl) payEl.hidden = !payOn;
+        var subRow = drawer.querySelector('[data-cart-sub]');
+        if (subRow) subRow.classList.toggle('is-paying', payOn);
       }
     }
 
@@ -931,6 +939,17 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
   }
   .cd-sub small { color: #b9b0a2; font-size: 0.6875rem; margin-left: 0.35rem; }
   .cd-sub span:last-child { color: var(--fg); font-size: 1.65rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* Dan's pick C (2026-12-20): while a season's code takes something off, the subtotal goes small and "You pay" carries the big number. */
+  .cd-sub.is-paying span:last-child { font-size: 1rem; font-weight: 500; }
+  .cd-season { text-wrap: pretty; }
+  .cd-pay {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid var(--border-bright);
+    font-size: 1rem; color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums;
+  }
+  .cd-pay[hidden] { display: none; }
+  .cd-pay small { color: #b9b0a2; font-size: 0.6875rem; margin-left: 0.35rem; }
+  .cd-pay span:last-child { color: var(--fg); font-size: 1.65rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .cd-tax { font-size: 0.75rem; line-height: 1.5; color: #b9b0a2; margin: 0.45rem 0 0; }
   .cd-offer { font-size: 0.8125rem; line-height: 1.45; color: var(--brass-bright); margin: 0.45rem 0 0; }
   .cd-note { margin: 0 0 0.9rem; font-size: 0.84rem; line-height: 1.4; color: var(--brass-bright); }
