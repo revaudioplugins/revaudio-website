@@ -940,8 +940,12 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
   }
   .cd-sub small { color: #b9b0a2; font-size: 0.6875rem; margin-left: 0.35rem; }
   .cd-sub span:last-child { color: var(--fg); font-size: 1.65rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  /* Dan's pick C (2026-12-20): while a season's code takes something off, the subtotal goes small and "You pay" carries the big number. */
-  .cd-sub.is-paying span:last-child { font-size: 1rem; font-weight: 500; }
+  /* Dan's pick C (2026-12-20): while a season's code takes something off, the subtotal goes small and "You pay" carries the big number.
+     Dan's note (2026-12-20): struck and dimmed like the site's other old prices, in --fg-dim: --fg-faint misses 4.5:1 on the drawer's gradient here (4.41-4.49). */
+  .cd-sub.is-paying span:last-child {
+    font-size: 1rem; font-weight: 500;
+    color: var(--fg-dim); text-decoration: line-through;
+  }
   .cd-season { text-wrap: pretty; }
   .cd-pay {
     display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;

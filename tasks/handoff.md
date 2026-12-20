@@ -142,6 +142,11 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
   - Not changed, Gil's code (in the message to him): a page loaded inside the sale and left open past its end keeps
     showing "You pay $29.40" until the cart changes or the page reloads, while the payment window would charge the
     full price; today's cart shows the same stale amount inside the sentence.
+  - Dan's bench note (2026-12-20 14:58, "put an cross cut that shows that this is not the price use will pay"), then
+    "dim it": in the sale the small subtotal amount is struck and dimmed like the site's other old prices, in
+    `--fg-dim` (`--fg-faint` measured 4.41-4.49 on the drawer's gradient, under 4.5:1; `--fg-dim` 4.79-4.88). No box
+    moved (0.0 px at 1141x636, 375x553, 1312x734); spec 20 of 20. The QA compare's section 1 now differs only in
+    `subNum.color` (expected; the script counts any colour change as a difference).
   - Before main: Gil hears (the season line is his; Dan sends the message), then Dan's word.
 - For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
   go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect

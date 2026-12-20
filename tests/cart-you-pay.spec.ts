@@ -47,6 +47,15 @@ const subtotal = (page: Page) => page.locator('[data-cart-foot] [data-cart-subto
 const subRem = (page: Page) => subtotal(page).evaluate((el) =>
   Math.round(parseFloat(getComputedStyle(el).fontSize) / parseFloat(getComputedStyle(document.documentElement).fontSize) * 100) / 100);
 const youPays = (page: Page) => foot(page).evaluate((el) => (el.innerText.match(/You pay/g) || []).length);
+// a colour token as this page resolves it (high-contrast mode gives the tokens other values)
+const tokenColor = (page: Page, token: string) => page.evaluate((t) => {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${t})`;
+  document.body.appendChild(probe);
+  const c = getComputedStyle(probe).color;
+  probe.remove();
+  return c;
+}, token);
 
 async function expectRow(page: Page, sub: number, pay: number) {
   await expect(row(page)).toBeVisible();
@@ -54,6 +63,10 @@ async function expectRow(page: Page, sub: number, pay: number) {
   await expect(row(page)).toContainText(money(pay));
   await expect(subtotal(page)).toHaveText(money(sub));
   expect(await subRem(page)).toBe(1);
+  // Dan's note (2026-12-20): the subtotal is struck through, the price before the code
+  await expect(subtotal(page)).toHaveCSS('text-decoration-line', /line-through/);
+  // and dimmed like the site's other old prices, in --fg-dim (--fg-faint misses 4.5:1 on the drawer's gradient)
+  await expect(subtotal(page)).toHaveCSS('color', await tokenColor(page, '--fg-dim'));
   await expect(sentence(page)).toBeVisible();
   await expect(sentence(page)).not.toContainText('You pay');
   expect(await youPays(page)).toBe(1);
@@ -65,6 +78,8 @@ async function expectToday(page: Page, sub: number) {
   await expect(sentence(page)).toBeHidden();
   await expect(subtotal(page)).toHaveText(money(sub));
   expect(await subRem(page)).toBe(1.65);
+  await expect(subtotal(page)).toHaveCSS('text-decoration-line', 'none');
+  await expect(subtotal(page)).not.toHaveCSS('color', await tokenColor(page, '--fg-dim'));
   expect(await youPays(page)).toBe(0);
 }
 
