@@ -62,28 +62,27 @@ export const saleBundleCount = saleBundlePlugins.length;
  *  a buy button: it puts the bundle in the cart and opens it (Cart.astro). */
 export const saleBundleUrl = '/plugins';
 
-/** The bundle in the cart (Gil 2026-11-25): one Paddle price, $69 on both days. The licence
- *  worker's PADDLE_BUNDLE_PRICE (revlimiter-license) mints every paid plugin's key for it, so
- *  the two ids must match. Product pro_01m89q42p15tjnxjjbbbcw5v72. */
+/** The bundle in the cart: one Paddle price. $69 on Black Friday / Cyber Monday (Gil 2026-11-25); since 2026-12-20
+ *  the same price id is $99 and the bundle is on sale every day (Gil: until new bundles come with new plugins). The
+ *  licence worker's PADDLE_BUNDLE_PRICE (revlimiter-license) mints every paid plugin's key for it, so the two ids
+ *  must match. Product pro_01m89q42p15tjnxjjbbbcw5v72. */
 export const saleBundle = {
   slug: 'bundle',
   name: `RevAudio bundle (all ${saleBundleCount} plugins)`,
   paddlePriceId: 'pri_01m89s443rzzrxj4180yj2ny91',
-  priceUsd: 69,
+  priceUsd: 99, // = Paddle's price (Gil 2026-12-20); was 69 on BF/CM
   formats: 'VST3 · AU · AAX',
-  /** The cart drops it from here on (a bundle left in a cart after the sale can't be bought). */
-  until: salePhases[salePhases.length - 1].end,
-  /** The cart row's second line (where a single plugin says "1 licence · Digital download"). */
   meta: '6 licence keys in one email · GAS + GAS 2 free',
   /** The plugins it holds, as src/data/plugins.ts slugs, in saleBundlePlugins' order (the TV's BUNDLES tab and
    *  bundle page). Every paid one is in it, so the cart takes singles out when the bundle goes in. */
   slugs: ['revlimiter', 'revfx', 'radio-roulette', 'gas', 'gas2', 'drift', 'obdtune', 'widebeam'],
-  /** On the TV (WordWall.astro, Dan's pick A 2026-11-25): the BUNDLES tab, the bundle's channel, its page. */
+  /** On the TV (WordWall.astro, Dan's pick A 2026-11-25; every day since 2026-12-20): the BUNDLES tab, the bundle's
+   *  channel, its page. */
   tv: {
     name: `All ${saleBundleCount} plugins`,
     short: `All ${saleBundleCount}`,
     blurb: `All ${saleBundleCount} in one order: 6 licence keys in one email.\nDRIFT’s release build comes free when it ships.`,
-    /** the words line, the sale's end appended per phase */
+    /** the words line under the blurb */
     words: ['6 keys', 'GAS + GAS 2 free'],
   },
 };

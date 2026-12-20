@@ -62,11 +62,11 @@ for (const p of plugins) {
     cartCatalog[p.slug] = { name: p.name, price: p.introPriceUsd ?? p.regularPriceUsd ?? 0, img: thumbnail?.src ?? '', formats: p.systemReq.formats };
   }
 }
-// The Black Friday / Cyber Monday bundle (the sale strip's bundle line and the TV's bundle page add it);
-// read() drops it once the sale is over.
+// The bundle (src/data/sale.ts; the TV's bundle page adds it, and the BF/CM strip and intro did). On sale every day
+// since 2026-12-20, so no `until`: read() drops an item only when its catalog line has one.
 checkoutMap[saleBundle.slug] = saleBundle.paddlePriceId;
 const bundleThumb = await getImage({ src: bundleThumbSrc, width: 288, format: 'webp' });
-cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, until: Date.parse(saleBundle.until), meta: saleBundle.meta, includes: saleBundle.slugs };
+cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, meta: saleBundle.meta, includes: saleBundle.slugs };
 // Site-wide seasonal codes (Gil 2026-12-17: people missed SANTA because only Paddle's own field took it). Keyed by
 // the head gate's html[data-sale] / html[data-season] value; the cart names the code and rides it into Paddle.
 // Personal codes never go here. A new season adds its line.
@@ -664,7 +664,10 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
         };
         var offer = offerFor(items);
         var season = seasonNow();
-        if (season) checkout.discountCode = season.code;
+        // The bundle has its own price: no code on it. Paddle's season codes aren't limited to the singles (SANTA took
+        // 40% off the $99 bundle, checked 2026-12-20), so a bundle checkout sends none and hides Paddle's code field.
+        if (items.some(function (i) { return catalog[i.slug] && catalog[i.slug].includes; })) checkout.settings = { showAddDiscounts: false };
+        else if (season) checkout.discountCode = season.code;
         else if (offer) {
           checkout.discountCode = offer.code;
           checkout.settings = { showAddDiscounts: false, allowDiscountRemoval: false };
