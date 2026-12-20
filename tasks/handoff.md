@@ -112,14 +112,37 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
     `src/components/widebeam/projector/WbpGate.astro` (all three gates). The line shows only under
     `html[data-season='xmas']`, reads `src/data/season.ts`, and leaves with the season with no push. Not on RevFX
     (`RfxHero.astro` is in Yoni's open claim) and not on DRIFT (no buy key today).
-  - `src/components/Cart.astro`: ONLY the CSS of the terms row (`.cd-agree`, card 27: one plate, a 28 px box). The season
+  - `src/components/Cart.astro`: in Day 1 ONLY the CSS of the terms row (`.cd-agree`, card 27: one plate, a 28 px box;
+    the 2026-12-20 "You pay" row below changes more of the file). The season
     line and the code that rides into Paddle are Gil's `b0465ea`; this work's own cart line was dropped for it.
   - NOT in, do not push: the 10% pop-up held while a sale runs (`WelcomeDiscountPopup.astro` + its spec). Built, then
     parked on Gil's answer of 2026-12-17 (it would stop the pop-up's email collection during a sale). It sits on the
     local branch `feat/phone-polish-d1-popup`.
-  - Open from Dan's notes of 2026-12-18, not built: the cart's big number should show what the buyer pays when a
+  - From Dan's notes of 2026-12-18 (built 2026-12-20, the entry below): the cart's big number should show what the buyer pays when a
     discount applies. Options first, Dan picks, Gil hears. A personal `?offer=` code carries no percentage in the
     browser, so only a season can show a number.
+- 2026-12-20, the cart's "You pay" row (branch `feat/cart-you-pay`, draft PR #39: `62d88d0` look C, `533d553` the
+  short-window variant; sessions "RevAudio mobile polish" [ab9af2] then its follow-up on Opus). NOT on main yet.
+  - Dan's picks: look C on the day page (2026-12-20), then, on the checker's page at 14:29, C with the short-window
+    variant over C as first picked.
+  - `src/components/Cart.astro` (beyond the terms row of Day 1): a summary block where, while a season's code takes
+    something off, the Subtotal goes small, Gil's season sentence stays without its "You pay $X" ending, and a new
+    `.cd-pay` row (`[data-cart-pay]`, "You pay USD $29.40") carries the big number; the season part of `sync()`
+    sets the row, the sentence and `is-paying` on `[data-cart-sub]` and `[data-cart-foot]`; in a window up to 700 px
+    tall `.cd-foot.is-paying .cd-next` (the helper line "Next, enter your details…") is hidden. The code sent to
+    Paddle, when the sentence shows and the sum are Gil's `b0465ea` logic, unchanged. New spec
+    `tests/cart-you-pay.spec.ts` (clock pinned; 20 cases over chromium and mobile-safari).
+  - Why the variant: the row makes the foot 45 px taller; with one plugin, C as first picked cut "Continue to
+    payment" at 1141x636 (Dan's Safari, 32 px under the scroll area's end) and the terms row at 375x553; the variant
+    is whole there again. Known gap: at window heights 624-625 (390 wide and up) the button is cut by up to 1.1 px
+    where today's cart fits it. With three plugins the button is under the fold in every version at short sizes.
+  - Checked (scripts in `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/steps/cf/`): equal to
+    the pixel to C at 402x714, 360x740, 1312x734 (one and three plugins) and to today after the sale at eight sizes;
+    the spec 20 of 20 locally; PR #39 Smoke green on `533d553`. Not seen: real Safari, a real phone, the payment window.
+  - Not changed, Gil's code (in the message to him): a page loaded inside the sale and left open past its end keeps
+    showing "You pay $29.40" until the cart changes or the page reloads, while the payment window would charge the
+    full price; today's cart shows the same stale amount inside the sentence.
+  - Before main: Gil hears (the season line is his; Dan sends the message), then Dan's word.
 - For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
   go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect
   them on main before 30.12. Cards that come to your new RevLimiter page as requirements instead of being built on
@@ -129,8 +152,10 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
   the TV, a card's own address (`/?plugin=<slug>`) opening the card (your `popstate`). On 3.1 this work checks what is
   live: if the new RevLimiter page is not, those cards come back here as small fixes.
 - For `feat/garage-home` (claims `Cart.astro`, `WelcomeDiscountPopup.astro`): Day 1 changed only the terms row's CSS in
-  `Cart.astro`; the pop-ups are untouched. For the 2026-11-17 WIDE BEAM claim: `WbpGate.astro` got a `.wbp-buykey`
-  wrapper around the buy key and one `.wbp-xmas` line under it, shown only in the Christmas season.
+  `Cart.astro`; the pop-ups are untouched. Since 2026-12-20 `feat/cart-you-pay` also changes `Cart.astro` (the summary
+  block, the season part of `sync()` and the foot's CSS; the entry above): merge with it in mind.
+  For the 2026-11-17 WIDE BEAM claim: `WbpGate.astro` got a `.wbp-buykey` wrapper around the buy key and one
+  `.wbp-xmas` line under it, shown only in the Christmas season.
 - Later days, claimed here on their day: Day 2 `Header.astro`, `XmasStrip.astro` / `SaleStrip.astro`, `CartFab.astro`,
   `Footer.astro`, `CookieBanner.astro`; Day 3 `WordWall.astro` (only the category keys' and list pictures' CSS, the
   PRODUCT PAGE key in the card and opening the card from its top; the picture's press and `popstate` stay with
