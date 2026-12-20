@@ -63,14 +63,14 @@ export const saleBundleCount = saleBundlePlugins.length;
 export const saleBundleUrl = '/plugins';
 
 /** The bundle in the cart: one Paddle price. $69 on Black Friday / Cyber Monday (Gil 2026-11-25); since 2026-12-20
- *  the same price id is $99 and the bundle is on sale every day (Gil: until new bundles come with new plugins). The
+ *  the same price id is $119 and the bundle is on sale every day (Gil: until new bundles come with new plugins). The
  *  licence worker's PADDLE_BUNDLE_PRICE (revlimiter-license) mints every paid plugin's key for it, so the two ids
  *  must match. Product pro_01m89q42p15tjnxjjbbbcw5v72. */
 export const saleBundle = {
   slug: 'bundle',
   name: `RevAudio bundle (all ${saleBundleCount} plugins)`,
   paddlePriceId: 'pri_01m89s443rzzrxj4180yj2ny91',
-  priceUsd: 99, // = Paddle's price (Gil 2026-12-20); was 69 on BF/CM
+  priceUsd: 119, // = Paddle's price (Gil 2026-12-20: 119, not 99, so it never reads as a better deal than Black Friday); was 69 on BF/CM
   formats: 'VST3 · AU · AAX',
   meta: '6 licence keys in one email · GAS + GAS 2 free',
   /** The plugins it holds, as src/data/plugins.ts slugs, in saleBundlePlugins' order (the TV's BUNDLES tab and
