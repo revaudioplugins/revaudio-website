@@ -578,8 +578,9 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
       var seasonEl = drawer && drawer.querySelector('[data-cart-season]');
       var season = seasonNow();
       if (seasonEl) {
-        // The bundle has its own price: the code doesn't take more off it.
-        var off = season ? c.reduce(function (s, i) { return s + (catalog[i.slug] && catalog[i.slug].includes ? 0 : (i.price || 0) * (i.qty || 1)); }, 0) * season.pct / 100 : 0;
+        // The code takes its cut off everything, the bundle too (Gil 2026-12-20: "all bundles and all plugins with no
+        // exceptions"; Paddle's season codes aren't limited to any product).
+        var off = season ? sub * season.pct / 100 : 0;
         if (season && off > 0) {
           seasonEl.textContent = season.name + ': ' + season.pct + '% off with code ' + season.code + ', applied automatically at payment. You pay ' + money(Math.round((sub - off) * 100) / 100) + '.';
           if (offerEl) offerEl.hidden = true;
@@ -664,10 +665,7 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
         };
         var offer = offerFor(items);
         var season = seasonNow();
-        // The bundle has its own price: no code on it. Paddle's season codes aren't limited to the singles (SANTA took
-        // 40% off the $99 bundle, checked 2026-12-20), so a bundle checkout sends none and hides Paddle's code field.
-        if (items.some(function (i) { return catalog[i.slug] && catalog[i.slug].includes; })) checkout.settings = { showAddDiscounts: false };
-        else if (season) checkout.discountCode = season.code;
+        if (season) checkout.discountCode = season.code;
         else if (offer) {
           checkout.discountCode = offer.code;
           checkout.settings = { showAddDiscounts: false, allowDiscountRemoval: false };
