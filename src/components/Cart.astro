@@ -593,6 +593,7 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
         if (payEl) payEl.hidden = !payOn;
         var subRow = drawer.querySelector('[data-cart-sub]');
         if (subRow) subRow.classList.toggle('is-paying', payOn);
+        if (footEl) footEl.classList.toggle('is-paying', payOn);
       }
     }
 
@@ -954,6 +955,13 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
   .cd-offer { font-size: 0.8125rem; line-height: 1.45; color: var(--brass-bright); margin: 0.45rem 0 0; }
   .cd-note { margin: 0 0 0.9rem; font-size: 0.84rem; line-height: 1.4; color: var(--brass-bright); }
   .cd-next { font-size: 0.8125rem; color: #b9b0a2; line-height: 1.6; margin: 0; padding-top: 0.4rem; }
+  /* The "You pay" row makes the foot taller: in a short window the helper line gives most of that room back,
+     so "Continue to payment" at open with one plugin fits close to how it did before the row (2026-12-20):
+     about 2px less room, so at window heights 624-625 the button is cut by up to 1px where it used to fit.
+     700px: the foot with the row and the helper needs a 688px window at 320 wide; 714 keeps the helper. */
+  @media (max-height: 700px) {
+    .cd-foot.is-paying .cd-next { display: none; }
+  }
 
   /* Consent checkbox — required before checkout; its links open the reader popup. */
   .cd-agree {

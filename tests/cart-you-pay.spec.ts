@@ -107,6 +107,42 @@ test.describe('the cart\'s "You pay" row', () => {
     await expectToday(page, price('revlimiter'));
   });
 
+  // The "You pay" row makes the foot taller. In a short window (Dan's own Safari, 1141x636) the helper line
+  // "Next, enter your details..." gives its room back, so "Continue to payment" stays whole at open, as today.
+  // A tall window and a cart off a season keep the helper line. Viewport set before the page loads (the
+  // mobile-safari project's own 393x660 is a short window).
+  const helper = (page: Page) => page.locator('[data-cart-foot] .cd-next');
+  const keyInsideScrollArea = (page: Page) => page.evaluate(() => {
+    const d = document.querySelector('[data-cart-drawer]')!;
+    const body = d.querySelector('.cd-body')!;
+    const b = body.getBoundingClientRect();
+    const k = d.querySelector('[data-checkout]')!.getBoundingClientRect();
+    return body.scrollTop === 0 && k.top >= b.top && k.bottom <= Math.min(innerHeight, b.bottom);
+  });
+
+  test('a short window in the sale: the helper line steps aside and "Continue to payment" is whole at open', async ({ page }) => {
+    await page.setViewportSize({ width: 1141, height: 636 });
+    await open(page, XMAS, ['revlimiter']);
+    await expect(row(page)).toBeVisible();
+    await expect(helper(page)).toBeHidden();
+    await expect.poll(() => keyInsideScrollArea(page)).toBe(true);
+  });
+
+  test('the same short window after the sale: today\'s foot, helper line included', async ({ page }) => {
+    await page.setViewportSize({ width: 1141, height: 636 });
+    await open(page, AFTER, ['revlimiter']);
+    await expectToday(page, price('revlimiter'));
+    await expect(helper(page)).toBeVisible();
+    await expect(helper(page)).toHaveText('Next, enter your details and choose a payment method.');
+  });
+
+  test('a tall window in the sale: the row and the helper line both show', async ({ page }) => {
+    await page.setViewportSize({ width: 1312, height: 734 });
+    await open(page, XMAS, ['revlimiter']);
+    await expect(row(page)).toBeVisible();
+    await expect(helper(page)).toBeVisible();
+  });
+
   test('the sale ends with the drawer open: a change to the cart takes the row away', async ({ page }) => {
     await open(page, new Date(Date.parse(christmas.end) - 10 * 60e3), ['revlimiter', 'radio-roulette']);
     const both = price('revlimiter') + price('radio-roulette');
