@@ -1412,6 +1412,13 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
        fractional scroll's fraction, which left a 1px strip of the page above
        showing; up, the TV's top edge tucks <1px under the nav's hairline. */
     const landY = (off: number) => Math.ceil(window.scrollY + off);
+    /* The line the TV parks under: the nav, plus the sale / Christmas strip stuck above it while one is up
+       (--sale-h; the TV's height already counts it as --ww-nav, so landing under the nav alone tucked the TV's top
+       under the strip, and the fit test let through a TV 46 px too tall for the screen). */
+    const headH = () => {
+      const cs = getComputedStyle(document.documentElement);
+      return (parseFloat(cs.getPropertyValue('--site-nav-h')) || 44) + (parseFloat(cs.getPropertyValue('--sale-h')) || 0);
+    };
 
     /* Links to the TV on the TV's own page (home's closing CTA "/#plugins"; on /plugins, the
        header's PLUGINS, the footer, the cart's "Explore the plugins") glide to the TV instead of
@@ -1436,8 +1443,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       e.stopPropagation();
       a.closest('dialog')?.close(); // the cart drawer
       if (history.state?.wwView === 'panel') history.back(); // a phone's open plugin: back to the list (popstate)
-      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-nav-h')) || 44;
-      const y = landY(section.getBoundingClientRect().top - nav);
+      const y = landY(section.getBoundingClientRect().top - headH());
       if (lenis) {
         if (lenis.isScrolling !== 'smooth') lenis.scrollTo(window.scrollY, { immediate: true }); // sync, no move
         lenis.scrollTo(y, { duration: DUR_ANCHOR, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
@@ -1637,7 +1643,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
         // the page itself did not move: a sideways swipe, Space on a button, a wheel inside an open drawer
         const moved = window.scrollY - startY;
         if (Math.abs(moved) < 1 || document.querySelector('dialog[open]')) return;
-        const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-nav-h')) || 44;
+        const nav = headH();
         const r = section.getBoundingClientRect();
         if (r.height > window.innerHeight - nav + 2) return; // taller than the screen: nothing to land
         const off = r.top - nav; // 0 = the TV sits exactly under the nav
@@ -2516,10 +2522,11 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
      glide park it: exactly under the nav. global.css pads every anchor jump
      by --nav-h + 0.75rem (html scroll-padding-top, for focus); this takes
      that back and adds the real bar (--site-nav-h, from the header script: a
-     phone's bar is taller than --nav-h). Negative on a laptop, which
-     scroll-margin allows. */
+     phone's bar is taller than --nav-h) and the sale / Christmas strip stuck
+     above it (--sale-h, 0 when none). Negative on a laptop without a strip,
+     which scroll-margin allows. */
   :global(section#plugins) {
-    scroll-margin-top: calc(var(--site-nav-h, var(--nav-h)) - var(--nav-h) - 0.75rem);
+    scroll-margin-top: calc(var(--site-nav-h, var(--nav-h)) + var(--sale-h, 0px) - var(--nav-h) - 0.75rem);
   }
 
   /* ---- ONE SCREEN (Dan 2026-10-14: "when I scroll, the site fits the screen
@@ -2944,10 +2951,20 @@ html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel {
   grid-template-columns: minmax(0, clamp(26rem, 34vw, 28rem)) minmax(0, 1fr); grid-template-areas: 'info ui';
   column-gap: clamp(1.5rem, 3vw, 3rem);
 }
+/* the Christmas cabinet (roll 4): its frost climbs into the glass's bottom-left corner, over the last row's first key
+   (Product page; Yoni 2026-12-21: "the product page is cut"), so the lit plugin's page steps clear of it, in the roll's
+   own pixels: right by what the menu steps clear of the holly (the scoped .ww-osd rule); a short window lifts it too */
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'][data-ww-frame='4'] > .ww-panel { padding-left: calc(var(--ww-frame-u) * 200); }
 /* a short window (a laptop browser not maximised, or with the BF/CM strip up): the words column tightens, ~35 px, so
    it still fits the glass in one screen; below ~600 px the TV grows instead */
 @media (max-height: 680px) {
-  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] { --lay-nm: clamp(1.9rem, 2.8vw, 2.5rem); }
+  /* less glass round the content and between its rows, and the categories on one row: the sale's BUNDLES key plus the Christmas cabinet's
+     holly step wrapped FREE onto a second row at 1280, 35 px the TV no longer had (Yoni 2026-12-21, 1280x585 under the
+     Christmas strip: "the product page is cut") */
+  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] { --lay-nm: clamp(1.9rem, 2.8vw, 2.5rem); --ww-breath: 8px; --ww-row-gap: .6rem; }
+  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cat { font-size: clamp(1rem, 1.55vw, 1.35rem); }
+  /* the Christmas cabinet's frost (above): with 8 px of glass under the keys it still reached the last row, 20 up clears it */
+  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'][data-ww-frame='4'] > .ww-panel { padding-bottom: calc(var(--ww-frame-u) * 20); }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-info { gap: .3rem; }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-phead { gap: .2rem; }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-blurb { font-size: .94rem; line-height: 1.36; height: calc(var(--lay-bl-lines) * 1.36em); }

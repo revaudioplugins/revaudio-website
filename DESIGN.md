@@ -240,6 +240,15 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
       name, blurb, gaps, the Try key, the price) so it still fits one screen. Measured on 10 laptop sizes x 9 channels:
       nothing leaves the panel or the glass; at 1280x600 and 1573x620 one screen; at 1573x560 the TV runs 44 px past
       the screen (scroll). Windows 680 px tall or more are unchanged.
+    - The sale strip and the Christmas cabinet (Yoni 2026-12-21, 1280x585, the frost over Product page's icon: "the
+      product page is cut"): the lock, the glide and the `#plugins` anchor park the TV under the strip + nav (the
+      TV's height already counted the strip; landing under the nav alone tucked the menu under the strip, and the fit
+      test passed a TV 46 px too tall). Below 680 px tall: the categories set a size smaller so they hold one row
+      (the sale's BUNDLES key + the holly step wrapped FREE alone onto a second), 8 px of glass round the content
+      instead of 15, rows .6rem apart. The Christmas cabinet's frost climbs into the glass's bottom-left corner, so
+      the lit plugin's page steps clear of it in the roll's own pixels: 200 right (as the menu clears the holly),
+      20 up in a short window. Measured: frost over the words 0 px at 21 laptop sizes x 9 channels (live: ~440 px²
+      over Product page at 1280x553-620); at 1280x585 the whole TV fits one screen (live: 55 px past).
     - The menu and the page (Dan 2026-11-25, on the bundle's page: "a dividing line ... a section a bit darker so you
       feel the difference between the sections"; his pick C of four, "your line, as drawn"): the glass behind the
       categories and the strip is black at 35% over the glow, across the whole glass, down to halfway between the strip
