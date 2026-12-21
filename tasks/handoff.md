@@ -122,7 +122,8 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
     discount applies. Options first, Dan picks, Gil hears. A personal `?offer=` code carries no percentage in the
     browser, so only a season can show a number.
 - 2026-12-20, the cart's "You pay" row (branch `feat/cart-you-pay`, draft PR #39: `62d88d0` look C, `533d553` the
-  short-window variant; sessions "RevAudio mobile polish" [ab9af2] then its follow-up on Opus). NOT on main yet.
+  short-window variant; sessions "RevAudio mobile polish" [ab9af2] then its follow-up on Opus). To main 2026-12-21 on Dan's
+  word ("push to main").
   - Dan's picks: look C on the day page (2026-12-20), then, on the checker's page at 14:29, C with the short-window
     variant over C as first picked.
   - `src/components/Cart.astro` (beyond the terms row of Day 1): a summary block where, while a season's code takes
@@ -150,7 +151,8 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
   - 2026-12-21: main merged in (Gil's 12-20 bundle commits `1d227e8`, `b028c3b`, `e174aba`). The sum is now his: the
     code comes off everything, the bundle too, so the row shows for a bundle cart as well ($119.00 -> $71.40). The spec's
     bundle cases follow it; `cart-you-pay` + `sale-bundle-tv` 30 of 30.
-  - Before main: Gil hears (the season line is his; Dan sends the message), then Dan's word.
+  - Gil's page (before/after pictures, what is not changed, the stale price above):
+    https://claude.ai/artifact/EwjyZAscu8kwnMficuKdpn. Not seen by a session: a real phone, the payment window.
 - For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
   go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect
   them on main before 30.12. Cards that come to your new RevLimiter page as requirements instead of being built on
