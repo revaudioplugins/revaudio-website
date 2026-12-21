@@ -147,6 +147,9 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
     `--fg-dim` (`--fg-faint` measured 4.41-4.49 on the drawer's gradient, under 4.5:1; `--fg-dim` 4.79-4.88). No box
     moved (0.0 px at 1141x636, 375x553, 1312x734); spec 20 of 20. The QA compare's section 1 now differs only in
     `subNum.color` (expected; the script counts any colour change as a difference).
+  - 2026-12-21: main merged in (Gil's 12-20 bundle commits `1d227e8`, `b028c3b`, `e174aba`). The sum is now his: the
+    code comes off everything, the bundle too, so the row shows for a bundle cart as well ($119.00 -> $71.40). The spec's
+    bundle cases follow it; `cart-you-pay` + `sale-bundle-tv` 30 of 30.
   - Before main: Gil hears (the season line is his; Dan sends the message), then Dan's word.
 - For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
   go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect

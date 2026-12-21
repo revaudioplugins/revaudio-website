@@ -1,21 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
 import { christmas } from '../src/data/season';
-import { salePhases, saleBundle } from '../src/data/sale';
+import { saleBundle } from '../src/data/sale';
 import { plugins } from '../src/data/plugins';
 
 // The cart's foot during a season's code (Dan's pick C, 2026-12-20): the subtotal stays the full price, set
 // small; Gil's sentence names the code; a row of its own, "You pay", carries the price after the code as the
-// big number. Shown exactly when the sentence is: a season is live and its code takes something off (the
-// bundle has its own price, so a cart of only the bundle shows today's foot). Off a season the foot is today's.
+// big number. Shown exactly when the sentence is: a season is live and its code takes something off. The code takes
+// its cut off the bundle too (Gil 2026-12-20). Off a season the foot is today's.
 // setSystemTime, not setFixedTime: GSAP's ticker reads the clock (see sale-bundle-tv.spec.ts).
 
 const mid = (a: string, b: string) => new Date((Date.parse(a) + Date.parse(b)) / 2);
 const XMAS = mid(christmas.start, christmas.end);
 const AFTER = new Date(Date.parse(christmas.end) + 14 * 86400e3);
-// The bundle lives in the cart only until the last Black Friday phase ends (sale.ts saleBundle.until):
-// its cases run inside Cyber Monday, a season of the same kind (seasonCodes in Cart.astro).
-const CM = salePhases[salePhases.length - 1];
-const IN_CM = mid(CM.start, CM.end);
 
 const price = (slug: string) => {
   const p = plugins.find((x) => x.slug === slug)!;
@@ -91,16 +87,20 @@ test.describe('the cart\'s "You pay" row', () => {
     await expect(sentence(page)).toHaveText(`${christmas.name}: ${christmas.pct}% off with code ${christmas.code}, applied automatically at payment.`);
   });
 
-  test('only the bundle inside a season: no row, no sentence, today\'s foot', async ({ page }) => {
-    await open(page, IN_CM, [saleBundle.slug]);
-    await expectToday(page, saleBundle.priceUsd);
+  test('only the bundle inside the sale: the row takes the code off the bundle', async ({ page }) => {
+    await open(page, XMAS, [saleBundle.slug]);
+    await expectRow(page, saleBundle.priceUsd, after(saleBundle.priceUsd, christmas.pct));
   });
 
-  test('a plugin and the bundle inside a season: the row takes the code off the plugin only', async ({ page }) => {
-    await open(page, IN_CM, ['revlimiter', saleBundle.slug]);
-    const p = price('revlimiter');
-    const sub = p + saleBundle.priceUsd;
-    await expectRow(page, sub, Math.round((sub - p * CM.pct / 100) * 100) / 100);
+  test('a plugin and the bundle inside the sale: the row takes the code off both', async ({ page }) => {
+    await open(page, XMAS, ['revlimiter', saleBundle.slug]);
+    const sub = price('revlimiter') + saleBundle.priceUsd;
+    await expectRow(page, sub, after(sub, christmas.pct));
+  });
+
+  test('only the bundle after the sale: no row, today\'s foot', async ({ page }) => {
+    await open(page, AFTER, [saleBundle.slug]);
+    await expectToday(page, saleBundle.priceUsd);
   });
 
   test('a personal ?offer= code inside the Christmas sale: the season wins, its row shows, the offer line hides', async ({ page }) => {

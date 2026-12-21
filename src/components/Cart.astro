@@ -62,11 +62,11 @@ for (const p of plugins) {
     cartCatalog[p.slug] = { name: p.name, price: p.introPriceUsd ?? p.regularPriceUsd ?? 0, img: thumbnail?.src ?? '', formats: p.systemReq.formats };
   }
 }
-// The Black Friday / Cyber Monday bundle (the sale strip's bundle line and the TV's bundle page add it);
-// read() drops it once the sale is over.
+// The bundle (src/data/sale.ts; the TV's bundle page adds it, and the BF/CM strip and intro did). On sale every day
+// since 2026-12-20, so no `until`: read() drops an item only when its catalog line has one.
 checkoutMap[saleBundle.slug] = saleBundle.paddlePriceId;
 const bundleThumb = await getImage({ src: bundleThumbSrc, width: 288, format: 'webp' });
-cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, until: Date.parse(saleBundle.until), meta: saleBundle.meta, includes: saleBundle.slugs };
+cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, meta: saleBundle.meta, includes: saleBundle.slugs };
 // Site-wide seasonal codes (Gil 2026-12-17: people missed SANTA because only Paddle's own field took it). Keyed by
 // the head gate's html[data-sale] / html[data-season] value; the cart names the code and rides it into Paddle.
 // Personal codes never go here. A new season adds its line.
@@ -579,8 +579,9 @@ seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: c
       var seasonEl = drawer && drawer.querySelector('[data-cart-season]');
       var season = seasonNow();
       if (seasonEl) {
-        // The bundle has its own price: the code doesn't take more off it.
-        var off = season ? c.reduce(function (s, i) { return s + (catalog[i.slug] && catalog[i.slug].includes ? 0 : (i.price || 0) * (i.qty || 1)); }, 0) * season.pct / 100 : 0;
+        // The code takes its cut off everything, the bundle too (Gil 2026-12-20: "all bundles and all plugins with no
+        // exceptions"; Paddle's season codes aren't limited to any product).
+        var off = season ? sub * season.pct / 100 : 0;
         // Dan's pick C (2026-12-20): the price after the code is the big number, on a "You pay" row of its own.
         var payEl = drawer.querySelector('[data-cart-pay]');
         var payOn = !!(season && off > 0);
