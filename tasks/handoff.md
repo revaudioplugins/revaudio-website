@@ -1,3 +1,30 @@
+## 2026-12-21 — Home TV: Product page cut on a 1280x585 laptop; the Christmas wreath goes (Claude Code `revaudio-50 [2352eb]`, Yoni's laptop 2, Opus 5.5) — branch `fix/tv-sale-fit` (worktree `../revaudio-website-noline`, from main `335b737`)
+
+Claim: CLOSED 2026-12-21 at the push, `revaudio-50`. Files: `src/components/WordWall.astro` (the lock's and the glide's
+header height, the `#plugins` anchor margin, the roll-4 panel step, the `max-height: 680px` block),
+`src/components/XmasSkin.astro` + `src/assets/seasons/xmas/wreath.webp` (the wreath out), `DESIGN.md` §Laptop layout B,
+this entry.
+- Yoni: "the tv place where the plugin shows - make the product page not to be cutted (right now its cutting even in
+  100% website scale). also - remove this bouncing flower bouqueut" (the wreath), then (his crop): "the whole problem is
+  this mark on the edge" = the Christmas cabinet's (roll 4) frost over Product page's magnifier.
+- His window: Chrome maximised on laptop 2 (1920x1080 at 150%) = 1280x585 CSS (less with a bookmarks bar).
+- Causes: (1) roll 4's frost climbs ~70 px into the glass's bottom-left corner and the words column started 25 px in:
+  ~440 px² of frost over Product page at 1280x553-620 (measured off the roll's alpha against the key's rect). (2) The
+  lock / glide / anchor parked under `--site-nav-h` only, not the Christmas strip (`--sale-h` 46): the fit test let a
+  TV 46 px too tall through, the landing tucked the menu under the strip. (3) The sale's BUNDLES key + the holly step
+  wrapped FREE onto a second category row at 1280 (+35 px): the TV ran 55 px past a 1280x585 screen, so the lock
+  never fired.
+- Fix: `headH()` = nav + strip for the lock and the glide, the anchor margin + `--sale-h`; roll 4's panel steps 200 roll
+  px right (= the menu's holly step) and, below 680 px tall, 20 up; below 680 px tall the categories 1.55vw (one row),
+  breath 8 px, row gap .6rem. The wreath: markup, script, CSS and the picture removed (Gil's art, in git before this).
+- Checks: `astro build` green; `npx playwright test` 160 passed, 6 skipped, 0 failed. Scratch scripts (sweep / frost /
+  real-Chrome flow): frost over the words 0 at 21 laptop sizes x 9 channels (live: 442 px² at 1280x585); TV past the
+  screen at 1280x585: 0 (live 55), 1280x553: 28 (live 87), 1141x600: 11 (live 34); >= 681 px tall: as before
+  (1280x681 0, 1280x800 0). Real Chrome maximised: the lock parks the TV under the strip, menu + Product page both
+  on screen. Not checked: WebKit / Safari, a phone (the rules are laptop-only; the wreath was on phones too).
+- Not done: below ~585 px tall (a bookmarks bar) the TV still runs past the screen (28 px at 553); Product page stays
+  on screen there (13 px of glass under it).
+
 ## 2026-12-14 — "What's inside" pile: polishing the cards' motion (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/deck-polish` (worktree `.claude/worktrees/inside-deck`, from main `7b48014`)
 
 Claim: CLOSED 2026-12-18 (B baked and sent to main), Claude Code "revaudio deck motion polish" [978f2b], Dan's Mac, Opus 5.5 (took it over from
