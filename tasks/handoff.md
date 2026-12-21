@@ -93,8 +93,9 @@ Claim: CLOSED 2026-12-18 (B baked and sent to main), Claude Code "revaudio deck 
 
 ## 2026-12-17 — The phone site: QA, then five polish days (Claude Code "RevAudio mobile polish" [ab9af2], Dan's Mac, Fable 5.2) — branch `feat/phone-polish-d1` (worktree `.claude/worktrees/phone-polish`, from main `ffa291c`)
 
-Claim: OPEN 2026-12-17 (plan approved by Dan 2026-12-17), "RevAudio mobile polish" [ab9af2]. Day 1 is in the push that
-carries this line (2026-12-18); Days 2 to 5 are not started.
+Claim: OPEN 2026-12-17 (plan approved by Dan 2026-12-17), "RevAudio mobile polish" [ab9af2]. LIVE: Day 1 (2026-12-18),
+the bigger PRESS THE SCREEN (2026-12-18), the cart's "You pay" row (2026-12-21). Days 2 to 5 are not started and no session
+holds them; Day 2 opens in its own session and claims its files here first.
 Plan, Dan's picks and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
 QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkCkLE9q3sXdxci; record
 `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-qa.md`.
@@ -122,8 +123,8 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
     discount applies. Options first, Dan picks, Gil hears. A personal `?offer=` code carries no percentage in the
     browser, so only a season can show a number.
 - 2026-12-20, the cart's "You pay" row (branch `feat/cart-you-pay`, draft PR #39: `62d88d0` look C, `533d553` the
-  short-window variant; sessions "RevAudio mobile polish" [ab9af2] then its follow-up on Opus). To main 2026-12-21 on Dan's
-  word ("push to main").
+  short-window variant; sessions "RevAudio mobile polish" [ab9af2] then its follow-up on Opus). LIVE since 2026-12-21
+  (`e59a8d0`, PR #39 merged; Dan: "push to main"). CLOSED.
   - Dan's picks: look C on the day page (2026-12-20), then, on the checker's page at 14:29, C with the short-window
     variant over C as first picked.
   - `src/components/Cart.astro` (beyond the terms row of Day 1): a summary block where, while a season's code takes
@@ -152,7 +153,11 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
     code comes off everything, the bundle too, so the row shows for a bundle cart as well ($119.00 -> $71.40). The spec's
     bundle cases follow it; `cart-you-pay` + `sale-bundle-tv` 30 of 30.
   - Gil's page (before/after pictures, what is not changed, the stale price above):
-    https://claude.ai/artifact/EwjyZAscu8kwnMficuKdpn. Not seen by a session: a real phone, the payment window.
+    https://claude.ai/artifact/EwjyZAscu8kwnMficuKdpn.
+  - Checked before main: Smoke green on `1752e3a`; the QA kit's 32 journeys on the merged build, 0.0 px, only the grey
+    differs. Checked on revaudio.net after the deploy (WebKit, 390x844, 1312x734, 1141x636): $49.00 -> $29.40, two plugins
+    $68.00 -> $40.80, the bundle $119.00 -> $71.40, "Continue to payment" whole on screen. Dan, after his own look the same
+    evening: "we chacked it goes". No session saw a real phone or the payment window.
 - For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
   go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect
   them on main before 30.12. Cards that come to your new RevLimiter page as requirements instead of being built on
@@ -162,8 +167,8 @@ QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkC
   the TV, a card's own address (`/?plugin=<slug>`) opening the card (your `popstate`). On 3.1 this work checks what is
   live: if the new RevLimiter page is not, those cards come back here as small fixes.
 - For `feat/garage-home` (claims `Cart.astro`, `WelcomeDiscountPopup.astro`): Day 1 changed only the terms row's CSS in
-  `Cart.astro`; the pop-ups are untouched. Since 2026-12-20 `feat/cart-you-pay` also changes `Cart.astro` (the summary
-  block, the season part of `sync()` and the foot's CSS; the entry above): merge with it in mind.
+  `Cart.astro`; the pop-ups are untouched. Since 2026-12-21 main's `Cart.astro` also has a new summary
+  block, a changed season part of `sync()` and new CSS for the foot (the entry above): merge with it in mind.
   For the 2026-11-17 WIDE BEAM claim: `WbpGate.astro` got a `.wbp-buykey` wrapper around the buy key and one
   `.wbp-xmas` line under it, shown only in the Christmas season.
 - Later days, claimed here on their day: Day 2 `Header.astro`, `XmasStrip.astro` / `SaleStrip.astro`, `CartFab.astro`,
