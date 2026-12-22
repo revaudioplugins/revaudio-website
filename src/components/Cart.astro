@@ -2,7 +2,8 @@
 import { getImage } from 'astro:assets';
 import { pluginImage } from '../lib/images';
 import { plugins } from '../data/plugins';
-import { saleBundle } from '../data/sale';
+import { saleBundle, salePhases } from '../data/sale';
+import { christmas } from '../data/season';
 import bundleThumbSrc from '../assets/sale/bundle-thumb.png';
 import TermsContent from './legal/TermsContent.astro';
 import EulaContent from './legal/EulaContent.astro';
@@ -61,14 +62,21 @@ for (const p of plugins) {
     cartCatalog[p.slug] = { name: p.name, price: p.introPriceUsd ?? p.regularPriceUsd ?? 0, img: thumbnail?.src ?? '', formats: p.systemReq.formats };
   }
 }
-// The Black Friday / Cyber Monday bundle (the sale strip's bundle line and the TV's bundle page add it);
-// read() drops it once the sale is over.
+// The bundle (src/data/sale.ts; the TV's bundle page adds it, and the BF/CM strip and intro did). On sale every day
+// since 2026-12-20, so no `until`: read() drops an item only when its catalog line has one.
 checkoutMap[saleBundle.slug] = saleBundle.paddlePriceId;
 const bundleThumb = await getImage({ src: bundleThumbSrc, width: 288, format: 'webp' });
-cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, until: Date.parse(saleBundle.until), meta: saleBundle.meta, includes: saleBundle.slugs };
+cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, meta: saleBundle.meta, includes: saleBundle.slugs };
+// Site-wide seasonal codes (Gil 2026-12-17: people missed SANTA because only Paddle's own field took it). Keyed by
+// the head gate's html[data-sale] / html[data-season] value; the cart names the code and rides it into Paddle.
+// Personal codes never go here. A new season adds its line.
+const seasonCodes: Record<string, { name: string; code: string; pct: number; start: number; end: number }> = {};
+for (const p of salePhases) seasonCodes[p.id] = { name: p.name, code: p.code, pct: p.pct, start: Date.parse(p.start), end: Date.parse(p.end) };
+seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: christmas.pct, start: Date.parse(christmas.start), end: Date.parse(christmas.end) };
 ---
 
 <script is:inline type="application/json" data-cart-catalog set:html={JSON.stringify(cartCatalog).replace(/</g, '\\u003c')}></script>
+<script is:inline type="application/json" data-cart-seasons set:html={JSON.stringify(seasonCodes).replace(/</g, '\\u003c')}></script>
 
 <script
   is:inline
@@ -109,7 +117,9 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
   <ul class="cd-items" data-cart-items aria-label="Plugins in your cart"></ul>
   <div class="cd-foot" data-cart-foot hidden>
     <div class="cd-summary">
-      <div class="cd-sub"><span>Subtotal <small>USD</small></span><span data-cart-subtotal>$0</span></div>
+      <div class="cd-sub" data-cart-sub><span>Subtotal <small>USD</small></span><span data-cart-subtotal>$0</span></div>
+      <p class="cd-offer cd-season" data-cart-season hidden></p>
+      <div class="cd-pay" data-cart-pay hidden><span>You pay <small>USD</small></span><span data-cart-pay-amount></span></div>
       <p class="cd-tax">Any applicable tax is calculated at payment.</p>
       <p class="cd-offer" data-cart-offer hidden></p>
     </div>
@@ -209,6 +219,20 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
         return o && OFFER_RE.test(o.code || '') && o.slug ? o : null;
       } catch (e) { return null; }
     }
+    // ---- Site-wide seasonal code (BF, CM, Christmas…) ----
+    // Live on the same instants as its strip, on every page (a tab left open past the end drops it); a dev
+    // preview (?sale= / ?season=) wears it too. The cart names the code and the price after it; checkout opens
+    // with it applied. It beats a personal offer (one code per order and the season's is the bigger one); the
+    // personal code stays unused for later.
+    var seasons = {};
+    try { seasons = JSON.parse(document.querySelector('[data-cart-seasons]').textContent || '{}'); } catch (e) {}
+    function seasonNow() {
+      if (html.dataset.seasonPreview || html.dataset.salePreview) return seasons[html.dataset.season || html.dataset.sale] || null;
+      var now = Date.now();
+      for (var id in seasons) if (now >= seasons[id].start && now < seasons[id].end) return seasons[id];
+      return null;
+    }
+
     // The offer only counts while its plugin is in the cart.
     function offerFor(cart) {
       var o = currentOffer();
@@ -552,6 +576,26 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
         offerEl.textContent = offerItem ? 'Your personal discount on ' + offerItem.name + ' is applied at payment.' : '';
         offerEl.hidden = !offerItem;
       }
+      var seasonEl = drawer && drawer.querySelector('[data-cart-season]');
+      var season = seasonNow();
+      if (seasonEl) {
+        // The code takes its cut off everything, the bundle too (Gil 2026-12-20: "all bundles and all plugins with no
+        // exceptions"; Paddle's season codes aren't limited to any product).
+        var off = season ? sub * season.pct / 100 : 0;
+        // Dan's pick C (2026-12-20): the price after the code is the big number, on a "You pay" row of its own.
+        var payEl = drawer.querySelector('[data-cart-pay]');
+        var payOn = !!(season && off > 0);
+        if (payOn) {
+          seasonEl.textContent = season.name + ': ' + season.pct + '% off with code ' + season.code + ', applied automatically at payment.';
+          if (payEl) payEl.querySelector('[data-cart-pay-amount]').textContent = money(Math.round((sub - off) * 100) / 100);
+          if (offerEl) offerEl.hidden = true;
+        }
+        seasonEl.hidden = !payOn;
+        if (payEl) payEl.hidden = !payOn;
+        var subRow = drawer.querySelector('[data-cart-sub]');
+        if (subRow) subRow.classList.toggle('is-paying', payOn);
+        if (footEl) footEl.classList.toggle('is-paying', payOn);
+      }
     }
 
     function openDrawer() {
@@ -629,7 +673,9 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
           customData: customData
         };
         var offer = offerFor(items);
-        if (offer) {
+        var season = seasonNow();
+        if (season) checkout.discountCode = season.code;
+        else if (offer) {
           checkout.discountCode = offer.code;
           checkout.settings = { showAddDiscounts: false, allowDiscountRemoval: false };
         }
@@ -895,24 +941,50 @@ cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceU
   }
   .cd-sub small { color: #b9b0a2; font-size: 0.6875rem; margin-left: 0.35rem; }
   .cd-sub span:last-child { color: var(--fg); font-size: 1.65rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* Dan's pick C (2026-12-20): while a season's code takes something off, the subtotal goes small and "You pay" carries the big number.
+     Dan's note (2026-12-20): struck and dimmed like the site's other old prices, in --fg-dim: --fg-faint misses 4.5:1 on the drawer's gradient here (4.41-4.49). */
+  .cd-sub.is-paying span:last-child {
+    font-size: 1rem; font-weight: 500;
+    color: var(--fg-dim); text-decoration: line-through;
+  }
+  .cd-season { text-wrap: pretty; }
+  .cd-pay {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid var(--border-bright);
+    font-size: 1rem; color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums;
+  }
+  .cd-pay[hidden] { display: none; }
+  .cd-pay small { color: #b9b0a2; font-size: 0.6875rem; margin-left: 0.35rem; }
+  .cd-pay span:last-child { color: var(--fg); font-size: 1.65rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .cd-tax { font-size: 0.75rem; line-height: 1.5; color: #b9b0a2; margin: 0.45rem 0 0; }
   .cd-offer { font-size: 0.8125rem; line-height: 1.45; color: var(--brass-bright); margin: 0.45rem 0 0; }
   .cd-note { margin: 0 0 0.9rem; font-size: 0.84rem; line-height: 1.4; color: var(--brass-bright); }
   .cd-next { font-size: 0.8125rem; color: #b9b0a2; line-height: 1.6; margin: 0; padding-top: 0.4rem; }
+  /* The "You pay" row makes the foot taller: in a short window the helper line gives most of that room back,
+     so "Continue to payment" at open with one plugin fits close to how it did before the row (2026-12-20):
+     about 2px less room, so at window heights 624-625 the button is cut by up to 1px where it used to fit.
+     700px: the foot with the row and the helper needs a 688px window at 320 wide; 714 keeps the helper. */
+  @media (max-height: 700px) {
+    .cd-foot.is-paying .cd-next { display: none; }
+  }
 
   /* Consent checkbox — required before checkout; its links open the reader popup. */
   .cd-agree {
-    display: flex; align-items: flex-start; gap: 0.55rem;
-    min-height: 44px; /* whole label is the tap target */
+    display: flex; align-items: center; gap: 0.75rem;
+    min-height: 56px; /* whole label is the tap target, one raised plate */
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border-bright); border-radius: 8px;
+    background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
+    box-shadow: 0 1px 0 #000, 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(239, 233, 223, 0.06);
     font-size: 0.8125rem; line-height: 1.65; color: #b9b0a2; cursor: pointer;
   }
   .cd-agree input {
-    flex: none; width: 20px; height: 20px; margin-top: 0.1rem;
+    flex: none; width: 28px; height: 28px; margin-top: 0;
     accent-color: var(--brass); cursor: pointer;
   }
   .cd-agree a { color: var(--brass-bright); text-decoration: underline; cursor: pointer; }
   .cd-agree a:hover { color: var(--brass); }
-  .cd-agree.is-error { color: #efaf91; }
+  .cd-agree.is-error { color: #efaf91; border-color: #efaf91; }
   .cd-agree.is-error input { outline: 2px solid #efaf91; outline-offset: 2px; }
   .cd-agree-hint, .cd-payment-error { margin: -0.35rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: #efaf91; }
 

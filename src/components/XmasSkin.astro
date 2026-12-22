@@ -4,9 +4,8 @@
 // pointer-events:none, so it never takes a click or a screen-reader turn, and none of it sits over the home TV.
 //   snow:      one canvas behind the nav glass, three depths; the pointer's wind pushes it, scrolling moves the
 //              near flakes more than the far ones. Stops when the tab is hidden.
-//   wreath:    hangs from the eave into the empty stretch of the nav, swings when the page scrolls.
 //   treeline:  a snowy pine ridge set on top of the footer, a few trees lit: the skin's lamps (DESIGN §2).
-// Reduced motion: no snow, nothing swings or twinkles. html.hc: off entirely.
+// Reduced motion: no snow, nothing twinkles. html.hc: off entirely.
 
 // The footer's ridge: pines of seeded sizes along two rows (SSR-stable).
 let seed = 23;
@@ -28,21 +27,10 @@ const ridgeBulbs = front.filter((t) => t.lit).flatMap((t, ti) =>
   }),
 );
 const ridgeStars = front.filter((t) => t.lit).map((t) => ({ x: t.x.toFixed(1), y: (112 - t.h - 2).toFixed(1) }));
-
-// The door wreath (Gil's Higgsfield picture 2026-12-08, its painted checkerboard cut away; 366x420).
-import wreathUrl from '../assets/seasons/xmas/wreath.webp?url';
 ---
 
 <div class="xm" data-xmas-skin aria-hidden="true">
   <canvas class="xm-snow" data-xm-snow></canvas>
-
-  {/* the wreath, hung from the eave on a red ribbon like on a door */}
-  <div class="xm-wreath" data-xm-wreath>
-    <div class="xm-wreath-swing" data-xm-swing>
-      <span class="xm-wreath-ribbon"></span>
-      <img src={wreathUrl} alt="" width="366" height="420" decoding="async" />
-    </div>
-  </div>
 
   {/* the footer's ridge: two rows of pines in the snow, a few of them lit; moved before the footer by the script */}
   <div class="xm-ridge" data-xm-ridge>
@@ -168,35 +156,6 @@ import wreathUrl from '../assets/seasons/xmas/wreath.webp?url';
     reduced.addEventListener?.('change', sync);
     new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-season', 'class'] });
     sync();
-
-    /* ── the wreath: over the widest empty stretch of the nav, a damped pendulum ── */
-    const wreath = root.querySelector<HTMLElement>('[data-xm-wreath]');
-    const swing = root.querySelector<HTMLElement>('[data-xm-swing]');
-    const place = () => {
-      if (!wreath) return;
-      const logo = document.querySelector('.site-nav .logo')?.getBoundingClientRect();
-      const right = document.querySelector('.site-nav .nav-right')?.getBoundingClientRect();
-      const gap = logo && right ? right.left - logo.right : 0;
-      wreath.hidden = gap < 260;
-      if (logo && right) wreath.style.left = `${Math.round(logo.right + gap * 0.42)}px`;
-    };
-    place();
-    addEventListener('resize', place);
-    if (swing) {
-      let a = 0, v = 0, prev = scrollY, sraf = 0;
-      const tick = () => {
-        v += (-a * 0.012) - v * 0.035;
-        a += v;
-        swing.style.rotate = `${a.toFixed(2)}deg`;
-        sraf = Math.abs(a) > 0.05 || Math.abs(v) > 0.02 ? requestAnimationFrame(tick) : 0;
-      };
-      addEventListener('scroll', () => {
-        if (reduced.matches || !on()) return;
-        const d = scrollY - prev; prev = scrollY;
-        v += Math.max(-1.4, Math.min(1.4, d * 0.04));
-        if (!sraf) sraf = requestAnimationFrame(tick);
-      }, { passive: true });
-    }
   }
 </script>
 
@@ -224,42 +183,6 @@ import wreathUrl from '../assets/seasons/xmas/wreath.webp?url';
     animation: xm-twinkle 2.2s ease-in-out var(--dl) infinite;
   }
 
-  /* ── the wreath ── */
-  .xm-wreath {
-    position: fixed;
-    top: calc(var(--sale-h, 0px) - 6px);
-    width: 76px;
-    z-index: 52; /* hangs in front of the eave's snow and the nav glass */
-    pointer-events: none;
-    translate: -50% 0;
-  }
-  /* the pin the ribbon is stuck to the eave with: a brass push-pin head, still while the wreath swings under it */
-  .xm-wreath::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 3px;
-    width: 13px;
-    height: 13px;
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff4cf 0 12%, #e8c878 30%, #b08a42 65%, #6e5424 100%);
-    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
-  }
-  .xm-wreath-swing { transform-origin: 50% 3px; animation: xm-sway 5s ease-in-out infinite; }
-  /* the ribbon it hangs by: a velvet strip from the eave down to the wreath's top, tucked behind the greens */
-  .xm-wreath-ribbon {
-    display: block;
-    width: 7px;
-    height: 20px;
-    margin: 0 auto -6px;
-    border-radius: 1px;
-    background: linear-gradient(90deg, #6f0911, #c3202b 45%, #e2434c 55%, #8f0f19);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  }
-  .xm-wreath img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55)); }
-  @media (max-width: 720px) { .xm-wreath { width: 58px; } }
-
   /* ── the footer's ridge ── */
   .xm-ridge { display: none; }
   :global(html[data-season='xmas']) .xm-ridge {
@@ -278,9 +201,8 @@ import wreathUrl from '../assets/seasons/xmas/wreath.webp?url';
   .xm-ridge-star { fill: #ffd767; filter: drop-shadow(0 0 3px #ffd767); }
 
   @keyframes xm-twinkle { 0%, 40%, 100% { opacity: 1; } 55% { opacity: 0.3; } 70% { opacity: 1; } }
-  @keyframes xm-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 
   @media (prefers-reduced-motion: reduce) {
-    .xm-wreath-swing, .xm-ridge-bulbs circle { animation: none; }
+    .xm-ridge-bulbs circle { animation: none; }
   }
 </style>

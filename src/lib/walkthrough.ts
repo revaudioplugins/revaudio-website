@@ -12,6 +12,7 @@
    not decoration); everything that animates is gated off. No JS: CSS keeps
    every step fully visible, undimmed, with no box and no counter. */
 import { gsap, ScrollTrigger, reducedMotion } from './motion';
+import { initDeck } from './walk-deck';
 
 type PartRect = { x: number; y: number; w: number; h: number };
 /** A part either boxes a region of the base shot, or swaps the stage to its
@@ -159,6 +160,13 @@ export function initWalkthrough(): void {
     };
     setActive(0);
 
+    /* The pile (walk-deck.ts; Dan, 2026-12-13): on laptops the section sticks and
+       the tags are dealt onto each other in place. While it is on, the tags share
+       one spot, so the per-step lines and the tail runway below stand down; they
+       take over again whenever it is off (high contrast). */
+    if (root.querySelector('[data-deck-run]')) initDeck({ root, steps, mq, setActive });
+    const deckOn = (): boolean => root.classList.contains('deck');
+
     /* The line a step has to cross to become active is the PINNED STAGE'S OWN
        CENTRE, not a fixed slice of the viewport. The stage sticks high (top =
        sale + nav + 1.5rem) while the old 'top 55%' put the line mid-screen, so
@@ -192,7 +200,7 @@ export function initWalkthrough(): void {
       const frameH = frameEl?.offsetHeight ?? 0;
       const lastH = steps[steps.length - 1].offsetHeight;
       copy.style.paddingBottom =
-        mq.matches && frameH ? `${Math.max(0, Math.round((frameH - lastH) / 2))}px` : '';
+        mq.matches && frameH && !deckOn() ? `${Math.max(0, Math.round((frameH - lastH) / 2))}px` : '';
     };
     padTail();
 
@@ -236,7 +244,7 @@ export function initWalkthrough(): void {
           // Desktop only: on mobile the steps scroll HORIZONTALLY (carousel),
           // so vertical viewport triggers would fire nonsense toggles — the
           // carousel scroll listener above owns .active there.
-          if (self.isActive && mq.matches) setActive(i);
+          if (self.isActive && mq.matches && !deckOn()) setActive(i);
         },
       });
     });

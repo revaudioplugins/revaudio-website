@@ -1,11 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
-import { salePhases } from '../src/data/sale';
+import { salePhases, saleBundle } from '../src/data/sale';
 
-// The sale bundle on the TV (Dan's pick A, 2026-11-25): while the sale is on, /plugins opens on ALL like any day
-// (Yoni 2026-11-30), BUNDLES shows the bundle's own page, and its button puts the bundle in the cart; off
-// it, nothing of the bundle is on the TV. This runs the
-// real date path on the built site (the ?sale= preview is dev only). setSystemTime, not setFixedTime: GSAP's ticker
-// reads Date.now, so a frozen clock freezes every channel change.
+// The bundle on the TV (Dan's pick A, 2026-11-25; every day since 2026-12-20, $99): /plugins opens on ALL like any
+// day (Yoni 2026-11-30), BUNDLES shows the bundle's own page, and its button puts the bundle in the cart, on the
+// sale's days and off them. This runs the real date path on the built site (the ?sale= preview is dev only).
+// setSystemTime, not setFixedTime: GSAP's ticker reads Date.now, so a frozen clock freezes every channel change.
 
 const mid = (a: string, b: string) => new Date((Date.parse(a) + Date.parse(b)) / 2);
 const last = salePhases[salePhases.length - 1];
@@ -13,12 +12,13 @@ const last = salePhases[salePhases.length - 1];
 const tv = (page: Page) => page.evaluate(() => ({
   pressed: [...document.querySelectorAll<HTMLElement>('.ww-cat[aria-pressed="true"]')].map((b) => b.dataset.wwCat),
   on: document.querySelector<HTMLElement>('[data-wordwall]')?.dataset.wwOn,
-  saleParts: document.querySelectorAll('[data-ww-sale]').length,
 }));
 
 async function open(page: Page, at: Date) {
   // the Cloudflare beacon is never reached: an empty script answers (JSON parsed as JS would be a page error)
   await page.route(/cloudflareinsights/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  // a returning customer: the welcome pop-up's timer would otherwise land on the button (mobile Safari)
+  await page.addInitScript(() => { try { localStorage.setItem('ra-welcome10', 'customer'); } catch {} });
   await page.clock.setSystemTime(at);
   await page.goto('/plugins/');
   const decline = page.getByRole('button', { name: 'Decline' }); // the cookie bar, off the button
@@ -31,15 +31,21 @@ async function pickBundle(page: Page) {
   await expect.poll(() => tv(page)).toMatchObject({ pressed: ['bundles'], on: 'bundle' });
 }
 
-test.describe('the sale bundle on the TV', () => {
-  for (const ph of salePhases) {
-    test(`${ph.name}: /plugins opens on ALL, and "Add all" puts the bundle in the cart`, async ({ page }) => {
+const days = [
+  ...salePhases.map((ph) => ({ name: ph.name, at: mid(ph.start, ph.end) })),
+  { name: 'after the sale', at: new Date(Date.parse(last.end) + 30 * 86400e3) },
+];
+
+test.describe('the bundle on the TV', () => {
+  for (const day of days) {
+    test(`${day.name}: /plugins opens on ALL, and "Add all" puts the bundle in the cart`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      await open(page, mid(ph.start, ph.end));
+      await open(page, day.at);
       await expect.poll(() => tv(page)).toMatchObject({ pressed: ['all'] });
       expect((await tv(page)).on).not.toBe('bundle');
       await pickBundle(page);
+      await expect(page.locator('[data-ww-panel="bundle"] .ww-price')).toHaveText(`$${saleBundle.priceUsd}`);
       const add = page.locator('[data-ww-panel="bundle"] [data-add-to-cart][data-slug="bundle"]');
       await expect(add).toBeVisible();
       await add.click();
@@ -49,18 +55,12 @@ test.describe('the sale bundle on the TV', () => {
     });
   }
 
-  test('off the sale: no bundle on the TV, ALL and its first plugin', async ({ page }) => {
-    await open(page, new Date(Date.parse(last.end) + 86400e3));
-    await expect.poll(() => tv(page)).toMatchObject({ pressed: ['all'], saleParts: 0 });
-    expect((await tv(page)).on).not.toBe('bundle');
-  });
-
-  test('the sale ends with the page open: the TV steps from the bundle to ALL', async ({ page }) => {
-    await open(page, new Date(Date.parse(last.end) - 10 * 60e3)); // ten minutes left, however slow the load
+  test('a bundle left in the cart stays there after a reload', async ({ page }) => {
+    await open(page, days[days.length - 1].at);
     await pickBundle(page);
-    await page.clock.setSystemTime(new Date(Date.parse(last.end) + 1000)); // the end passes, the page still open
-    await expect.poll(() => tv(page), { timeout: 10000 }).toMatchObject({ pressed: ['all'] }); // the strip's next tick
-    expect((await tv(page)).on).not.toBe('bundle');
-    await expect(page.locator('[data-ww-panel="bundle"]')).toBeHidden();
+    await page.locator('[data-ww-panel="bundle"] [data-add-to-cart][data-slug="bundle"]').click();
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('revaudio_cart_v2') || '[]').map((i: { slug: string }) => i.slug)))
+      .toEqual(['bundle']);
   });
 });

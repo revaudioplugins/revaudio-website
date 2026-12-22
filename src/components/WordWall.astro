@@ -53,7 +53,7 @@ import brokenMeta from '../assets/seasons/drift/tv-broken.json';
 import { drift } from '../data/drift';
 import { tvPlugins, tvCats, catsOf, tvName, priceLine, tryAction, cartAction, type TvAction } from '../data/library';
 import type { LibraryWord } from '../data/plugins';
-import { saleBundle, salePhases } from '../data/sale';
+import { saleBundle } from '../data/sale';
 import bundleThumbImg from '../assets/sale/bundle-thumb.png';
 // the bundle page's on-screen frame (Higgsfield gpt_image_2_6, light on black turned to alpha; CM = its hue turned green)
 import bundleFrameBf from '../assets/sale/bundle-frame-bf.webp';
@@ -200,16 +200,12 @@ const items: Item[] = tvPlugins()
 const cats = tvCats(tvPlugins().filter((p) => items.some((it) => it.slug === p.slug)));
 const first = items[0]?.slug ?? '';
 
-/* The Black Friday / Cyber Monday bundle (src/data/sale.ts; Dan 2026-11-25: "a new section called bundles, which will
-   be highlighted and blinking ... on Black Friday the bundle will be the front page ... inside the screen, the same
-   vibe"; his pick A of three, Channel 00, with "just the html not the frame"). Its tab (BUNDLES, first), its channel
-   (first in the strip) and its page are in the markup always, marked data-ww-sale: CSS shows them only under
-   html[data-sale] (the sale's own dates, BaseLayout's head gate), and the script takes them out otherwise, so off the
-   sale the TV is exactly as before. Its picture = every plugin in it, in one photographed box frame, the names in
+/* The bundle (src/data/sale.ts; Dan 2026-11-25: "a new section called bundles, which will be highlighted and blinking
+   ... on Black Friday the bundle will be the front page ... inside the screen, the same vibe"; his pick A of three,
+   Channel 00, with "just the html not the frame"). Black Friday / Cyber Monday only at first; every day since
+   2026-12-20 at $99 (Gil). Its tab (BUNDLES, first), its channel (first in the strip) and its page. Its picture = every plugin in it, in one photographed box frame, the names in
    one ink (Yoni 2026-11-29: a showcase, not a place to press). Black Friday plays it in warm white, Cyber Monday in
-   the scan tool's green. */
-const saleBf = salePhases.find((p) => p.id === 'bf')!;
-const saleCm = salePhases.find((p) => p.id === 'cm')!;
+   the scan tool's green, any other day the Black Friday white. */
 const bundleIn = saleBundle.slugs.flatMap((slug) => {
   const p = tvPlugins().find((x) => x.slug === slug);
   return p && WINDOWS[slug] ? [{ slug, name: tvName(p), img: WINDOWS[slug].img }] : [];
@@ -246,7 +242,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
           "Plugins" for a screen reader) */}
       <h2 class="ww-tag" tabindex="-1"><span class="ww-tag-name">Plugins</span>{' '}<span class="ww-tag-ask">Pick a category<i aria-hidden="true">▸</i></span></h2>
       <div class="ww-cats" role="group" aria-label="Categories">
-        <button type="button" class="ww-cat ww-cat-bundles" data-ww-cat="bundles" data-ww-sale aria-pressed="false" aria-label="Bundles">Bundles<sup class="ww-cat-n" aria-hidden="true">1</sup></button>
+        <button type="button" class="ww-cat ww-cat-bundles" data-ww-cat="bundles" aria-pressed="false" aria-label="Bundles">Bundles<sup class="ww-cat-n" aria-hidden="true">1</sup></button>
         {cats.map((c, k) => (
           <button
             type="button"
@@ -262,14 +258,14 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
 
     {/* the plugins: links to their pages; the script makes them the TV's channel buttons (tabs) */}
     <ul class="ww-list" id="ww-list" role="list" data-ww-list data-reveal-group data-stagger="0.07">
-      <li class="ww-item" data-ww-item="bundle" data-ww-cats="bundles" data-ww-sale data-reveal-item>
+      <li class="ww-item" data-ww-item="bundle" data-ww-cats="bundles" data-reveal-item>
         <a class="ww-row" href="/plugins/?cat=bundles&plugin=bundle" id="ww-tab-bundle" data-ww-pick="bundle">
           <span class="ww-thumb" aria-hidden="true">
             <Image src={bundleThumbImg} alt="" width={320} widths={[160, 320]} sizes="(max-width: 860px) 6rem, 10rem" format="webp" quality={80} loading="lazy" />
           </span>
           <span class="ww-rtext">
             <span class="ww-name">{saleBundle.tv.short}</span>
-            <span class="ww-type"><span class="ww-sale-bf">{saleBf.name}</span><span class="ww-sale-cm">{saleCm.name}</span> bundle</span>
+            <span class="ww-type">Bundle</span>
           </span>
           <span class="ww-rprice">${saleBundle.priceUsd}</span>
         </a>
@@ -302,11 +298,11 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
 
-    {/* the sale bundle's page: its picture is every plugin in it inside one box frame (role img: one picture, one
+    {/* the bundle's page: its picture is every plugin in it inside one box frame (role img: one picture, one
         label), with a line over it saying where to press (Yoni 2026-11-29: eight pictures each named in its own colour
         read as eight buttons that did nothing, and the eye never went up to the channels). The frame is light on the
         screen (Higgsfield, gpt_image_2_6), drawn round the box as a border-image: its corners never stretch. */}
-    <article class="ww-panel" style="--ww-ar:1.75" id="ww-ch-bundle" data-ww-panel="bundle" data-ww-sale aria-labelledby="ww-pn-bundle" aria-hidden="true">
+    <article class="ww-panel" style="--ww-ar:1.75" id="ww-ch-bundle" data-ww-panel="bundle" aria-labelledby="ww-pn-bundle" aria-hidden="true">
       <button type="button" class="ww-back" data-ww-back>All plugins</button>
       <figure class="ww-ui" data-ww-showcase>
         <p class="ww-sc-hint"><i aria-hidden="true">▲</i> <span class="ww-sc-lap">To try one, pick its channel above</span><span class="ww-sc-tap">To try one, open All plugins</span></p>
@@ -324,14 +320,13 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       <div class="ww-info">
         <div class="ww-phead">
           <h3 class="ww-pname" id="ww-pn-bundle" tabindex="-1">{saleBundle.tv.name}</h3>
-          <p class="ww-ptype"><span class="ww-sale-bf">{saleBf.name}</span><span class="ww-sale-cm">{saleCm.name}</span> bundle</p>
+          <p class="ww-ptype">Bundle</p>
         </div>
         <p class="ww-blurb">{saleBundle.tv.blurb}</p>
         <p class="ww-pwords">
-          {saleBundle.tv.words.map((w, k) => (
-            <Fragment><span class="ww-pw-i"><span class:list={['ww-pw', { 'is-hot': k === 0 }]}>{w}</span><span class="ww-pw-dot" aria-hidden="true"> ·</span></span>{' '}</Fragment>
+          {saleBundle.tv.words.map((w, k, all) => (
+            <Fragment><span class="ww-pw-i"><span class:list={['ww-pw', { 'is-hot': k === 0 }]}>{w}</span>{k < all.length - 1 && <span class="ww-pw-dot" aria-hidden="true"> ·</span>}</span>{' '}</Fragment>
           ))}
-          <span class="ww-pw-i"><span class="ww-pw"><span class="ww-sale-bf">ends {saleBf.endShort}</span><span class="ww-sale-cm">ends {saleCm.endShort}</span></span></span>
         </p>
         <div class="ww-buy">
           <span class="ww-price">${saleBundle.priceUsd}</span>
@@ -441,14 +436,10 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
 
   const wall = document.querySelector<HTMLElement>('[data-wordwall]');
   if (wall) {
-    // The sale bundle (src/data/sale.ts): on the TV only while the sale is on (html[data-sale], set before the first
-    // paint); off it, its tab, its channel and its page leave here, before anything below counts them.
-    const onSale = !!document.documentElement.dataset.sale;
-    if (!onSale) wall.querySelectorAll('[data-ww-sale]').forEach((el) => el.remove());
     const panels = Array.from(wall.querySelectorAll<HTMLElement>('[data-ww-panel]'));
     const list = wall.querySelector<HTMLElement>('[data-ww-list]');
     const items = Array.from(wall.querySelectorAll<HTMLElement>('[data-ww-item]'));
-    wall.style.setProperty('--ww-rows', String(items.length)); // the bundle's channel counted in or out
+    wall.style.setProperty('--ww-rows', String(items.length)); // the bundle's channel counted in
     const rows = Array.from(wall.querySelectorAll<HTMLAnchorElement>('[data-ww-pick]'));
     const catBtns = Array.from(wall.querySelectorAll<HTMLButtonElement>('[data-ww-cat]'));
     const say = wall.querySelector<HTMLElement>('[data-ww-say]');
@@ -1332,13 +1323,6 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       go(mv);
     };
     fromUrl(false);
-    // the sale ends with the page open (the strip clears html[data-sale] on the stroke): the bundle's tab, channel and
-    // page hide with it, so the TV steps over to ALL and its first plugin instead of showing an empty glass
-    if (onSale) new MutationObserver((_, mo) => {
-      if (document.documentElement.dataset.sale) return; // Black Friday → Cyber Monday: the bundle stays
-      mo.disconnect();
-      if (cat === 'bundles') { setCat('all', false, false); go(false); }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-sale'] });
     // the bundle's framed box is a showcase, not eight buttons (Yoni 2026-11-29): a click on it makes the place its line
     // names answer once (the CSS's .is-nudge: the strip's shown channels lift in turn, or a phone's "All plugins")
     let nudgeT = 0;
@@ -1428,6 +1412,13 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
        fractional scroll's fraction, which left a 1px strip of the page above
        showing; up, the TV's top edge tucks <1px under the nav's hairline. */
     const landY = (off: number) => Math.ceil(window.scrollY + off);
+    /* The line the TV parks under: the nav, plus the sale / Christmas strip stuck above it while one is up
+       (--sale-h; the TV's height already counts it as --ww-nav, so landing under the nav alone tucked the TV's top
+       under the strip, and the fit test let through a TV 46 px too tall for the screen). */
+    const headH = () => {
+      const cs = getComputedStyle(document.documentElement);
+      return (parseFloat(cs.getPropertyValue('--site-nav-h')) || 44) + (parseFloat(cs.getPropertyValue('--sale-h')) || 0);
+    };
 
     /* Links to the TV on the TV's own page (home's closing CTA "/#plugins"; on /plugins, the
        header's PLUGINS, the footer, the cart's "Explore the plugins") glide to the TV instead of
@@ -1452,8 +1443,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       e.stopPropagation();
       a.closest('dialog')?.close(); // the cart drawer
       if (history.state?.wwView === 'panel') history.back(); // a phone's open plugin: back to the list (popstate)
-      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-nav-h')) || 44;
-      const y = landY(section.getBoundingClientRect().top - nav);
+      const y = landY(section.getBoundingClientRect().top - headH());
       if (lenis) {
         if (lenis.isScrolling !== 'smooth') lenis.scrollTo(window.scrollY, { immediate: true }); // sync, no move
         lenis.scrollTo(y, { duration: DUR_ANCHOR, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
@@ -1471,7 +1461,8 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       wall.dataset.wwPower = 'powering';
       window.setTimeout(() => (wall.dataset.wwPower = 'on'), 750);
     };
-    // the home's loading stage (TempHero.astro, window.__thLd): the tube comes on once its rev counter hits the redline;
+    // the home's loading stage (TempHero.astro, window.__thLd): the tube comes on the moment the stage hands over (its
+    // gauge gone, or straight from the frame on a quick page), not 120 ms later: the stage times the line by it;
     // a line the page put up by itself (html.th-plain: the scripts came late) gets no power-on under it
     const ld = document.documentElement.classList.contains('th-on') ? (window as any).__thLd as { hold: Promise<void> } | undefined : undefined;
     if (document.documentElement.classList.contains('th-plain')) {
@@ -1485,7 +1476,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
         io.disconnect();
         (ld?.hold ?? Promise.resolve()).then(() => {
           if (document.documentElement.classList.contains('th-plain')) { wall.dataset.wwPower = 'on'; return; } // (the ?ld=plain pin)
-          window.setTimeout(powerOn, 120);
+          if (ld) powerOn(); else window.setTimeout(powerOn, 120);
           window.setTimeout(warm, 1200); // the other windows, once the tube is lit
         });
       }, { rootMargin: '0px 0px -20% 0px' }).observe(wall);
@@ -1652,7 +1643,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
         // the page itself did not move: a sideways swipe, Space on a button, a wheel inside an open drawer
         const moved = window.scrollY - startY;
         if (Math.abs(moved) < 1 || document.querySelector('dialog[open]')) return;
-        const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-nav-h')) || 44;
+        const nav = headH();
         const r = section.getBoundingClientRect();
         if (r.height > window.innerHeight - nav + 2) return; // taller than the screen: nothing to land
         const off = r.top - nav; // 0 = the TV sits exactly under the nav
@@ -2511,9 +2502,8 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     background: radial-gradient(circle at 40% 35%, #d2f7df 0 18%, #4fbf82 45%, var(--emerald) 100%);
     box-shadow: 0 0 6px 1px rgba(79, 191, 130, 0.75), 0 0 16px 3px rgba(79, 191, 130, 0.3);
   }
-  /* the home's loading stage (TempHero.astro): the glass dim under the rev counter, the pilot LED amber and blinking,
-     until the counter hits the redline and the tube comes on */
-  :global(html.ld-on:not(.ld-go)) .ww:not([data-ww-power='powering']) .ww-screen-glow { opacity: 0.3; }
+  /* the home's loading stage (TempHero.astro, which also sets the glass's light under its gauge): the pilot LED amber
+     and blinking until the tube comes on */
   :global(html.ld-on:not(.ld-go)) .ww .ww-frame-led {
     background: radial-gradient(circle at 40% 35%, #ffe2b0 0 18%, #f0a23a 50%, #8a4d10 100%);
     box-shadow: 0 0 6px 1px rgba(240, 162, 58, 0.7);
@@ -2532,10 +2522,11 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
      glide park it: exactly under the nav. global.css pads every anchor jump
      by --nav-h + 0.75rem (html scroll-padding-top, for focus); this takes
      that back and adds the real bar (--site-nav-h, from the header script: a
-     phone's bar is taller than --nav-h). Negative on a laptop, which
-     scroll-margin allows. */
+     phone's bar is taller than --nav-h) and the sale / Christmas strip stuck
+     above it (--sale-h, 0 when none). Negative on a laptop without a strip,
+     which scroll-margin allows. */
   :global(section#plugins) {
-    scroll-margin-top: calc(var(--site-nav-h, var(--nav-h)) - var(--nav-h) - 0.75rem);
+    scroll-margin-top: calc(var(--site-nav-h, var(--nav-h)) + var(--sale-h, 0px) - var(--nav-h) - 0.75rem);
   }
 
   /* ---- ONE SCREEN (Dan 2026-10-14: "when I scroll, the site fits the screen
@@ -2744,20 +2735,16 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   :global(html.hc) :is(.ww-tag, .ww-tag-ask, .ww-cat, .ww-pname, .ww-blurb, .ww-pw, .ww-price) { text-shadow: none; }
 
   /* ==========================================================================
-     THE SALE BUNDLE (src/data/sale.ts; Dan 2026-11-25, pick A "Channel 00" of three on his pick page). Off the sale
-     none of it is on the page: the script takes it out, and this hides it until the script runs.
+     THE BUNDLE (src/data/sale.ts; Dan 2026-11-25, pick A "Channel 00" of three on his pick page; every day since
+     2026-12-20).
      ========================================================================== */
-  :global(html:not([data-sale])) [data-ww-sale] { display: none !important; }
-  .ww-sale-cm { display: none; }
-  :global(html[data-sale='cm']) .ww-sale-cm { display: inline; }
-  :global(html[data-sale='cm']) .ww-sale-bf { display: none; }
   /* its channel: warm white on Black Friday (every channel at once), the scan tool's green on Cyber Monday (the
      strip's skin that day) */
   .ww { --ww-ch-bundle-h: 44; --ww-ch-bundle-s: 24; }
   :global(html[data-sale='cm']) .ww { --ww-ch-bundle-h: 150; --ww-ch-bundle-s: 70; }
   .ww-panel[data-ww-panel='bundle'] { --ww-ch-h: var(--ww-ch-bundle-h); --ww-ch-s: var(--ww-ch-bundle-s); }
   .ww[data-ww-on='bundle'] { --ww-on-h: var(--ww-ch-bundle-h); --ww-on-s: var(--ww-ch-bundle-s); }
-  /* BUNDLES ("highlighted and blinking"): outlined all through the sale; when the tube comes on it blinks five times
+  /* BUNDLES ("highlighted and blinking"): outlined always; when the tube comes on it blinks five times
      in the menu's own steps (as the ▸ does), then stays lit. Five, so it stops by itself (WCAG 2.2.2: a blink past
      5 s needs a stop); none with reduced motion. */
   .ww-cat-bundles { outline: 2px solid var(--ww-ink-hot); outline-offset: 2px; }
@@ -2964,10 +2951,20 @@ html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel {
   grid-template-columns: minmax(0, clamp(26rem, 34vw, 28rem)) minmax(0, 1fr); grid-template-areas: 'info ui';
   column-gap: clamp(1.5rem, 3vw, 3rem);
 }
+/* the Christmas cabinet (roll 4): its frost climbs into the glass's bottom-left corner, over the last row's first key
+   (Product page; Yoni 2026-12-21: "the product page is cut"), so the lit plugin's page steps clear of it, in the roll's
+   own pixels: right by what the menu steps clear of the holly (the scoped .ww-osd rule); a short window lifts it too */
+html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'][data-ww-frame='4'] > .ww-panel { padding-left: calc(var(--ww-frame-u) * 200); }
 /* a short window (a laptop browser not maximised, or with the BF/CM strip up): the words column tightens, ~35 px, so
    it still fits the glass in one screen; below ~600 px the TV grows instead */
 @media (max-height: 680px) {
-  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] { --lay-nm: clamp(1.9rem, 2.8vw, 2.5rem); }
+  /* less glass round the content and between its rows, and the categories on one row: the sale's BUNDLES key plus the Christmas cabinet's
+     holly step wrapped FREE onto a second row at 1280, 35 px the TV no longer had (Yoni 2026-12-21, 1280x585 under the
+     Christmas strip: "the product page is cut") */
+  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] { --lay-nm: clamp(1.9rem, 2.8vw, 2.5rem); --ww-breath: 8px; --ww-row-gap: .6rem; }
+  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] .ww-cat { font-size: clamp(1rem, 1.55vw, 1.35rem); }
+  /* the Christmas cabinet's frost (above): with 8 px of glass under the keys it still reached the last row, 20 up clears it */
+  html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'][data-ww-frame='4'] > .ww-panel { padding-bottom: calc(var(--ww-frame-u) * 20); }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-info { gap: .3rem; }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-phead { gap: .2rem; }
   html:not(.hc) .ww[data-wordwall][data-ww-bg='screen'] > .ww-panel .ww-blurb { font-size: .94rem; line-height: 1.36; height: calc(var(--lay-bl-lines) * 1.36em); }

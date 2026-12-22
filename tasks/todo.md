@@ -1,3 +1,29 @@
+# The phone site: five polish days after the 2026-12-17 QA (Dan 2026-12-17, "RevAudio mobile polish" [ab9af2])
+
+Plan (approved by Dan 2026-12-17) and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
+Claim: `tasks/handoff.md` (2026-12-17 entry). Each day: its fixes built, Dan's picks on the day's page, the checks, one push.
+
+- [x] Day 1 (main, 2026-12-18): what blocked a trial on RevLimiter and Radio Roulette (the A/B dock over "Get it", the two trial keys at the plate, the empty press), the sale's words (the strip's note after a press on the code tag, the sale price line on the plugin pages), the cart's terms row as one plate. The cart's own sale line is Gil's `b0465ea`. Parked on Gil's answer, not pushed: the 10% pop-up held while a sale runs. Open from Dan's notes: the cart's big number showing the price after a discount (options first).
+- [ ] Day 2: the frame on every page (the pinned bars, the cart button only with something in the cart, the menu, the footer on phones, the cookie box over the way forward on plugin pages)
+- [ ] Day 3: the home TV (PRODUCT PAGE as a full key, the card opens from its top, 44 px category keys, list pictures on a small phone, the GAS 2 box) and the small print (a 12 px floor by list; OBDTUNE's formats line centred)
+- [ ] Day 4: the other plugin pages (OBDTUNE's first screen, The AC, DRIFT and RevFX at 360 px, WIDE BEAM's film frame; one price line, one bottom bar and one trial name on these pages)
+- [ ] Day 5: Support, thank-you, review, 404; the 27-page measuring pass against 17.12; the three walkers once more; Dan's thumb list
+- [ ] 3.1: check what is live; the cards parked for the new RevLimiter page come back as small fixes if it is not
+
+# Into the TV: the plugin film, the short tour, the garage TV (Dan 2026-12-11 to 12-14, "RevAudio site cinematic plan" [0226d7]) — six weeks, 13.12–23.1
+
+Plan (approved by Dan 2026-12-13): `~/workspace/revaudio/stages/04_website/output/2026-12-13-into-the-tv.md`; phone page
+https://claude.ai/artifact/FeiECCyfoWjXVWPtMBaXHV. Claim: `tasks/handoff.md` (2026-12-14 entry).
+
+- [ ] Week 1 (13–19.12): the press on the home TV opens RevLimiter's page in a full-window layer (the dive into the gauge, the 77-second ad as the film), on an unlisted page; the Week 1 test table passes in Dan's Chrome, Safari and a real iPhone by Thu 17.12, else plan B
+- [ ] Week 1: three rough films (Into the red, Under the hood, The room wakes up), 10–12 s each; Dan picks one
+- [ ] Week 1: the whole walk on Dan's Mac, with `feat/garage-home` merged in a throwaway branch
+- [ ] Week 2 (20–26.12): the picked film with full sound; the five-screen tour (lines + BUY/TRY with the crane door, Hear it, What's inside, Gil's chapters, the door lands) in 2–3 looks; Gil's scripts as chapters by Tue 22.12
+- [ ] Week 3 (27.12–2.1): Gil's chapters cut in; the phone version and the speed; RevLimiter's new page live after the sale ends (Wed 30.12, 10:00 Israel); the old TV (the Sound Lessons TV's look B) shown standing in the garage; Dan's open lessons-TV picks
+- [ ] Week 4 (3–9.1): the old TV built in the 3D garage: dial = channel, buttons = Plugins / Lessons / Free, the screen = the press; the plugins, Gil's chapters and the cleared Sound Lessons on it
+- [ ] Week 5 (10–16.1): the phone TV (the set alone), the TV's sounds, the speed, the garage's last checks; Dan picks what opens to visitors
+- [ ] Week 6 (17–23.1): Radio Roulette on the same move and tour; the standard written in `DESIGN.md`
+
 # Home opening: the long garage (Dan 2026-11-02, danavivi-7a; danavivi-4e from 2026-11-03) — ACTIVE PROJECT (Dan 2026-11-03: "from now on"); step 1 built, dressed with Dan round by round
 
 Dan (2026-11-02): the first screen = a long rectangular room (מלבן) packed with detail: guitars, synths, garage

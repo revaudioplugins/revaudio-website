@@ -17,7 +17,8 @@
  * drives it from the real success, on every gate at once.
  * Pre-open (no registerUrl) the form posts itself, urlencoded, to /form-once?form=newsletter, as WbGet does.
  */
-import { widebeam, askFor, buyFor, buyable, formatsLine, projector, onceUrl as formOnceUrl } from '../../../data/widebeam';
+import { widebeam, askFor, buyFor, buyable, formatsLine, projector, onceUrl as formOnceUrl, fmtUsd } from '../../../data/widebeam';
+import { christmas } from '../../../data/season';
 
 interface Props {
   /** the instance's id prefix (each gate on the page has its own) */
@@ -35,12 +36,15 @@ const keyWords = ask.key.replace(/ ▸$/, '');
 <div class:list={['wbp-ask', `wbp-ask--${variant}`]} data-wb-ask data-wbp-ask>
   {canBuy ? (
     <div class="wbp-buyrow">
+      <div class="wbp-buykey">
       <div class="wbp-well">
         <button
           type="button" class="wbp-key wbp-key--big"
           data-add-to-cart data-cart-open
           data-slug={widebeam.slug} data-name={widebeam.name} data-price={widebeam.priceUsd}
         >{buy.key}</button>
+      </div>
+      <p class="wbp-eng wbp-xmas"><b>{fmtUsd(Math.round(widebeam.priceUsd! * (100 - christmas.pct)) / 100)}</b> · {christmas.code} applied at payment</p>
       </div>
       <p class="wbp-eng wbp-or">{projector.orTry()}</p>
     </div>
@@ -82,3 +86,32 @@ const keyWords = ask.key.replace(/ ▸$/, '');
   <p class="wbp-fine wbp-terms"><span id={`${id}-micro`}>{ask.micro}</span>{canBuy && buy.trust && <>{' '}<span class="wbp-sep" aria-hidden="true"> · </span><span class="wbp-trust">{buy.trust}</span></>}</p>
   <p class="wbp-fine wbp-formats">{formatsLine()}</p>
 </div>
+
+<style is:global>
+  /* (global, not scoped: a scoped style would stamp every element here, and widebeam.spec.ts reads the no-JS line
+     from the served HTML) Christmas (src/data/season.ts): the price with the code, right under the buy key in the
+     "or try" line's engraved type, so it reads as the key's price, never the trial's. Shown only under
+     html[data-season='xmas'], so it leaves with the season (no JS). Out of the sale .wbp-buykey is display: contents,
+     so the row lays out exactly as without it. */
+  .wbp-buykey { display: contents; }
+  .wbp-buyrow .wbp-xmas { display: none; margin: 0; font-size: .95rem; } /* beats .wbp-page :where(p) */
+  .wbp-xmas b { font-weight: 600; }
+  /* one line in all three gates: where its row is narrower than the line (~20.2 times its size), the size follows the
+     row (the card's row is 86% of .wbp-card, the glass and face rows are the phone's width less their margins); the
+     line's height stays, so nothing under it moves */
+  .wbp-buyrow .wbp-xmas { white-space: nowrap; line-height: 1.33rem; }
+  .wbp-ask--card .wbp-xmas { font-size: min(.95rem, 4.25cqi); }
+  @media (max-width: 560px) {
+    .wbp-ask--glass .wbp-xmas { font-size: min(.95rem, (100vw - 66px) / 20.2); }
+    .wbp-ask--face .wbp-xmas { font-size: min(.95rem, (100vw - 102px) / 20.2); }
+  }
+  /* tight under the key's well, more room below it: it belongs to the key, not to "or try it free" */
+  html[data-season='xmas'] .wbp-buykey { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 6px; }
+  html[data-season='xmas'] .wbp-xmas { display: block; }
+  /* the shortest phones with the cookie banner up (lift.ts): the card's consent line needs the room, the strip above
+     already says the code; the line comes back once the banner is answered */
+  @media (max-width: 560px) and (max-height: 600px) {
+    html[data-wbp-lifted] .wbp-ask--glass .wbp-xmas { display: none; }
+    html[data-wbp-lifted] .wbp-ask--glass .wbp-buykey { display: contents; }
+  }
+</style>

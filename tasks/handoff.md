@@ -1,8 +1,605 @@
+## 2026-12-21 — Home TV: Product page cut on a 1280x585 laptop; the Christmas wreath goes (Claude Code `revaudio-50 [2352eb]`, Yoni's laptop 2, Opus 5.5) — branch `fix/tv-sale-fit` (worktree `../revaudio-website-noline`, from main `335b737`)
+
+Claim: CLOSED 2026-12-21 at the push, `revaudio-50`. Files: `src/components/WordWall.astro` (the lock's and the glide's
+header height, the `#plugins` anchor margin, the roll-4 panel step, the `max-height: 680px` block),
+`src/components/XmasSkin.astro` + `src/assets/seasons/xmas/wreath.webp` (the wreath out), `DESIGN.md` §Laptop layout B,
+this entry.
+- Yoni: "the tv place where the plugin shows - make the product page not to be cutted (right now its cutting even in
+  100% website scale). also - remove this bouncing flower bouqueut" (the wreath), then (his crop): "the whole problem is
+  this mark on the edge" = the Christmas cabinet's (roll 4) frost over Product page's magnifier.
+- His window: Chrome maximised on laptop 2 (1920x1080 at 150%) = 1280x585 CSS (less with a bookmarks bar).
+- Causes: (1) roll 4's frost climbs ~70 px into the glass's bottom-left corner and the words column started 25 px in:
+  ~440 px² of frost over Product page at 1280x553-620 (measured off the roll's alpha against the key's rect). (2) The
+  lock / glide / anchor parked under `--site-nav-h` only, not the Christmas strip (`--sale-h` 46): the fit test let a
+  TV 46 px too tall through, the landing tucked the menu under the strip. (3) The sale's BUNDLES key + the holly step
+  wrapped FREE onto a second category row at 1280 (+35 px): the TV ran 55 px past a 1280x585 screen, so the lock
+  never fired.
+- Fix: `headH()` = nav + strip for the lock and the glide, the anchor margin + `--sale-h`; roll 4's panel steps 200 roll
+  px right (= the menu's holly step) and, below 680 px tall, 20 up; below 680 px tall the categories 1.55vw (one row),
+  breath 8 px, row gap .6rem. The wreath: markup, script, CSS and the picture removed (Gil's art, in git before this).
+- Checks: `astro build` green; `npx playwright test` 160 passed, 6 skipped, 0 failed. Scratch scripts (sweep / frost /
+  real-Chrome flow): frost over the words 0 at 21 laptop sizes x 9 channels (live: 442 px² at 1280x585); TV past the
+  screen at 1280x585: 0 (live 55), 1280x553: 28 (live 87), 1141x600: 11 (live 34); >= 681 px tall: as before
+  (1280x681 0, 1280x800 0). Real Chrome maximised: the lock parks the TV under the strip, menu + Product page both
+  on screen. Not checked: WebKit / Safari, a phone (the rules are laptop-only; the wreath was on phones too).
+- Not done: below ~585 px tall (a bookmarks bar) the TV still runs past the screen (28 px at 553); Product page stays
+  on screen there (13 px of glass under it).
+
+## 2026-12-14 — "What's inside" pile: polishing the cards' motion (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/deck-polish` (worktree `.claude/worktrees/inside-deck`, from main `7b48014`)
+
+Claim: CLOSED 2026-12-18 (B baked and sent to main), Claude Code "revaudio deck motion polish" [978f2b], Dan's Mac, Opus 5.5 (took it over from
+[3a349b], which stopped after the measuring and touches nothing here any more). Files:
+`src/lib/walk-deck.ts`, new `src/lib/deck-motion/*` (dev-only variants until Dan picks), `tools/deck-trace/`, `DESIGN.md`
+§3 (the pile paragraph), this entry. Not the runway length (`STEP_VH`, `ENDS`): the door's 4.7 s haul counts on it.
+- Dan: "now let's polish the movement of the cards". Measured today's pile (Chrome 1312x734 + WebKit 1141x636,
+  trackpad-like scroll, per-frame poses): a stop part-way through a deal leaves the card hanging 20-26 px above the pile
+  at 103% for 0.3-0.5 s, then it drops (the `back.out` landing is scrubbed, so the bounce can be parked on); after that
+  glide, the next scroll the same way lifts the landed card ~11 px and lands it again; at an 800 px/s scroll the card
+  flies at 4,600-5,200 px/s (a flick: ~7,000), covering 530 px in the first half of its stretch, then floats.
+- Causes: the landing curve `back.out(1.15)` is scrubbed by the scroll (stop at its overshoot = parked there); `settle()`
+  glides to `Math.round(sOf)` while `onProgress` uses `held(sOf)` (the two disagree, hence the second landing); the
+  card starts ~530 px below (`fromBelow`) and `power3.out` spends it early. Also seen: a mouse-wheel notch (100 px) is a
+  third of a 308 px stretch, so a card deals in 2-3 jerks; going back, the card first rises ~26 px, then drops away;
+  nothing marks the landing (the pile offsets are scrubbed across the whole deal, no change in the shadow).
+- Measuring tool: `tools/deck-trace/trace.cjs` (how to run: its header; prints top speed, height above rest, time hung
+  after the stop). Today's traces: `tools/deck-trace/baseline-2026-12-14/`. Run again 12-14 on the dev server, Chrome
+  1312x734: steady 4,907 px/s; flick 6,656 px/s, hung 233 ms; half-stop hung 283 ms; 308 px of scroll per tag; 0 errors.
+- Planned (shown to Dan, not built, no pick yet): A "clean slide" (pure scrub, no overshoot, slower arc, lifted in the
+  air, the pile nudged at contact); B "toss and land" (the scroll brings the card just above the pile, the drop plays
+  in time ~0.3 s, gravity + a small catch like the crane door; my pick, closest to the door he approved); C "heavy hand"
+  (p follows the scroll through a damped spring). All three fix the hang and the second landing. Each in its own file
+  under `src/lib/deck-motion/` behind a dev-only `?deal=today|a|b|c`; films side by side + the switch on the real page.
+- Pass marks per variant: still within 450 ms of any stop and the top card never >3 px above rest after it; no second
+  landing; top card speed <= ~3x the scroll; exact rest pose; a fling lands on 14/14 and back on 01/14; resize to
+  800 px clears every inline style; any time-based landing is killed in `disable()` and does not fire once per card on
+  a fling; 0 errors in Chrome + WebKit; the door still ~4.73 s (`tools/deck-trace/door-timing.cjs`, 4.75 s on dev 12-14;
+  `STEP_VH`/`ENDS` unchanged).
+- Next: Dan approves the agent team (proposed: 3 Opus builders A/B/C, 3 Sonnet measurers), build, measure, his pick,
+  then main. Nothing goes to main before his pick.
+- 12-14 late ([978f2b]): BUILT, all four measured, waiting for Dan's pick. No agent team: one session built A, B and C
+  (cheaper, one shared engine). `9c6827b` + `8f81c0a` on `feat/deck-polish` (pushed); main untouched.
+  - Code: `walk-deck.ts` keeps runway, ScrollTrigger, measuring, teardown; a motion in `src/lib/deck-motion/` only maps
+    progress to poses. `today.ts` = the live motion moved out unchanged (same poses at the same scroll, checked). A
+    `a-slide.ts`, B `b-toss.ts`, C `c-heavy.ts` share `follow.ts`: an 80 ms stop detector and a settle that bends the
+    scroll map through (stop, rest), so the next scroll carries on from the pose on screen (no second landing). Dev
+    only: `?deal=a|b|c` and a DEAL switch lower-left (keys 0-3, swaps in place); the build has only today's (checked:
+    no switch, no `?deal=`, no A/B/C code in `dist/_astro`).
+  - Numbers (Dan's path = wheel through Lenis on a frame-exact clock, `film.cjs` + scratch analysis; stop times =
+    `trace.cjs`, real time, Mac at load 45-130 so coarse to a frame). Speed vs scroll: today 8.1x Chrome / 6.6x WebKit,
+    A 2.8/2.8, B 2.8/2.8, C 4.4/3.0 (C trails then catches up). Above the pile after a stop: today 25 / 19.5 px, A 0, B
+    2.1-2.5 (the catch), C 0. Rises again on the next scroll: today 25.8 / 22.5 px, A/B/C 0. Still after a part-way
+    stop: today 463/493 ms, A 383/368, B 416/417, C 396/394; after a flick: today 578/611, A 392/343, B 392/368, C
+    495/490 (C over 450). All four: fling to 14/14 and back to 01/14 at exact rest, 800 px leaves no inline style, 0
+    errors, both engines. Door haul the same for all four (4.88-4.94 s Chrome, 4.38-4.40 WebKit; today's 4.90 under
+    tonight's load vs 4.75 earlier). B fires 1-4 timed landings in a 13-tag fling (the last, slow ones).
+  - Tools: `trace.cjs` now checks every pass mark (4-frame speeds: WebKit applies a direct scrollTo a frame late, so
+    per-frame ratios alias); `film.cjs` films on Playwright's fake clock through real wheel events (ENGINE=webkit,
+    NOSHOT=1). Films (+ a 2x2 `grid.mp4`): `~/Pictures/project-renders/revaudio/2026-12-14-deck-motion/`.
+  - Dan's page: https://claude.ai/artifact/QXQqUtJ7xTZCGDLCXvQyjd (four synced films, chapters, slow motion, the
+    numbers, a Pick button per film saved to its db doc `pick/dan`). Real page: dev server 127.0.0.1:8954 from this
+    worktree, `/revlimiter/?deal=b#features`. My pick: B (lands like the crane door; every mark in both engines); A
+    close second.
+  - After the pick: bake the picked motion as the only one (drop the switch and the others, or keep today's as a
+    file?), DESIGN.md §3 pile paragraph, merge main in (main moved past the base), re-run trace + door, then main.
+    Not seen yet: Dan's own scroll on his trackpad, in Chrome and in his Safari.
+  - Late fix `5f68865`: a jump (refresh, resize, reload mid-pile, the dev switch) left A/B/C part-way (A 172 px below the
+    pile) until the next scroll; now it lands at the nearer rest with the map bent through it. `trace.cjs` jumps check
+    (ONLY=jumps) passes for all four in both engines; A's full trace unchanged. `analyze-film.py` = the page's numbers.
+  - Found, left alone (not this branch's change, same `disable()` as main): after a fresh load, dragging a laptop window
+    below 901 px leaves 10 tags with `transform: rotate(...)` inline on top of their CSS `rotate`, so their tilt doubles
+    (1.8 deg -> 3.6 deg). trace.cjs's resize run reads 0 only after the earlier runs; ONLY=jumps shows the 10.
+  - Dev server 8954 still running from this worktree (serves the page Dan has open); stop it once he has picked.
+  - Close 12-18 ([978f2b]): still no pick (the page's db doc `pick/dan` is empty; Dan's pick not given in chat either).
+    Port 8954 was found down on 12-18 (not stopped by this session). To show Dan the real page again, from this
+    worktree: `npx astro dev --host 127.0.0.1 --port 8954`, then `/revlimiter/?deal=b#features`.
+  - Also this session, on Dan's word (12-15 to 12-18; git only, nothing on main): local branch `feat/gas2-taxi`, its
+    worktree and `carousel-drift-backup-1011` deleted, both kept in
+    `~/projects/revaudio/_branch-backups/revaudio-website-backup-branches-2026-12-15.bundle`; backed up to same-named
+    GitHub branches: `wb/car-speed-1122`, `night/2026-12-15-notes`, `feat/press-screen` (the last two still track
+    origin/main locally). `feat/site-watch`: the one-line fix `d4de93d` (live-check fails the run even when the mail
+    step failed) is on its GitHub branch only; that branch already went to main on 12-06, so main lacks the fix.
+- 12-18 ([978f2b]): Dan picked B ("בחרתי B, תאפה אותו כתנועה היחידה"). Baked `e0ae0b7`: walk-deck runs
+  `deck-motion/toss.ts` (was `b-toss.ts`) on `follow.ts`; today's, A, C, the DEAL switch and `?deal` deleted (in git
+  history at `5f68865`); B's own code unchanged but for comments. DESIGN.md §3 has the pick. Main merged in (`3821d32`,
+  only this file conflicted: this block on top of main's).
+  Checked on the production build (`astro preview`): Dan's-path film (Lenis wheel) Chrome 2.81x the scroll, 2.5 px catch,
+  no second landing (two clean runs; a third under load average 218 spiked); WebKit 2.84x, 2.5 px, 0. trace.cjs on
+  revlimiter (Chrome x3, WebKit), the-ac (both), radio-roulette (Chrome): stop to still 386-476 ms, fling to the last tag
+  and back to 01 at rest, jumps at rest, 0 errors (the one fail, Chrome revlimiter's fling stopping at 09, was the load:
+  passed twice after). Door 4.73 s Chrome / 4.39 WebKit. Build has no switch, no `__deck`, no A/C. Smoke tests vs this
+  build: 161 pass; mobile-safari `/plugins` Black Friday add-all times out on "element not stable" under load (passes in
+  main's CI; no pile on phones). The film is not frame-exact under heavy load: the same code filmed twice differs, so
+  compare the analyze-film.py numbers, not frames.
+  Main moved again before the push: merged once more (`4a1a0c9`, no conflict, no pile file touched) and re-checked on
+  that build at load 7: film Chrome 2.81x / WebKit 2.84x, 2.5 px, 0; traces pass in both engines; door 4.75 s.
+  Still not seen: Dan's own trackpad on revaudio.net, Chrome and Safari. The doubled tilt after a resize (above) is left.
+- rv close 12-14 ([3a349b]): the measuring lesson is on main (`tasks/lessons.md`, `c64d1ba`). Main has moved past this
+  branch's base (`ffce202` another session's handoff, `c64d1ba`): merge main in before the work goes there. The old branch
+  `origin/feat/inside-deck` holds only the 7 pre-rebase copies of commits now on main: stale, safe to delete, left alone.
+  Dev server 8954 stopped. Still owed from the last thread: Dan's own look at the 4.7 s door on revaudio.net.
+
+## 2026-12-17 — The phone site: QA, then five polish days (Claude Code "RevAudio mobile polish" [ab9af2], Dan's Mac, Fable 5.2) — branch `feat/phone-polish-d1` (worktree `.claude/worktrees/phone-polish`, from main `ffa291c`)
+
+Claim: OPEN 2026-12-17 (plan approved by Dan 2026-12-17), "RevAudio mobile polish" [ab9af2]. LIVE: Day 1 (2026-12-18),
+the bigger PRESS THE SCREEN (2026-12-18), the cart's "You pay" row (2026-12-21). Days 2 to 5 are not started and no session
+holds them; Day 2 opens in its own session and claims its files here first.
+Plan, Dan's picks and the Day 1 specs: `~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-plan.md`.
+QA wall (37 cards, Dan's marks in its db): https://claude.ai/artifact/AqvLCWrPkCkLE9q3sXdxci; record
+`~/workspace/revaudio/stages/04_website/output/2026-12-17-mobile-polish-qa.md`.
+- What it is: three walkers went through revaudio.net on a phone (2026-12-17, main `ffa291c`); Dan marked the cards; five
+  work days, each one push to main after its checks. Each day opens in its own session and claims its files here that day.
+- Day 1, as it went to main on 2026-12-18 (Dan's picks on the day page, round 2 of the QA wall):
+  - What blocked a trial (QA cards 14, 15, 20): `src/components/AudioDemoRack.astro` (the floating A/B dock stays away
+    while `#trial` is on screen), `src/components/MobileBuyBar.astro` (the bar leaves while `#trial` is on screen),
+    `src/components/TrialPlates.astro` (an empty or wrong press brings the plate up under the bars with the cursor in it,
+    and re-checks its landing once, because the two headings above it settle ~7 px shorter about a second after
+    arriving), new `tests/trial-plate-phone.spec.ts` (clock pinned).
+  - The sale's words (card 22): `src/components/XmasStrip.astro` (after a press on the code tag the note beside it says
+    "Applied for you at payment"; wider than a phone it covers the tag only), and one line under the price or the buy
+    key, "$29.40 · SANTA applied at payment", in `src/components/HeroFacts.astro`, `src/pages/obdtune.astro` and
+    `src/components/widebeam/projector/WbpGate.astro` (all three gates). The line shows only under
+    `html[data-season='xmas']`, reads `src/data/season.ts`, and leaves with the season with no push. Not on RevFX
+    (`RfxHero.astro` is in Yoni's open claim) and not on DRIFT (no buy key today).
+  - `src/components/Cart.astro`: in Day 1 ONLY the CSS of the terms row (`.cd-agree`, card 27: one plate, a 28 px box;
+    the 2026-12-20 "You pay" row below changes more of the file). The season
+    line and the code that rides into Paddle are Gil's `b0465ea`; this work's own cart line was dropped for it.
+  - NOT in, do not push: the 10% pop-up held while a sale runs (`WelcomeDiscountPopup.astro` + its spec). Built, then
+    parked on Gil's answer of 2026-12-17 (it would stop the pop-up's email collection during a sale). It sits on the
+    local branch `feat/phone-polish-d1-popup`.
+  - From Dan's notes of 2026-12-18 (built 2026-12-20, the entry below): the cart's big number should show what the buyer pays when a
+    discount applies. Options first, Dan picks, Gil hears. A personal `?offer=` code carries no percentage in the
+    browser, so only a season can show a number.
+- 2026-12-20, the cart's "You pay" row (branch `feat/cart-you-pay`, draft PR #39: `62d88d0` look C, `533d553` the
+  short-window variant; sessions "RevAudio mobile polish" [ab9af2] then its follow-up on Opus). LIVE since 2026-12-21
+  (`e59a8d0`, PR #39 merged; Dan: "push to main"). CLOSED.
+  - Dan's picks: look C on the day page (2026-12-20), then, on the checker's page at 14:29, C with the short-window
+    variant over C as first picked.
+  - `src/components/Cart.astro` (beyond the terms row of Day 1): a summary block where, while a season's code takes
+    something off, the Subtotal goes small, Gil's season sentence stays without its "You pay $X" ending, and a new
+    `.cd-pay` row (`[data-cart-pay]`, "You pay USD $29.40") carries the big number; the season part of `sync()`
+    sets the row, the sentence and `is-paying` on `[data-cart-sub]` and `[data-cart-foot]`; in a window up to 700 px
+    tall `.cd-foot.is-paying .cd-next` (the helper line "Next, enter your details…") is hidden. The code sent to
+    Paddle, when the sentence shows and the sum are Gil's `b0465ea` logic, unchanged. New spec
+    `tests/cart-you-pay.spec.ts` (clock pinned; 20 cases over chromium and mobile-safari).
+  - Why the variant: the row makes the foot 45 px taller; with one plugin, C as first picked cut "Continue to
+    payment" at 1141x636 (Dan's Safari, 32 px under the scroll area's end) and the terms row at 375x553; the variant
+    is whole there again. Known gap: at window heights 624-625 (390 wide and up) the button is cut by up to 1.1 px
+    where today's cart fits it. With three plugins the button is under the fold in every version at short sizes.
+  - Checked (scripts in `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/steps/cf/`): equal to
+    the pixel to C at 402x714, 360x740, 1312x734 (one and three plugins) and to today after the sale at eight sizes;
+    the spec 20 of 20 locally; PR #39 Smoke green on `533d553`. Not seen: real Safari, a real phone, the payment window.
+  - Not changed, Gil's code (in the message to him): a page loaded inside the sale and left open past its end keeps
+    showing "You pay $29.40" until the cart changes or the page reloads, while the payment window would charge the
+    full price; today's cart shows the same stale amount inside the sentence.
+  - Dan's bench note (2026-12-20 14:58, "put an cross cut that shows that this is not the price use will pay"), then
+    "dim it": in the sale the small subtotal amount is struck and dimmed like the site's other old prices, in
+    `--fg-dim` (`--fg-faint` measured 4.41-4.49 on the drawer's gradient, under 4.5:1; `--fg-dim` 4.79-4.88). No box
+    moved (0.0 px at 1141x636, 375x553, 1312x734); spec 20 of 20. The QA compare's section 1 now differs only in
+    `subNum.color` (expected; the script counts any colour change as a difference).
+  - 2026-12-21: main merged in (Gil's 12-20 bundle commits `1d227e8`, `b028c3b`, `e174aba`). The sum is now his: the
+    code comes off everything, the bundle too, so the row shows for a bundle cart as well ($119.00 -> $71.40). The spec's
+    bundle cases follow it; `cart-you-pay` + `sale-bundle-tv` 30 of 30.
+  - Gil's page (before/after pictures, what is not changed, the stale price above):
+    https://claude.ai/artifact/EwjyZAscu8kwnMficuKdpn.
+  - Checked before main: Smoke green on `1752e3a`; the QA kit's 32 journeys on the merged build, 0.0 px, only the grey
+    differs. Checked on revaudio.net after the deploy (WebKit, 390x844, 1312x734, 1141x636): $49.00 -> $29.40, two plugins
+    $68.00 -> $40.80, the bundle $119.00 -> $71.40, "Continue to payment" whole on screen. Dan, after his own look the same
+    evening: "we chacked it goes". No session saw a real phone or the payment window.
+- For the into-the-TV session [0226d7]: `AudioDemoRack`, `MobileBuyBar` and `TrialPlates` are on your "changed only at the
+  go-live" list. Dan approved these three small fixes for now on 2026-12-17 (they block a trial on the ad's page); expect
+  them on main before 30.12. Cards that come to your new RevLimiter page as requirements instead of being built on
+  today's page (Dan, 2026-12-17): the two hero links as real keys, the A/B switch in view with the tracks, the What's
+  inside arrows beside the counter, the page's document end folded with a next step, the door's press area, a buy line
+  near the page's end, the player's key opening the cart, one name for the trial, one price line, one bottom bar; and for
+  the TV, a card's own address (`/?plugin=<slug>`) opening the card (your `popstate`). On 3.1 this work checks what is
+  live: if the new RevLimiter page is not, those cards come back here as small fixes.
+- For `feat/garage-home` (claims `Cart.astro`, `WelcomeDiscountPopup.astro`): Day 1 changed only the terms row's CSS in
+  `Cart.astro`; the pop-ups are untouched. Since 2026-12-21 main's `Cart.astro` also has a new summary
+  block, a changed season part of `sync()` and new CSS for the foot (the entry above): merge with it in mind.
+  For the 2026-11-17 WIDE BEAM claim: `WbpGate.astro` got a `.wbp-buykey` wrapper around the buy key and one
+  `.wbp-xmas` line under it, shown only in the Christmas season.
+- Later days, claimed here on their day: Day 2 `Header.astro`, `XmasStrip.astro` / `SaleStrip.astro`, `CartFab.astro`,
+  `Footer.astro`, `CookieBanner.astro`; Day 3 `WordWall.astro` (only the category keys' and list pictures' CSS, the
+  PRODUCT PAGE key in the card and opening the card from its top; the picture's press and `popstate` stay with
+  into-the-TV), `TrialGateModal.astro`; Day 4 `obdtune.astro`, `[slug].astro` (The AC's parts), `drift/DriftPlayBurst.astro`,
+  `drift/DriftCreators.astro`, `src/styles/revfx.css` (Yoni's open `revaudio-2f` claim: asked first), WIDE BEAM's film
+  frame; Day 5 `support.astro`, `thank-you.astro`, `review.astro`, `404.astro`.
+- The private "before" copy of `ffa291c` (worktree `.claude/worktrees/mobile-qa`, detached, nothing committed) is kept;
+  its server on 127.0.0.1:8990 was stopped on 2026-12-18 (start it again with
+  `~/Pictures/project-renders/revaudio-mobile-review/2026-12-17-mobile-qa/kit/serve.py`).
+- 2026-12-18, `src/components/TempHero.astro`, the home TV's "PRESS THE SCREEN" line made "sexier and bigger" (Dan's
+  note on the Day 1 page, then his own bench; he sent its COPY text at 17:16 and wrote "push it"). Baked as it is
+  into the `.th-down` / `.th-dn` rules, the tune-in's last frame, a new `th-dn-breathe` and `dnFit()`; nothing else in
+  the file moved. His values: no plate, letters only; size 44 on the glass, 13.5% over the TV's foot; on the phone
+  Tower 7.4cqw, 83 px over the first screen's foot; spacing .02em; glow 2.5; fringe 5; at rest it glows in and out
+  every 3 s (`--th-dn-b`), off with reduced motion. Words, play mark, cursor, ink and font are as before.
+  - One thing is this session's and not Dan's: a guard in `dnFit()`. With his two heights as plain numbers the line
+    stood on the red sign-off on short phones (49 px into it at 375x553, 4 px at 375x629) and came within 4 px of it
+    in a short laptop window. Now its top stays 24 px under the sign-off's foot everywhere: on a short screen it
+    comes down, as far as the place it had before (7%; 20 px over the first screen's foot on the Tower), and on a
+    phone shorter than about 520 px the type also comes down, to the 17 px it had. The guard is idle on Dan's own two
+    bench screens (402x714 and 1312x734) and on every size where his place fits.
+  - Added the same day, after a fresh-eyes check of the first bake (`5fa829e`): in a wide window shorter than about
+    530 px the bigger type was cut by the screen's foot where the line before the bench still fitted (1312x520: cut
+    by 8 px, before 4 px over the foot). `dnFit()` now brings the type down there, as far as the size it had before
+    the bench (31/44 of its CSS size, never under 17 px), and only where the foot would cut it: a window where the
+    line fits keeps Dan's size. Checked on the build (the bench's `checks/07-short-windows.cjs` and
+    `08-fix-check.cjs`): whole at 1312x520 and 1141x500 in Chrome and WebKit, with motion on too; at fourteen short
+    sizes and four turned phones never more cut than before; Dan's own screens unchanged (198 measured values equal
+    to the first bake). Measured before and after (`checks/09-drag.cjs`), not from this change: the line is placed
+    again only while the TV's box changes (the observer watches the box, so a phone's own bars do not move it), and
+    the box stops at 462 px tall, a window about 600 px tall. A window dragged shorter than that without a reload
+    keeps the line where it was, so it ends up cut (dragged in 20 px steps to 520: before cut by 18 px, now by 8;
+    in the jump 540, 530, 525, 520: before cut by 4, now by 8); a reload places it right. And on a phone turned on
+    its side the line is under the first screen. Both are for the home TV day of the phone polish (Day 3).
+  - LIVE since 2026-12-18 18:36 Israel time: main `e81851d`, PR #38, a fast-forward of the two commits (Dan, 17:53:
+    "תעלה את זה כשהבדיקות ירוקות"). GitHub's run on the PR: pass (169 passed, 1 flaky on retry, 6 skipped); on main
+    after the push: 170 passed, 6 skipped; Deploy and Site watch (live) green. Checked on
+    revaudio.net, read-only (`checks/06-live.cjs`): equal to the checked build at six sizes, whole at 1312x520
+    (Chrome, WebKit) and 1141x500, a press opens the plugins, a first visit hides the line under the cookie box.
+  - Checked on the build (the bench's `checks/04-dan-values.cjs` and `05-baked-sweep.cjs`): equal to the bench with his
+    values (box, type, spacing, padding, shadows) at seven sizes where the guard is idle; a sweep of 32 screens (phones
+    320 to 430 wide and 450 to 780 tall, turned phones, laptop windows 430 to 1300 tall, tablets): no overlap that
+    the layout before did not already have (the Tower itself does not fit a phone under 500 px tall: before and
+    after), never on the cart button, no sideways scroll; motion on in Chrome and WebKit (tune-in, then the glow
+    going 0 to 1 and back, the fringe settling at 5); under the hand the lit block; a press opens the plugins; a
+    turned phone; a first visit (the cookie box up, the line hidden). No test in `tests/` or `site-watch/` reads the
+    line. Not seen: a real phone, Dan's own Safari.
+  - The bench (local, not in git): `~/Pictures/project-renders/revaudio/2026-12-18-press-screen-bench/` (`python3
+    server.py`, port 8983, `/__pb/desk.html`); his COPY text is in its `saves/`. Its `page.js` mirrors the rules of
+    `3c2aafe`: after this bake it is behind, so regenerate it before another round. Its Save button did not write a
+    file for Dan (his values came by COPY): find out why before it is used again.
+  - For the texture round (the 12-14 entry's next apply, only `TEXTURE` in this file's script) and for into-the-TV:
+    the line's rules and `dnFit()` are new as of this commit; nothing in the texture kit, the cookie box, `hlPlace()`
+    or `ckFit()` changed.
+
+## 2026-12-14 — The home TV's "Scroll for the plugins" becomes "PRESS THE SCREEN" (Claude Code "Press the screen headline", Dan's Mac, Opus 5.5) — branch `feat/press-screen` (worktree `.claude/worktrees/press-screen`, from main `2883660`)
+
+Claim: CLOSED 2026-12-18, on main (see the last point). Files: `src/components/TempHero.astro` (the `.th-down` button, its styles, `dnFit()`), this entry.
+- Dan 12-14: replace the line "scroll for the plugins" with "press the screen", 5 looks and 5 entrances. Pick page (private, db):
+  https://claude.ai/artifact/1iXHortYajqmWF37n2cNoP. His save (db doc `pick/dan`, 22:55): look A "TV message", entrance 3 "Tune in",
+  first visit = today's rule (the cookie box covers the line 1.55 s in; its keys lead on). Page source:
+  `~/Pictures/project-renders/revaudio/2026-12-14-press-the-screen/` (`page.src.html`, `build.py`).
+- Built: VT323 in the hot ink on a dark plate, a play mark (drawn in CSS, never an emoji), a blinking block cursor, the tape's red/blue edge; sizes in the line's --u
+  (31 px on a 1312 laptop, 46 px at 1920, never under 17 px); inverse video under the hand or the focus; it tunes in 0.35 s after the
+  line (0.8 s, motion on only). Name for a screen reader: "Press the screen: show the plugins". A press anywhere on the glass already
+  changed the channel; nothing changed there.
+- Also (not on the pick page): on a TV taller than the screen (a phone) the line rises to the screen's foot, never into the sign-off
+  (`dnFit()`, called from `ckOut()`, which every way the line comes up passes through; again on a new width). Before, "Scroll for
+  the plugins" sat below a phone's first screen (iPhone 13: y 793 on a 664 px screen; now 624-648).
+- Checked on the built site (`astro preview`): Chrome 1312x734 + 1920x1080, WebKit 1141x636, WebKit iPhone 13 + iPhone SE, returning
+  visitor (a stored choice) and first visit (`is-ck` hides it at 1.55 s), reduced motion (no animation, line on), a press on the glass
+  changes the channel in Chrome and WebKit, no page errors (only the local Cloudflare RUM CORS). Smoke 50/50. `sale-bundle-tv` mobile
+  fails 2/2, the same on unchanged main (the welcome pop-up covers "Add all").
+- Not checked: Dan's real Safari and a real iPhone. iPhone SE (320x568): the line stops 6 px under the screen's foot (the sign-off
+  leaves no more room).
+- 2026-12-18, how it reached main ("RevAudio mobile polish" [ab9af2], on Dan's word that day: put PRESS THE SCREEN live,
+  then tune it on a bench): the 12-14 commit (`c611bcd`) no longer applied, because on 12-16 main got the phone "Tower"
+  (`ffa291c`), which rewrote the same region. Merged by hand: the Tower is untouched (the small line, the headline and the
+  sign-off sit exactly where they sit live at 402, 375 and 360 wide); on a Tower phone the line sits where the Tower put
+  the old one, 20 px over the first screen's foot, and `dnFit()` keeps out of it there (it clears its inline `bottom` and
+  returns while `--hl-on` is 1); `dnFit()` runs from main's `refit` observer, with no `resize` listener of its own; the
+  old 11 px phone rule is gone, the line is 17 px on a phone. A laptop shows the 12-14 build exactly (31 px at 1312,
+  46 px at 1920, 26.8 px at 1141). Next: Dan's bench for its size, look and place. The 12-14 branch `feat/press-screen`
+  (local and on GitHub), its worktree and its preview on 8972 are that session's and are no longer needed.
+
+## 2026-12-16 — The home TV's line on a phone: Dan's "Tower" from his phone bench (Claude Code "Mobile headline bench" [59b948], Dan's Mac, Opus 5.5) — branch `feat/mobile-headline` (worktree `.claude/worktrees/mobile-headline-bake`, from main `d767dcd`)
+
+Claim: CLOSED 2026-12-16, "Mobile headline bench" [59b948]. Files: `src/components/TempHero.astro`, this entry.
+- Dan: five phone layouts of the home TV's first screen on a local bench (live page + CSS on top, the iOS Simulator following
+  it), then tuning one. His save 2026-12-16 16:10: option 2 "Tower" (BUILT / LIKE / CARS. in three rows, 30.5cqw, set at .9;
+  small line 4.4cqw; sign-off 12cqw, -6deg, .72cqw / 3.39cqw; the 3D side in proportion to the letters; the block's centre 42%
+  down the part of the glass on the first screen; "scroll for the plugins" 20 px over that screen's foot). He said "apply" with
+  the rule that the line shrinks while the cookie box needs the room.
+- Built: a phone block in TempHero's styles (`@media (orientation: portrait)` + `@container (max-aspect-ratio: 4 / 5) and
+  (max-width: 560px)`, after `.th-down`'s rules so its `bottom` wins), on top of the old tall-glass block (kept: an upright
+  tablet keeps today's look). Script: `hlPlace()` sets `--hl-top`, `--hl-vis`, `--hl-gh` on `.th`; `ckFit()` now also shrinks
+  the line (`--ck-fit`, a `scale` on `.th-read` from its top, never under .6) on a phone when rising 40 px under the glass's
+  top is not enough; both run from one ResizeObserver (`.th`, `.th-read`), which replaces the width-change `resize` listener.
+  `ckFit` also subtracts the line's current lift now (the old code added it on a re-fit). The channel change's picture
+  (`paint()`) draws a run that wraps word by word where each stands (BUILT / LIKE was one row), at the size seen (the
+  shrink) and with a phone's 3D side in proportion to the letters; on a laptop its picture is identical to main's.
+- Checks (bench = his values on main `d767dcd` + the bench CSS, served locally): boxes of the line, small line, big line,
+  sign-off and the scroll line equal to the bench within 0.6 px at 402x714, 375x553, 375x667, 390x664, 440x790 (WebKit),
+  402x714 in Chrome and with reduced motion. First visit, sign-off foot to the box: 402x714 12.3 px (lift 19), 390x664 11.4
+  (fit .937), 375x667 12.3 (fit .985), 375x553 11.9 (fit .735), 440x790 16.2. Equal to main: 1312x734 Chrome and 1141x636
+  WebKit (both visits), upright tablets 768x1024 / 820x1180, sideways 568x320, 553x375, 667x375, 844x390, 1024x768. One change
+  off the phone: a sideways 714x402 first visit lifts the line 10 px more (main left the sign-off 0.9 px on the box; now 9.1
+  px over it), from the re-fit. Scroll and Decline go to the menu, `--ck-fit` cleared; turning a small phone and back puts the
+  line back to the pixel; high contrast as before (no line on the TV). `npx playwright test tests/smoke.spec.ts` 50 passed.
+  Chrome 360x560 / 320x480 first visit: fit .762 / .655, sign-off 12 px over the box. `?ld=plain` (the code late): the
+  line placed as on a normal load. iOS Simulator (iPhone 17 Pro, iOS 26.5, real Safari): first visit clears the box;
+  returning view, "scroll for the plugins" over Safari's bar. Not seen: a real phone.
+- Seen in passing, not changed: the channel change's picture smears the big line's face (its shadow offset is not reset
+  before the face, `paint()`), on main too, laptop included; it shows for about 50 ms under the blocks.
+- For `feat/press-screen` (`c611bcd`, another session's, not on main): its `dnFit()` sets `.th-down`'s `bottom` inline and
+  will override this block's phone `bottom`; at its rebase, keep one of the two on a phone (Dan's call), and merge the script
+  next to `ckFit` by hand.
+- Bench (not in git): `~/Pictures/project-renders/revaudio/2026-12-16-mobile-headline/` (`server.py`, `desk.html`,
+  `phone.js`, `options.js`, his save in `saves/dan.json`). Record: `~/workspace/revaudio/stages/04_website/output/2026-12-16-mobile-headline.md`.
+- 2026-12-17, on Dan's "delete the bench": the :8981 server stopped; worktrees `mobile-headline` (detached `d767dcd`) and
+  `mobile-headline-bake` removed; local branch `feat/mobile-headline` deleted (`ffa291c`, in main; never pushed as a branch).
+  The bench folder above stays (his save); its `server.py` line 24 still points at the removed worktree's `dist/`.
+  Left: Dan's own look on a real iPhone.
+
+## 2026-12-15 - /drift: Meta StartTrial on a DRIFT trial sign-up (Claude Code `revaudio-3e [317c4e]`, Yoni's laptop 2) - main, PUSHED
+
+Claim: CLOSED 2026-12-15, `revaudio-3e`. Files: `src/lib/drift/capture.ts`, this entry.
+- Yoni: a Meta campaign for DRIFT (`RA - DRIFT`, $10/day) optimising Start trial. The DRIFT forms sent no pixel event, so
+  Meta had nothing to learn from. `fireStartTrial()` = `fbq('track','StartTrial')` after `/download/register` answers ok,
+  only with `ra-cookie-consent` = accepted (same guard as `widebeam/capture.ts`). No Google Ads conversion added (Google's
+  conversion action counts RevLimiter trials; add it on a Google DRIFT campaign).
+- Checks: `npm run build` green; `/drift` loads `hoisted.*.js`, which imports `rack.*.js` holding the guarded call.
+
+## 2026-12-14 — Meta pixel: two extra calls are blocked by the site's CSP; nothing is lost (Claude Code "home-loader push to main", Dan's Mac, Opus 5.5) — note only, no code
+
+- Seen: with cookies accepted, Meta's own config for the pixel (`connect.facebook.net/signals/config/2907572756308697`) also tries
+  to send to `https://demo-1.conversionsapigateway.com/events?cee=no` and `https://ov-1d104299d2a447049cdc73700c9309f7.ecs.us-west-2.on.aws/events?cee=no`.
+  The CSP `connect-src` blocks both: 4 console errors per page load. Seen on revaudio.net in Chrome (Playwright): the home page
+  2026-12-13, /plugins 2026-12-14.
+- Nothing lost: the PageView to `www.facebook.com/tr` answers 200 (checked 2026-12-14), and sales reach Meta from the licence
+  worker (CAPI, see `Cart.astro`).
+- The two addresses are in no file of this repo: Meta's settings for the pixel send them. Not known whether they are new.
+- Act only if someone sets up a Conversions API Gateway in Meta Events Manager: then its address goes into the CSP's
+  `connect-src`, which is a Cloudflare transform rule, not a repo file (`src/data/site.ts` says so). No fix asked; Dan asked
+  for this note 2026-12-14.
+
+## 2026-12-14 — Into the TV: the press into the plugin's film, the short tour, the garage TV (Claude Code "RevAudio site cinematic plan" [0226d7], Dan's Mac, Opus 5.5) — branch `feat/into-the-tv` (worktree `.claude/worktrees/into-the-tv`, from main `43a092d`)
+
+Claim: OPEN 2026-12-14 (on Dan's word), "RevAudio site cinematic plan" [0226d7]. Plan approved by Dan 2026-12-13:
+`~/workspace/revaudio/stages/04_website/output/2026-12-13-into-the-tv.md` (phone page https://claude.ai/artifact/FeiECCyfoWjXVWPtMBaXHV).
+- New files (mine): `src/components/plugin-film/`, `src/lib/plugin-film/`, `src/components/garage-tv/`, `src/data/lessons.ts`,
+  `public/film/`, two unlisted pages (the home page with the press; RevLimiter's new page), `tests/plugin-film.spec.ts`,
+  `tests/garage-tv.spec.ts`.
+- Changed behind a switch that stays off until the go-live after 30.12 (mine): `src/data/plugins.ts` (a `film` entry and its
+  switch), `src/pages/[slug].astro` (the What's inside claim [3a349b] closed 12-14), `astro.config.mjs` (NOINDEX).
+- `src/components/WordWall.astro`: only the press (the picture's click and its `popstate`), agreed 12-13 with the 12-08
+  "RevAudio loading page options" claim, which keeps the boot (its entry says so too). `TempHero.astro` and
+  `CookieBanner.astro` are not touched.
+- Later, only after agreeing with their owners: `HomeOpening.astro` and `tools/_home-opening/` (the open 11-18
+  `feat/garage-home` claim; its session is not running, Dan decides, needed in week 4), the two pop-ups (the 11-17 WIDE BEAM
+  claim), and at the go-live `BuyButtonCrane`, `CraneDropZone`, `TrialStamp`, `TrialPlates`, `MobileBuyBar`, `AudioDemoRack`.
+- Builds on, does not redo: the Sound Lessons TV (look B, Gil's GAS 2 cabinet; record
+  `~/workspace/revaudio/stages/04_website/output/2026-12-07-lessons-tv.md`, waiting on Dan's picks) becomes the garage TV; the
+  home TV's loading gauge, cookie box and opening line stay as they are; What's inside (`src/lib/walkthrough.ts`,
+  `src/lib/walk-deck.ts`, Dan's 12-13 pile) moves into the tour unchanged.
+- Next (as of 12-14): the week 1 press on an unlisted page, opened in Dan's Safari first.
+
+Session end 2026-12-18 ([0226d7] closed). The claim stays OPEN for this plan: the session that builds it writes its own name
+here and takes it over (or Dan drops it).
+- State: on main only `ce5088c` (this entry + the six weeks in `tasks/todo.md`), pushed, Deploy + Smoke green. Worktree
+  `.claude/worktrees/into-the-tv` (`feat/into-the-tv`) at `ce5088c`: clean, no commits, behind main; fast-forward it first.
+- **Nothing is built.** The week 1 press was never started and its gate (Thu 17.12) has passed: the six weeks need new dates
+  with Dan before the build starts, the go-live after 30.12 included. Not done from the plan's first steps either: the
+  throwaway `feat/garage-home` merge and asking that claim's session to hand it over.
+- Found for the build (12-14), read before writing code:
+  - No iframe for the opened page: the live headers send `X-Frame-Options: DENY` and a `frame-src` without `'self'`, and
+    the house rule says no iframes on revaudio.net. The layer is same-document, as the plan says.
+  - First decide how the plugin's page gets into the home page: built into the hidden page, or fetched when the visitor
+    reaches for the screen (injected scripts don't run; compare the stylesheet links of `dist/index.html` and
+    `dist/revlimiter/index.html`; check the CSP's `connect-src`). Today's parts start at page load and several follow
+    the window's scroll: re-read `CraneDropZone`, `BuyButtonCrane` and `walk-deck` as they are now; what drives the door's
+    haul decides the "door lands in the opened page" row. Test the way production will use.
+  - Thinnest spike first, on one hidden page: press, sound, dive, film, scroll, door, Back. Test `dist/` under the live
+    headers (the `csp-serve.py` pattern in this file), then deploy it, because the iPhone can't reach localhost.
+  - `WordWall.astro`: aim for no change, or one guarded `popstate` line. The picture is a plain `<figure class="ww-ui">`,
+    so the press can attach from the new page's own script.
+  - The 77-second ad as a 720p stand-in; check its size before it goes into `public/film/` (main's history keeps it).
+- Since then: `feat/press-screen` (`c611bcd`, another session's, not on main) puts "PRESS THE SCREEN" on the home TV, the
+  invitation for this press; the 12-17 phone-polish note at the top of this file lists requirements for the new page.
+- On Dan: the two messages for Gil (scripts by 22.12, recording by 27.12) and Yoni were drafted 12-14, sent unknown; the new
+  dates; the `feat/garage-home` claim before week 4; the Sound Lessons TV's open picks (week 3).
+- Not checked: the plan page on a real iPhone (WebKit only). Its source: `~/Pictures/project-renders/revaudio/2026-12-12-into-the-tv-plan-page/source/`.
+
+## 2026-12-14 — The home TV's line: Dan's texture bench applied (Claude Code "Texture + glitch bench kit", Dan's Mac, Opus 5.5) — branch `feat/blc-texture` (worktree `.claude/worktrees/blc-texture`, from main `7b48014`)
+
+Claim: CLOSED 2026-12-14, on main + LIVE (`f7ed03b`, deploy 20:45 UTC success). Files: `src/components/TempHero.astro`, `src/lib/texture-kit/` (new: `kit.js`, `glitch-moves.js`, `crt-phosphor.js`, `vhs-tape.js`, `worn-print.js`, `index.js`), this entry.
+- Live on revaudio.net (Chrome 1312x734, WebKit 1141x636, WebKit iPhone 13, a Chrome phone with the CPU 4x): the four modules mount with
+  his values, 19 moves fire, the lines' boxes = without the kit (0 px), the channel change clears it, high contrast stops it, reduced
+  motion loads nothing, no page or console error. Frame rate with the kit on vs removed on the live page: Chrome 60 vs 60, emulated iPhone
+  61 vs 61-62 (its slowest 5% of frames 5-7 ms longer). Opened for Dan in his Chrome. Worktree `.claude/worktrees/blc-texture` can go.
+- 23:30, open: Dan tuned a second round ("saved it, apply the bench") but nothing reached the bench's `bench/dan`; his COPY text
+  is asked for. The bench's Save is fixed (v2, waits for the db). The next apply changes only `TEXTURE` in TempHero's script: build it on
+  top of `feat/press-screen` `c611bcd` (another session's TempHero change, push with Dan) or on main once that landed. Record:
+  `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md` (last section). Checks to rerun: the scripts in
+  `~/Pictures/project-renders/revaudio/2026-12-13-built-like-cars/texture-bench/tools/` (`site-check.cjs`, `csp_server.py`, `all-on.cjs`).
+- Dan 12-14: a bench for "the texture and vibe of everything, no composition no resizing, just movement and texture" on the line, built as
+  a reusable kit (revaudio-shared `skills/tuning-bench/templates/texture-kit/`, `e9aac9a`). Bench: https://claude.ai/artifact/JQHFMKZiFhXywPKU6y4XiK.
+  Then "saved it, apply the bench" (his save = its db doc `bench/dan`, 22:31): baked as it is.
+- His save: glitch moves (start values), CRT phosphor (afterglow .8, bloom .5, convergence 4, flicker 2.7, scanlines .2), VHS tape (bleed .2,
+  dropouts 1.3, head-switch .4, tracking .3, jitter and smear 0; roll strength 1.3), worn print (wear .25, grain 1.05, drift .95, no tint;
+  dust strength 2, weave strength 0), all on the whole block; one glitch every 3.5 s + up to 0.8 s. Today's tape OFF: the rise out of the
+  tube, the fringe settling, the glint and its five faults are gone (CSS + script); the fringe stays at its resting 1.2 px.
+- How: `src/lib/texture-kit/` = a mirror of the shared kit (a header line names the source; copy again, never edit here), loaded as one
+  lazy chunk (73.6 KB, 26 KB gzip) once the line is up, only with `html.motion-ok` and no `html.hc` (high contrast turned on live stops it).
+  The kit wraps each line in its own layers (slot + one wrapper per module); the lines' boxes never move. It goes before the channel
+  change draws the line (`texStop()` in `toMenu`). A new width restarts it at the new size. The cookie box measures the lines with
+  `.kt-measure` (the layers' moves set aside). The `th-plain` path (code came late) gets no texture, as it got no tape before.
+- Checked on the built site under the live security headers (copied from revaudio.net): Chrome 1312x734, WebKit 1141x636, WebKit
+  iPhone 13: the four modules mount with his values, every move fires (19), nothing broken; the three lines' boxes with the kit = without
+  it (0 px); the channel change: kit gone, the plain line breaks up, the menu; reduced motion: no kit, the line shown; high contrast: the
+  kit stops; no CSP violation or page error from the kit (only Cloudflare's beacon refusing localhost); fps Chrome 60 (also phone size
+  with the CPU slowed 4x), WebKit 56-58 laptop, 52 on the emulated iPhone. `npm run build`, smoke 50/50.
+- Not checked: Dan's real Safari, a real phone.
+
+## 2026-12-14 — The home TV's opening line: Dan's look A "Slam" from his bench (Claude Code "Built Like Car headline", Dan's Mac, Opus 5.5) — branch `feat/blc-headline` (worktree `.claude/worktrees/blc-headline`, from main `b381a7d`), merged to main `7b48014`, LIVE
+
+Claim: CLOSED 2026-12-14 (on main + LIVE, merge `7b48014`). Files: `src/components/TempHero.astro`, `src/styles/fonts.css` (Anton + the `--th-sig` palette), `src/styles/fonts/anton-latin.woff2` + `Anton-OFL.txt` (new), this entry.
+- Dan 12-13: "make the Built like cars headline wow ... bigger, bolder, Step inside in our own font, 5 options"; six looks + five wordings on
+  https://claude.ai/artifact/Qcm3FQxWyxngkr24bf1ZdN, then a bench https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f. 12-14 he pasted its COPY
+  for look A with wording 5 (= his save, db doc `bench/dan`): baked as it is. Record: `~/workspace/revaudio/stages/04_website/output/2026-12-13-built-like-cars-headline.md`.
+- Built: Anton 158 bench-px, set tight, 2deg lean, letters 2 px heavier, a 10 px 3D side down-right + a shadow on the glass, CARS. hot with
+  its glow; sign-off "TURN THE KEY." in RevAudio Showroom; kicker 23.9 px, .38em. Sizes via `--u` = one bench pixel of the 1254.75 px glass.
+  The slam entrance (BUILT LIKE, CARS., the TV jolts, the sign-off stamped, a glint every 4.2 s) replaces the pixel tune-in; the channel
+  change keeps the pixel break-up (`paint()` now draws the 3D side). Phone glass (portrait): two rows, as before (not in the bench).
+- Checked: the built page against the bench at 1312x734 (boxes equal to the pixel; the kicker within 1 px), Chrome + WebKit at 1312 and
+  1141x636, WebKit iPhone 13, the scroll to the menu, reduced motion (no animation, line shown), `npm run build`, smoke 50/50.
+- Then (Dan 12-14: "coming in from the screen ... a bit glitchy ... ease off on the shine ... like it's gone through a tape", for every
+  line on the screen): every line rises out of the tube toward you (scale .3 to 1, two snags on the way, the tape's red/blue fringe
+  10 px settling to 1.2 px, `@property --th-ca`); the jolt is gone; the glint at .3 every 8.4 s; CARS.' glow eased; then one tape fault
+  every 2.7 to 5.3 s (snag, drop-out, warble, tracking band, skip; the Showroom's tape-voice rule, films `brand/VOICE.md`). Checked in
+  Chrome and WebKit (sampled frame by frame), build. The bench's look A mirrors it, with knobs: tape bleed, glitch every, shine.
+- Then Dan's words (12-14): the small line "THINK LESS, REV MORE.", the sign-off "AUDIO PLUGINS" (was "TURN THE KEY."). Its colour ("pop ... a
+  neon") and the small line's font wait on the bench (it now carries his baked cookie box from `feat/tv-cookies` `d04b863`).
+- APPLIED (Dan 12-14 16:43, "saved it, apply the bench"; his COPY = his `bench/dan` save): look A at 77% (Anton 121.7 bench-px, no extra
+  weight), the small line in Oswald 700 (26.7 px, .12em; Oswald's variable latin cut added to fonts.css as 500-700, OFL, the file the
+  DRIFT page ships), the sign-off in VT323 neon red #ff3b30, filled, a 5-step side in #611612, its glow. The `--th-sig` Showroom palette is
+  gone (unused). Phone: the same shrink (16.2cqw), one row now. Checked against the bench at 1312x734: the three boxes equal to the pixel;
+  WebKit 1141x636 + iPhone 13, the scroll to the menu, reduced motion, build, smoke 50/50. Then main (a live deploy).
+- LANDED (Claude Code "RevAudio push live", Dan 12-14: "push to make them live, after a check"): main had taken the TV cookie box
+  (`feat/tv-cookies`) first, so `e9518d5` went in as one merge, `7b48014`, on top of it. `TempHero.astro`: the headline's styles + tape kept,
+  the box's `--ck-push` translate kept on `.th-read`, and the tape's snag/skip keyframes now carry `--ck-push` (they set the same
+  `translate`; without it the line dropped back under the box on a phone mid-glitch). Checked on the merged build and again on
+  revaudio.net as a first visit: Chrome 1312x734, WebKit 1141x636, WebKit iPhone 13: the three boxes equal to `e9518d5`, the box clears
+  the line at all three (phone: the line lifts 55 px), Decline and Accept both reach the menu, only Accept asks for the Meta and Google
+  tags. Build; full suite 163 passed, 1 WideBeam test failed under load and passed alone; Deploy, Smoke, Site watch green.
+  Then on Dan's word: :8963 stopped, branch `feat/blc-headline` (never on GitHub) and its worktree deleted. Not checked: a real phone.
+## 2026-12-13 — "What's inside": the tags stay put while you scroll and swap in place, three motions to pick from (Claude Code "ברנץ' לפלאגיני האודיו" [3a349b], Dan's Mac, Opus 5.5) — branch `feat/inside-deck` (worktree `.claude/worktrees/inside-deck`, from main `43a092d`)
+
+Claim: CLOSED 2026-12-14 (on main + LIVE, `f334559`), [3a349b]. Files: `src/lib/walkthrough.ts`, `src/lib/walk-deck.ts` (new), `src/pages/[slug].astro`
+(the What's inside section only: a runway div and the pile CSS), `DESIGN.md` §3 (one paragraph), this entry. Pages: /revlimiter, /radio-roulette, /the-ac.
+From 2026-12-14 also `src/components/CraneDropZone.astro` (the winch only: the haul back up and the empty hook's retract;
+the crane rounds' claims are closed and the `crane-door` worktree is clean).
+- Dan: the tag cards should not scroll down past the plugin; the section stays in place while you scroll and the tags change
+  in it, "a card coming out of all the cards", three different ways, on a new branch.
+- Built (laptops ≥901px with motion on; phones, reduced motion, high contrast and no-JS keep today's layout): the grid
+  sticks in the middle of the screen while an empty runway div scrolls under it (42vh of scroll per tag, no scroll capture);
+  the tags lie in one grid cell as a deck. `?deck=a` dealt onto the pile (scrubbed), `?deck=b` to the back of the deck
+  (plays out on its own once you pass the line; the branch default, my pick), `?deck=c` card file, tips forward like a
+  Rolodex (scrubbed), `?deck=today` = main. Scrubbed decks rest 30% of each stretch and glide to the nearer rest if you
+  stop mid-swap. The highlight box and the X-OVER shot follow the top tag through the existing `setActive`. A switcher
+  (top right, under the nav) shows on the dev server only (`import.meta.env.DEV`; absent from the build, checked in dist).
+- Checked on the final tree (`feat/inside-deck` head): Chrome 1312x734 and WebKit 1141x636 on /revlimiter (frame strips
+  of each swap, forward and back); /radio-roulette and /the-ac (plain cards) at rest in all three; flings to the end and back
+  land on 14/14 and 01/14 with the right tags showing; one 100px wheel notch at a time and arrow-key taps climb through the
+  tags (an earlier version scrolled the page back to the nearest rest and trapped notch readers: now only the tags settle);
+  resize to 800 drops the deck and every inline style, back to 1312 brings it back; `?deck=today` and reduced motion: no
+  deck, no runway; first visit with the cookie bar: the switcher (top right) stays clear of it; no page errors.
+  Full suite (chromium + mobile-safari) on this tree: 159 passed, 5 failed while my own browser scripts ran beside it
+  (4 /widebeam film timings, 1 sale-bundle TV); those two spec files alone right after: 88 passed. Not done: the feel by hand in Dan's own browser; a real phone (unchanged).
+- Dan picked 1 (same session): "1 טוב מאוד" (1 very good). Baked: `walk-deck.ts` now holds only the pile (no `?deck`,
+  no b / c, no switcher); `walkthrough.ts` is main's plus `initDeck` and two `deckOn()` gates, so the per-step lines and
+  tail runway take over again whenever the pile is off (high contrast switched on live). DESIGN.md §3 has the pick.
+  Re-checked on this tree, Chrome 1312x734 + WebKit 1141x636: /revlimiter, /radio-roulette, /the-ac stick and deal; six
+  100px notches climb 01 -> 03; flings land on the last and first tag; high contrast on: the list, no inline styles,
+  the highlight follows the scroll; off: the pile again; 800 wide: the carousel; reduced motion: the list; no errors.
+  Fixed on the way: a glide still running when the pile turned off drew two tags back to opacity 0 (WebKit, hc).
+  Suite on this tree (12-13 evening, the Mac at load average 70-900 from the iOS Simulator and Spotlight): 159 passed, 5
+  failed (4 /widebeam film and voice timings, 1 sale-bundle TV). main `43a092d` under the same load failed more of the
+  same file. The failed ones alone, one worker, on this tree: 17 passed. Nothing in them touches /[slug].
+  First found and fixed: WebKit left the tags 110px under the stage with absolute + `translate: -50%`; now one grid cell.
+- 2026-12-14, Dan: the pile is good, but before it goes live "adjust the time of the door pulling up with the crane to the
+  new version of the website, this specific part". Measured (Chrome 1312x734, flick from the page bottom to the top, wait):
+  the door docked after 9.4 s on main, 10.0 s on this branch (the page is 598px longer; 4223px of it is the pile's runway,
+  which reads as one stuck screen). Built in `CraneDropZone.astro`: the winch keeps its locked 850 px/s, and while the door
+  is out of sight inside the runway it skips the rest of it (runway - one screen) in whole chain links, never across the
+  view; the chain's link is now a whole px (45.3 -> 45) so a skip leaves the chain on screen pixel-identical (checked with
+  the hook out of frame, 7 to 77 links: Chrome max diff 7/255, WebKit 2/255, 1x and 2x; with the old 45.3 tile Chrome drifted
+  to 125/255 at 77 links). The dock swap at the top looks the same with the 45 and the 45.3 tile (static before/after
+  frames, both engines). Flick: 5.2-5.4 s (Chrome and WebKit); Radio Roulette 8.6 -> 6.6 s.
+  Every-frame logs: all skips with the door unseen before and after; the winch's own rate 850 throughout. Interrupts (back
+  down mid-haul: door falls, empty hook retracts, swaps; up again: docks) pass in Chrome and WebKit, no page errors. Build
+  OK. `tests/smoke.spec.ts` (the only spec that touches the crane), one worker: 50 passed.
+  Shown to Dan as two films side by side (private artifact https://claude.ai/artifact/6bvjEi2zNeiMWt3XzDqkYu, also opened
+  from the scratchpad in his Chrome). Exact metric since (crane start to door home, MutationObserver, Chrome 1312x734):
+  old winch 9.79 s, runway = one screen 5.7 s (my earlier "5.3" was flick-timed and low). Dan: "lets make it 4.7".
+  Runway alone could reach only ~4.9 s, so the span is now the whole What's inside section (heading + pile + runway)
+  counted as `STUCK = 0.53` of a screen: 4.73 s (x3; one 4.83 under load avg 50+), WebKit 1141x636 4.4 s, Radio
+  Roulette 8.3 -> 5.5 s. `?haul=now` removed. Re-checked on that tree: every skip unseen (flick, parked in the pile,
+  just above it, steady 900 px/s; Chrome + WebKit; one WebKit skip came the frame after the door had left the view
+  through a 16,000 px/s scroll, not by the skip), interrupts in both engines, no errors. DESIGN.md (motion canon) has
+  the rule.
+- LIVE 2026-12-14 on Dan's "yes push it live": rebased onto main `9991783` (the cookie TV merge; only this file overlapped,
+  both entries kept), `astro build` OK, smoke 50/50, pushed as a fast-forward `9991783..f334559`; Deploy 49337326543 green.
+  revaudio.net measured (Playwright, real Chrome 1312x734 + WebKit 1141x636): the live script carries `STUCK = .53`;
+  RevLimiter crane start to door home 4.73 s (Chrome), 4.39 s (WebKit), Radio Roulette 5.48 s; the flick's one skip
+  (94 links) unseen, 0 errors. The remote branch `feat/inside-deck` still holds the pre-rebase commits (same code).
+  Not yet: Dan's own eyes on the live page; the cards' motion itself was not changed in this round.
+
+## 2026-12-13 — Cookies on the home TV: the cookie question on the TV's glass, before the plugins (Claude Code "RevAudio cookie TV designs" [ed7008], Dan's Mac, Opus 5.5) — branch `feat/tv-cookies` (worktree `.claude/worktrees/tv-cookies`, from main `43a092d`)
+
+Claim: CLOSED 2026-12-14 (merged into main, live since ~16:35; rv close the same day), "RevAudio cookie TV designs" [ed7008]. Files: `src/components/TempHero.astro` (the box on the line's screen, its
+pop-out and its keys), `src/components/CookieBanner.astro` (the bar stays down while the TV asks; the same choice and tags), this entry.
+WordWall.astro is NOT touched (its picture press + popstate are the into-the-TV session's, `feat/into-the-tv`).
+- Dan, 12-13: "the cookies ... to be on the TV ... before they go to the plugin"; 3 designs on one pick page first, then the build.
+- Round 1 (prototype, not shown as a page): the question as a channel of its own between the line and the menu, three looks
+  (`?ck=a|b|c`: the set's setup menu, a teletext page, the channel guide's big stencil words). Dan: "I want like 3 more options ...
+  look like what we have right now, but in the TV ... not big ... small in the Built like cars section only, to pop out, and then if
+  you agree, it goes to the page. If you disagree, it goes to the page anyway."
+- Round 2 (prototype, `?ck=d|e|f`, committed here as a prototype for the pick page): today's cookie box, small, popping out on the line's
+  screen 0.9 s after the line (fade and travel as one, the house settle curve); either key takes the visitor on to the plugins (the
+  channel change). D = today's bar docked along the foot of the glass; E = a small card in the glass's corner with today's short
+  (phone) line; F = today's layout drawn in the TV's own light (phosphor words, two equal outlined keys, inverse video under the hand).
+  Words: today's two wordings, word for word (full on laptops, short on phones; E short everywhere). A scroll past the box without
+  answering: the menu comes and today's bar asks at the foot of the page (no answer stored).
+- Checks (production build, `astro preview` :8946; headed Chrome 1312x734, 1312x668, 1312x612, WebKit 1141x636, WebKit phone
+  390x844): the box clears the headline, "Step inside." and the scroll hint at every size; phone keys 48 px, the cart button steps
+  aside while the box is up. Accept: key `accepted`, Meta Pixel + Google tag requested (blocked in the test); Decline: key `declined`,
+  no tag requested; both: the menu powers on. Scroll past: the bar comes up, no key stored.
+- ⚠️ Slip: the first capture runs (before the tags were blocked in the test) loaded the real Meta Pixel and Google tag from
+  127.0.0.1 on each test Accept (about 21 page loads, 12-13 14:38-14:53 Israel time).
+- Pick page: https://claude.ai/artifact/WzJ8Dfjp8dvQwVquiZsmXz (clips + phone pictures; source and clips in
+  `~/Pictures/project-renders/revaudio/2026-12-13-tv-cookies/`). Dan 12-13: "go with 3, build it", then "Let's go with 3 and adjust it
+  in a bench".
+- Built (`30dde0e`, on main's two files; the prototype's looks are gone, kept in `b49d659`/`6c5dc10`): `TempHero.astro` = the box
+  (`.th-ck`, today's two wordings word for word, Decline then Accept All, equal outlined keys in the channel's light), shown 0.9 s
+  after the line on a first visit (`window.__ck.asks`: home TV on, no choice stored), either key = `__ck.set` + the channel change;
+  the plugins without an answer = the bar (`__ck.bar`); the box's look = the `--ck-*` bench block on `.th`; phones: stacked, the
+  short line, 48 px keys, the cart button aside. `CookieBanner.astro` = one `choose()` for both keys (the bar's own hide only when
+  it is up: a TV answer left no stray listener that would close the bar from "Cookie settings" later), `window.__ck`, the bar
+  skipped where the TV asks (`window.__ckTv`, set by TempHero's module). Pin `?ck=show`: asks every time.
+- Checks (production build, :8946; Meta/Google requests blocked in the tests): first visit Decline = `declined`, no tag requested,
+  menu on, no bar; Accept = `accepted`, both tags requested; returning (declined / accepted) = no box, no bar; scroll past the box
+  and scroll before the line = the bar, no key; a TV answer then footer "Cookie settings" = the bar comes up and stays; /plugins
+  and /about = the bar as today; reduced motion = no transition; keyboard Tab + Enter on Decline; the Privacy Policy link opens
+  the legal reader and keeps the TV; WebKit 1141x636 and WebKit phone 390x844 (keys 50 px). Repo suite: 162 passed, 6 skipped,
+  2 failed (WIDE BEAM voice, :202 and :217) that pass when run alone (parallel load, not this change).
+  Gap, test pin only: under `?ld=plain` the module waits for a line that never comes, so neither the box nor the bar asks.
+- Bench (Dan's call, the tuning-bench skill): `src/pages/cookielab.astro`, noindex; local only until 12-14, then in git on branch `feat/tv-cookies` only (see below): the real
+  home TV with the box always up and a panel (place, size, width, layout, type, keys, box, the pop; drag the box, corner dot =
+  size, side dot = width; the panel drags by its title bar, H folds it). Served by the production preview,
+  http://127.0.0.1:8946/cookielab/ (rebuild after a change: `npx astro build`). COPY = the block to paste VERBATIM over the
+  bench block in `TempHero.astro`'s styles.
+- 12-13 evening, Dan: "Let it stretch out from side to side and give me 5 options ... make sure they're legal". Done in `f06dbd6`:
+  the words run across the box (global.css caps every `p` at 64ch), Decline and Accept one width, and new knobs on the bench block
+  (key fill, keys placed, outline sides, title+keys font, line up, words line length); phones cap the side padding. The bench
+  (`/cookielab`, local only) got 5 vibe buttons + `?vibe=N`: Lower third, TV menu, Neon, On the glass, Soft. Four are full-width bands
+  whose ends run behind the frame: a framed box can't sit low enough to clear "Step inside." at 1312x612 / Safari 1141x636 (the
+  frame's round corners). Checked, 5 looks x 5 sizes (Chrome 734/668/612, WebKit 1141x636 + 390x844): equal keys, contrast >= 11:1,
+  nothing covers the keys or the Privacy link, room under "Step inside.", a real Decline per size (stored, no ad tag). Pick page:
+  `~/Pictures/project-renders/revaudio/2026-12-13-tv-cookies/vibes/index.html`. Open legal point for Dan: the phone line (today's
+  bar's too) never names analytics/advertising.
+- 12-14, Dan tuned on the bench and pasted his COPY: baked verbatim (`d04b863`). Then, Dan: "the bottom bar ... all the way
+  down" + "3 different cookies": `240f39e` puts the box on the TV's foot (`--ck-y: 30px`: the frame's foot is ~31-35px at every
+  size, so px, not %; side padding 4.6em → 7em so the frame's round corners don't cover the cookie or Accept), and on a phone
+  keeps both keys on the first screen (the TV runs ~200px past a 664px-high screen: before this the keys sat below it; the box
+  rises to the screen's foot via `--ck-lift`, and the headline glides up via `--ck-push`, reset on an answer). Dan picked
+  cookie 2 Lit (`e0d2450`): an inline SVG in the TV ink, the chips cut out; the bench's other two (Outline, Pixel) stay
+  on the bench only. Checks on the final build: 5 sizes all OK (keys 112x42 / phone 163x48, contrast 14:1, words 12.07px,
+  room under "Step inside." 45-129px, a real Decline per size: stored, no ad tag, 0 errors); 390x664 + 375x667: the box
+  ends 8px above the screen's foot, 12px under "Step inside.". Also fixed (`386f669`, CookieBanner.astro): the bar put the
+  focus on Accept when it came up, so a visitor's next Space/Enter (scrolling) said yes (seen: 1 of 10 fresh test visits saved
+  "accepted" with no click, the TV skipped by a key first); it now focuses the bar itself; scroll keys checked in Chrome +
+  WebKit on / and /about/: no answer, no tag. Merged into main 12-14 (a live deploy). Not seen in Dan's
+  own Safari or on a real iPhone. Still open for Dan: the clearer phone line ("We use analytics and advertising cookies to
+  improve the site and our marketing.", also the bar's `.cb-short`); consent text has an owner, Yoni (lessons.md 2026-10-07).
+- LIVE 12-14 ~16:35: `9991783` pushed on Dan's own `!` line (it arrived as chat; run for him), deploy + smoke green. Checked on
+  revaudio.net (fresh first visit, ad hosts aborted, no Accept click): Chrome 1312x734, WebKit 1141x636 and
+  390x844: the box 30px above the TV's foot, both keys on the first screen, the bar down while the TV asks (`tabindex=-1`), a real
+  Decline = `declined`, 0 tags, 0 errors. Same result after the headline merge `7b48014` and the texture `f7ed03b`.
+- Bench: committed on Dan's word ("commit and push the bench", 12-14) on `feat/tv-cookies` only, `eca2e9e`, never main (it would
+  be a public page there; no other lab is on main). Served locally by the production preview from worktree `tv-cookies`, :8946.
+- Open (texture session's code, flagged, not touched): since `f7ed03b` short phones are tight. `ckFit` measures the lines under
+  `.kt-measure` (12px room under AUDIO PLUGINS), but the line as shown sits ~17px lower: 390x664 and 375x667 = -5px between the
+  sig's box and the cookie box's top (the tilted glyphs end on the box's top line; no words or keys covered). 390x844: 134px, fine.
+  Fix belongs with the texture kit's owner: measure where the line is shown, or add the kit's resting offset to the push.
+
 ## 2026-12-08 — Home TV loading: the rev counter on the glass while the page loads, and a TV that is never empty (site review round 1, item 4) (Claude Code "RevAudio loading page options" [ac62ee], Dan's Mac, Opus 5.5) — branch `feat/home-tv-loader` (worktree `.claude/worktrees/home-loader`, from main `ca9927e`)
 
 Claim: OPEN 2026-12-08, "RevAudio loading page options" [ac62ee]. Files: `src/components/TempHero.astro`, `src/components/WordWall.astro`
 (the boot only: power-on, the art loader, the no-script frame), `src/layouts/BaseLayout.astro` (one inline head line: a script-failure flag),
-this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap intended, rebase at push.
+this entry; from round 4 (12-13) also `src/components/CookieBanner.astro` (its start only), `src/pages/index.astro` (two inline lines),
+`src/lib/loading-stage.ts`, `src/lib/revlimiter-gauge.js`, `src/assets/loading-gauge/`, `DESIGN.md` §6 (the loading paragraph). Gil's Christmas skin (`ca9927e` and before) is on main: no overlap intended, rebase at push.
 - Dan, 12-08: five looks for the loading stage on https://claude.ai/artifact/ApSQRZx7jC66i6QQHxAaFw; his pick: "I like the rev counter"
   (look 2). Held, not answered: the offline page for returning visitors (a service worker) and look 3's LINK lamp.
 - Measured on live (Chrome 1312x734): the glass is empty brown with no cabinet at 1.0 s, the line tunes in from ~2.5 s; scripts
@@ -33,9 +630,58 @@ this entry. Gil's Christmas skin (`ca9927e` and before) is on main: no overlap i
   2.2 s -> menu, one power-on, no line; a fast load + wheel at 0.6 s -> one power-on. Christmas (Date faked to 12-15):
   the soft roll 4 under the counter; an arrival from /about (logo) -> the present, no counter under it, line at 1.6 s.
   Late module + whole-page scroll: 10/10 reveal items shown, no console errors but the local CF beacon. Tests 58/58.
-- To drop the counter and keep the fixes: delete the line `if (!H.classList.contains('xm-arrive')) H.classList.add('ld-on');`
-  in `TempHero.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
-- Not checked: real Safari / a real iPhone, a real slow line, the live site (CSP header: the preview sends none).
+- LIVE since 2026-12-09 on Dan's push (`588fa2d`; Deploy 48346406347, Smoke 48346406098, Site watch 48347125567 green). Re-measured
+  live 12-11, Christmas on: line crisp at 2.15 s in WebKit 1141x636 (was 4.19 s); scripts aborted = the line shows.
+- Round 3 (Dan 2026-12-11: "yes move the dial up"): the cookie bar covered REVAUDIO on the dial for first-time visitors (all of it at
+  1141x636, with and without Christmas; not the Christmas strip alone). The counter's box is now the glass above the cookie bar
+  (`.th-ld` height from 100svh - nav - sale strip - 190 px). Measured 12 cases (1312x734, 1141x636, 1280x600, 1728x1000, 390x844,
+  375x667, Christmas on / off): REVAUDIO 24 px or more clear of the bar in all. WebKit laptop, offline and phone looked at. Tests 58/58
+  (57 on a first run, all on the re-run).
+- Benches (Dan 2026-12-11): five designs of the counter (https://claude.ai/artifact/Wki9YZvpZWjc4eH1v1boiq; deleted 2026-12-14 on
+  Dan's word, its files and his save kept in `~/Pictures/project-renders/revaudio/2026-12-11-rev-counter-bench/`); then Dan asked for the real
+  RevLimiter gauge, pixelated as part of the TV, with RevLimiter's own needle: the TV frame first, then the gauge, the switch-on only inside the
+  frame. Bench: https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT (his settings save into its db doc `bench/dan`; the page was
+  deleted 2026-12-13 on Dan's word, see "The bench" below).
+  Source, decisions, two review rounds and the bake notes: `~/workspace/revaudio/stages/04_website/output/2026-12-08-home-tv-loading.md`
+  (round 3). No site file changed for it.
+- Round 4, the bake (Dan 2026-12-13, "Approve this gauge", pressed on the bench; `bench/dan` version 29, `ok` 08:23:30Z, re-read at
+  the commit): his save goes into `TempHero.astro` as it is (`P`, checked equal: the bench's "Sharp" look, face marks 85, centred, his
+  order = the gauge, then the switch-on), drawn by `src/lib/revlimiter-gauge.js` (the bench's `src/engine.js`, byte for byte, inlined
+  into the page) from RevLimiter's own pictures: 512 px cuts in `src/assets/loading-gauge/`, 66 KB (ring + ticks AVIF, the rest WebP;
+  closer to the bench than a 124 KB all-WebP set: mean 1.8 of 255 off, at most 12). The frame alone first (`html.ld-fr` once the sharp
+  cabinet is in, 600 ms cap), the gauge in a canvas inside `.ww-screen` (under the TV's lines), the needle's sweep, the climb, the red,
+  the kick, the break-up in blocks, then WordWall's power-on at once (the 120 ms wait only without the stage) and the line at 0.92 of
+  it. A page ready before the gauge's turn: the frame, then the switch-on. `src/lib/loading-stage.ts` decides the stage and sends for
+  the pictures from the head (`STAGE_ART`, ahead of the stylesheets) and before the TV (`STAGE_START`), both from `index.astro`. The
+  cookie bar waits for the line (+0.9 s, 12 s cap). Without AVIF: no gauge. `c464452`'s box rule is gone (the gauge sits in the glass).
+- Checks (production build on :8942, Chrome 1312x734 unless noted): the bench beside the site with the needle at the same spot, the same
+  glass box to the pixel at 1141x636 (Chrome + WebKit) and 390x844, 1.2-1.3 of 255 off on average, 94-99% of the visible differences
+  the site's snow: https://claude.ai/artifact/4oEQMHQmw2DwkKPiDHDZkZ (pictures in
+  `~/Pictures/project-renders/revaudio/2026-12-13-gauge-bench-vs-site/`). Fast line: no gauge, line at 1.78-1.87 s (live 1.80-1.92).
+  200 KB/s: frame 1.4 s, gauge 1.9 s, line 4.7-5.3 s (live 4.1-4.2). 50 KB/s: gauge 6.3 s, the plain line at the 5 s cap, ~7.9 s (live
+  7.3-7.8). CPU x4 + 200 KB/s, 6 runs each: page ready +0.2 s with the gauge. One gauge frame: 10 ms (laptop 2x), 30-36 ms at CPU x4.
+  Looked at: films of a 200 KB/s load, offline mid-gauge, reduced motion, phone 390x844, a resize, a wheel before and after the code,
+  the three pins, a blocked ring picture (no gauge), a blocked module (plain line), `#plugins`, a Christmas arrival, WebKit fast and
+  `?ld=slow`; no page errors. Tests smoke + sale-bundle-tv: 57/58 on the first run (mobile-safari, Black Friday "Add all" on
+  /plugins: the 10%-off popup, armed 2 s after load and opened by the scroll past 35%, covered the button under load; no gauge on
+  /plugins), then that file 12/12 (x3), then the whole suite 164 passed, 6 skipped. A tab in the back (no frames and
+  `document.hidden` for 9 s on `?ld=slow`, 6 s on a fast load): the stage runs on its timers and ends clean (no `ld-on`, canvas or
+  `armed` left); the cookie bar slides in once the tab is back (its own frame, as before). The live site's CSP header on the local
+  build, Chrome + WebKit: no violations, the stage ends crisp. Safari's 115% zoom pictured both ways (devicePixelRatio 2.3, or 2
+  with the canvas stretched 1.15x): the same look, block edges a touch softer in the second.
+- LIVE since 2026-12-13 13:25 local on Dan's push (`43a092d`, with `c464452` + `b3507fd`; nobody else's commits; Deploy
+  49103622839, Smoke 49103622955, Site watch 49103832235 green). The live home page holds the same gauge files and script as the
+  tested build. On revaudio.net, Chrome 1312x734, WebKit 1141x636 and a WebKit phone 390x844 (`?ld=slow`, and no pin): the gauge
+  plays, every run ends clean (`th-on`, power on, line crisp, no gauge left, cookie bar up), no console errors.
+- The bench: deleted 2026-12-13 (Dan: "delete the bench"), so its link above, in `DESIGN.md` §6 and in `TempHero.astro`'s header
+  comment is dead. Kept in `~/Pictures/project-renders/revaudio/2026-12-11-revlimiter-gauge-bench/`: every file it served (checked
+  equal to the live version by sha256 before the delete), its source and tools, and his last save, `bench-dan-final-2026-12-13.json`.
+- Next: only what "Not checked" and "Not built" below list. The cookie question on the TV (Dan, 12-13) is a new session's job. WordWall's picture press
+  and popstate handling belong to the into-the-TV session (branch `feat/into-the-tv`, agreed 12-13; its own claim follows).
+- To drop the gauge and keep the fixes: in `src/lib/loading-stage.ts` (`STAGE_START`) delete `H.classList.add('ld-on');`, and the
+  `STAGE_ART` line in `index.astro` (the cap, plain mode, faces, soft cabinet and art timing stay).
+- Checked since: Dan's own Safari ("the gauge looks right in Safari", Dan 2026-12-14); the live site after the push (LIVE above).
+- Not checked: a real iPhone, a real slow line.
   Not built: the offline helper file (a service worker; Dan's answer owed), look 3's LINK lamp, the site-wide
   "You're offline" strip (deferred).
 

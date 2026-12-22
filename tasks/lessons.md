@@ -542,8 +542,10 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - A live time from Dan's Mac measures his line first. On 11-16 cached files from revaudio.net came at 2-6 Mbit/s and the
   live room was ready with its last byte (35-56 s for 19.8 MB). Before reading a live number, curl one cached model
   (`curl -s -o /dev/null -H 'Accept-Encoding: gzip' -w '%{speed_download}' https://revaudio.net/garage-9f3c/assets/models/couch.glb`).
-- The main checkout's `node_modules` lacks `@astrojs/mdx`, so `npm run build` fails there ("Cannot find module
-  '@astrojs/mdx'"). Build a merge in a temp worktree with its own `npm ci` (about 1 min) instead of linking that folder.
+- Build a merge in a temp worktree with its own `npm ci` (about 1 min), not in the main checkout. The main checkout's
+  git-excluded lab pages (`src/pages/*lab.astro`, `gas3d`, `gasmock`, `gasview`) are built too, and `gaslab.astro` imports
+  `src/assets/plugins/gas-car-front.png`, which exists nowhere (checked 2026-12-15), so `npm run build` fails there.
+  (Until 11-17 that folder also lacked `@astrojs/mdx`; it has 3.1.9 since.)
 - A load-path change can break another branch with no conflict at all: `prefetchModels()` starts before `createRoom()`
   and merges cleanly into the phone cut, whose filter lives later, in `loadModels()` (test merge: 100 model requests
   instead of 30). After a merge that touches the boot line, count the `.glb` requests of every page that filters.
@@ -651,3 +653,35 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
   `data-lenis-prevent`, or the wheel scrolls the page instead (the /doorlab panel, 2026-12-07).
 - **The bench's Copy CSS lists only drags.** Slider work in a bench lab panel lives in `window.__benchLab()` and the
   page's localStorage: read it from the open tab before saying "nothing changed".
+
+## 2026-12-14 — measuring scroll-scrubbed motion: frames in real time, a trackpad-like scroll, the moving part only ("ברנץ' לפלאגיני האודיו" [3a349b])
+
+- Stills taken after a scroll and a wait show only rests: the "What's inside" pile settles on `scrollEnd`, so a card
+  hanging in the air for half a second never reached a screenshot. Record poses every frame (rAF) while scrolling.
+- Playwright's `mouse.wheel` in Chrome is smoothed and slower than asked (aimed at 600 px/s, got ~235), and it is not
+  a trackpad. Drive the scroll in-page, one `scrollTo` per frame from a speed profile (steady, flick with decay, a
+  stop part-way, back), and check the speed you got.
+- A metric over "every visible tag" counted the covered tags resting on their messy pile offsets as hung in the air.
+  Measure the moving part only (the top tag), and try the metric on a known rest pose first.
+- Tool: `tools/deck-trace/trace.cjs` (+ `door-timing.cjs` for the crane door's 4.7 s), today's traces next to it.
+
+## 2026-12-14 — a consent bar never focuses Accept ("RevAudio cookie TV designs" [ed7008])
+
+- The cookie bar moved focus to Accept when it came up (meant for a11y). A visitor's next Space or Enter, keys people press to
+  scroll, then said yes: 1 of 10 fresh test visits saved "accepted" with no click. Rule: on show, focus the consent region itself
+  (`tabindex="-1"`, `focus({ preventScroll: true })`), never an answer key. Check: fresh visits pressing Space, Enter, ArrowDown
+  and PageDown leave `ra-cookie-consent` empty and fire no tag (Chrome + WebKit).
+- The lead was one odd run in a verifier's report ("accepted", no click). Rerun an odd result 10x before calling it a flake.
+
+## 2026-12-16 — the home TV's line on a phone: the dissolve picture, and phone-only container rules ("Mobile headline bench" [59b948])
+
+- `TempHero`'s `paint()` draws the line a second time, as a canvas picture for the channel change. The phone Tower (wrapped
+  rows, `scale` while the cookie box is up, `--u` per element) first went in without it, so the picture showed one wide row and
+  the laptop's 3D depth for about 50 ms. A reviewer caught it, not a check. Rule: any change to the line's layout is
+  repeated in `paint()`; capture the dissolve frame at that size and compare it with the page.
+- `@container (max-aspect-ratio: 4 / 5)` also matches an upright iPad (the Tower filled its glass to the top edge) and a small
+  phone turned sideways (the small line went off the screen). Rule: a phone-only layout sits in `@media (orientation:
+  portrait)` with a `max-width` on the glass; compare 768x1024, 568x320 and 1312x734 with main, box by box.
+- Container-query rules add no specificity: a phone rule placed above the base rule for the same selector loses. Put it after.
+- The texture kit wraps `.th-read` and each line in its own wrappers and moves them: take element references before it runs,
+  and measure with `.kt-measure` on (it zeroes the kit's transforms only).

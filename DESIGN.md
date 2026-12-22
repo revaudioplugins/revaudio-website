@@ -80,6 +80,21 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   The light is the house's and the crane door's, from the upper left (Dan, 2026-12-07, after a right-lit try: "not from
   the door side, from the left side, like the light there is on the door already"): the letters' 3D sides and the tag's
   shadow fall down-right, the paper is lightest top left.
+  **Then the tags stopped scrolling past the plugin** (Dan, 2026-12-13: "the cards stand in place and just change ...
+  a card that comes out of all the cards", three ways on branch `feat/inside-deck`; he picked 1 "Dealt onto the pile"
+  over "To the back of the deck" and "Card file": "1 very good"): on laptops with motion on the section sticks in the
+  middle of the screen and each next tag is dealt up from below, lands on the last one with a small settle and leaves a
+  messy pile of three under it; the tag moves with the scroll, back up lifts it off. 42vh of scroll per tag, a stop
+  half-way lets the tag glide to the nearer rest and never moves the page. Phones, reduced motion, high contrast and no
+  script keep the list above. Code: `src/lib/walk-deck.ts`.
+  **The tag is tossed onto the pile** (Dan, 2026-12-18: "I picked B, bake it as the only motion", of four motions filmed
+  side by side on https://claude.ai/artifact/QXQqUtJ7xTZCGDLCXvQyjd: the first motion, A "Clean slide", B "Toss and
+  land", C "Heavy hand"): the scroll carries the tag up to just above the pile (6% bigger, tilted 4 deg, never more than
+  3 px up the screen); past 82% of its deal the hand lets go and the drop plays in time, like the crane door: it falls
+  with gravity, touches down with a 2.5 px catch, and the tag under it is nudged into the pile at that moment. Back up
+  picks it up again. A stop part-way drops it (past half-way) or slides it back, and the next scroll carries on from the
+  pose on screen: no tag lands twice. The tag moves at most ~2.8x the scroll (the first motion: 8x). Code:
+  `src/lib/deck-motion/toss.ts` on `follow.ts`.
   **Every tag is different** (Dan, 2026-12-07: "I want ... every tag will be different. Right now all the tags are the
   same", then "Less wear, it's too much wear, and give it also on the fonts"; three directions on
   https://claude.ai/artifact/Y6tCYi9iRUTYVQsBv3aZrj, then B and A built into these pages side by side; his pick **A**):
@@ -111,6 +126,10 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
   the filled one is `--oxide-text`, never race-red (Law 5 + one-hero rule). On the TV the same
   stencil is outlined in the channel's phosphor; the lit plugin's name is filled.
 - Kickers (`.hh-tag`, `.sk-tag`, `.ww-tag`): mono, letter-spaced 0.3em, `--brass`.
+- **The home TV's opening line** (TempHero.astro, Dan's bench 2026-12-14, https://claude.ai/artifact/HydwB9Dx9YUvUfPwDDnk6f): its own
+  type, not the house set: "BUILT LIKE CARS." in **Anton** (solid, a 3D side down-right, a 2deg lean), the small line over it in
+  **Oswald 700**, the sign-off "AUDIO PLUGINS" in **VT323** neon red `#ff3b30` with its glow. Every line comes up out of the tube
+  through a worn tape and glitches now and then (the Showroom's tape rule: clean between, at most one every 2.7 s).
 
 ## 4. Components
 
@@ -221,6 +240,15 @@ neon or glow without a lamp (a lit CRT IS a lamp: the TV's phosphor type may glo
       name, blurb, gaps, the Try key, the price) so it still fits one screen. Measured on 10 laptop sizes x 9 channels:
       nothing leaves the panel or the glass; at 1280x600 and 1573x620 one screen; at 1573x560 the TV runs 44 px past
       the screen (scroll). Windows 680 px tall or more are unchanged.
+    - The sale strip and the Christmas cabinet (Yoni 2026-12-21, 1280x585, the frost over Product page's icon: "the
+      product page is cut"): the lock, the glide and the `#plugins` anchor park the TV under the strip + nav (the
+      TV's height already counted the strip; landing under the nav alone tucked the menu under the strip, and the fit
+      test passed a TV 46 px too tall). Below 680 px tall: the categories set a size smaller so they hold one row
+      (the sale's BUNDLES key + the holly step wrapped FREE alone onto a second), 8 px of glass round the content
+      instead of 15, rows .6rem apart. The Christmas cabinet's frost climbs into the glass's bottom-left corner, so
+      the lit plugin's page steps clear of it in the roll's own pixels: 200 right (as the menu clears the holly),
+      20 up in a short window. Measured: frost over the words 0 px at 21 laptop sizes x 9 channels (live: ~440 px²
+      over Product page at 1280x553-620); at 1280x585 the whole TV fits one screen (live: 55 px past).
     - The menu and the page (Dan 2026-11-25, on the bundle's page: "a dividing line ... a section a bit darker so you
       feel the difference between the sections"; his pick C of four, "your line, as drawn"): the glass behind the
       categories and the strip is black at 35% over the glow, across the whole glass, down to halfway between the strip
@@ -459,16 +487,21 @@ reads through the hero and the translucent footer; solid section panels cover it
 
 ## 6. Motion
 
-**The home TV's loading stage** (Dan's pick 2026-12-08, look 2 of five, "I like the rev counter";
-`TempHero.astro`): until the line can tune in, the glass shows a rev counter in the TV's own ink with
-REVAUDIO on its face, drawn by the page itself. The needle rests 0.5 s (a quick visit never sees it
-move), idles with a small tremble, climbs as the type and then the code land, and kisses the redline as
-the tube comes on; the pilot LED blinks amber until then. Never a spinner or a percentage. The line
-never waits more than 5 s for the code, or past a failed script: it shows from the page itself, with
-the cabinet and the menu working without the scripts. Offline before the code: the needle drops to 0,
-CHECK CONNECTION, a Retry, and the page carries on by itself when the connection is back. The cabinet
-is never a bare rectangle: a 2 KB soft copy rides in the page until the real one lands. Pins to look
-at it on a fast line: `?ld=slow`, `?ld=offline`, `?ld=plain`.
+**The home TV's loading stage** (Dan's pick 2026-12-08, the rev counter; then RevLimiter's own gauge, tuned and
+approved by him on the bench https://claude.ai/artifact/BCXQ8jSxipLq8ZkvykkpmT, 2026-12-13; `TempHero.astro`): the
+TV frame comes first, alone; then RevLimiter's real gauge (the plugin's own pictures) shows on the glass, drawn
+through the TV's pixels, centred, 62% of the visible glass high. Its needle does the plugin's opening sweep, climbs
+as the type and then the code land, and goes to the red when everything is in; the gauge breaks up in blocks, the
+tube switches on (on the glass alone) and the line tunes in. A page that is ready before the gauge's turn goes from
+the frame straight to the switch-on, so a quick visit never waits for it. The pilot LED blinks amber until then.
+Never a spinner or a percentage. The line never waits more than 5 s for the code, or past a failed script: it shows
+from the page itself, with the cabinet and the menu working without the scripts. Offline before the code: the
+needle falls to 0, RevLimiter's check engine lamp blinks, the glass dims, "Connection lost" with a Retry, and the
+page carries on by itself when the connection is back. The cookie bar waits for the line. The cabinet is never a
+bare rectangle: a 2 KB soft copy rides in the page until the real one lands. The gauge's numbers in
+`TempHero.astro` are Dan's bench save as it is: change them on the bench and bake the new save, never by hand. A
+browser without AVIF gets no gauge (the frame, then the switch-on). Pins to look at it on a fast line: `?ld=slow`,
+`?ld=offline`, `?ld=plain`.
 
 Canon = the crane door (`BuyButtonCrane.astro`): physics, feedback only, in the page. Its entrance
 surprises (Dan 2026-12-07, "the door should drop faster, it should surprise us"; his pick of four drops
@@ -477,7 +510,11 @@ chain catches it (a 6% bounce, gone in ~0.6 s) and kicks a swing that dies out o
 tube light flicks on with the hit (off again on a laptop, lit on a phone). Its buy area is race
 livery (Dan's pick of three "wacky" doors, 2026-12-07): the price IS the race number on a white
 roundel over two cream stripes, BUY NOW a black-and-gold sponsor decal beside the handle (above the
-fold at 1141x636), the free trial on a card taped in the window. Curves
+fold at 1141x636), the free trial on a card taped in the window. Back up from the page bottom, the crane
+hauls the door home at one locked rate on screen (850 px/s); with the "What's inside" pile stuck on screen
+that section counts as about half a screen (Dan, 2026-12-14: "make it 4.7"): out of sight, the door skips
+the rest of it in whole chain links, so the chain on screen never jumps. Crane start to door home: 4.7 s
+(9.4 s before the pile; `CraneDropZone.astro`, `STUCK`). Curves
 `--ease-settle cubic-bezier(.22,1,.36,1)` entries 600ms, `--ease-exit` 300ms, stagger 90ms; hover
 strikes ~120ms `cubic-bezier(.2,.9,.25,1.25)`. Scroll: needle revs; wood drifts 24px; reveals via
 `data-reveal` (top 80%) with a 2.5s force-reveal. The smoke drifts on a slow sine (40/25px and

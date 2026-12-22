@@ -284,6 +284,11 @@ const altShots = hasStage
             )}
           </div>
 
+          {/* The pile's runway (walk-deck.ts): empty until a laptop with motion on
+              turns the pile on; then its height is the scroll the tags are dealt
+              over while the grid above sticks. */}
+          <div class="deck-run" data-deck-run aria-hidden="true"></div>
+
           {/* Mobile-only carousel controls (Phase B). The 13-card swipe row got
               only a counter + a card peek as cues; these ≥44px arrows scroll the
               native scroll-snap container (walkthrough.ts calls scrollBy) and a
@@ -833,6 +838,43 @@ const altShots = hasStage
     :global(html.motion-ok) .features--tags .walk-copy .walk-step:not(.active) .f-name { font-palette: --tag-on; }
     .features--tags .walk-copy .walk-step .f-desc { font-size: 1.42rem; }
   }
+  /* ── The pile (walk-deck.ts; Dan, 2026-12-13, his pick 1 "Dealt onto the pile" of three): on laptops with motion on,
+     the grid sticks mid-screen while the runway below it scrolls, and each next tag is dealt onto the last in place. The
+     class comes from JS only, so no-JS, reduced motion, high contrast and phones keep the list above. The tags keep
+     their shade and palettes; GSAP takes over their tilt (it folds the CSS `rotate` into its transform), opacity and z-index. ── */
+  .deck-run { display: none; }
+  @media (min-width: 901px) {
+    .features.deck .walk-grid {
+      position: sticky;
+      top: var(--deck-top, calc(var(--sale-h, 0px) + var(--nav-h, 75px) + 1.5rem));
+      align-items: center;
+    }
+    /* All tags share one grid cell, centred in it: no absolute + translate(-50%), which WebKit left un-centred under GSAP. */
+    .features.deck .walk-copy { display: grid; align-items: center; height: var(--deck-h, 22rem); padding-bottom: 0; }
+    .features.deck .walk-copy .walk-step {
+      grid-area: 1 / 1;
+      position: relative;
+      margin: 0;
+      will-change: transform;
+    }
+    .features.deck .deck-run { display: block; }
+    /* The "04 / 14" readout, under the deck. */
+    .features.deck .walk-grid :global(.walk-count) {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: calc(50% + var(--deck-h, 22rem) / 2 + 0.4rem);
+      width: calc((100% - 3rem) / 2.15);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      color: var(--fg-dim);
+    }
+    .features.deck .walk-grid :global(.walk-count .wc-cur) { color: var(--brass-bright); }
+  }
+
   /* High contrast: no paper, plain type. */
   :global(html.hc) .features--tags .walk-copy .walk-step { filter: none; rotate: 0deg; padding: 1.25rem; border: 1px solid var(--border-bright); background: var(--bg-1); }
   :global(html.hc) .features--tags .walk-copy .walk-step::before,
