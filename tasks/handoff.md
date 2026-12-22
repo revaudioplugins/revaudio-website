@@ -1,3 +1,41 @@
+## 2026-12-22 - /revamp ready for launch day: the launch wiring on Gil's RevAmp page (Claude Code subagent of revaudio-a4, Yoni's laptop 2, Opus 5.5) - branch `feat/revamp-page` (worktree `C:\RevAudio\Website\_wt\revaudio-website-revamp`)
+
+Claim: OPEN 2026-12-22, Claude Code subagent of revaudio-a4. Builds ON Gil's `feat/revamp-page` (6 commits, 2026-12-10, the
+SOUNDCHECK page), not a second page. Files: `src/data/revamp.ts`, `src/data/revamp-presets.json`, `src/pages/revamp.astro`,
+`src/styles/revamp.css`, `tools/revamp/sync.py`, `src/data/plugins.ts` (the revamp entry + 'guitar' category), `src/pages/[slug].astro` (OWN_ROUTE),
+`src/data/library.ts` (TV_ORDER), `src/pages/downloads.astro` (DL_SLUGS), `src/components/WordWall.astro` (the revamp
+window + channel), `src/components/{ExitIntentPopup,WelcomeDiscountPopup}.astro` (the excluded paths),
+`src/assets/plugins/revamp-hero.jpg`, `public/updates/revamp.json`, `tests/pages.ts`, this entry. Never main.
+Claim CLOSED 2026-12-22 at the branch push; the merge to main belongs to revaudio-a4 (launch day).
+- Request (revaudio-a4): the RevAmp product page on a branch, ready for launch day, on the WIDE BEAM / OBDTUNE pattern.
+  `origin/feat/revamp-page` already held Gil's page (6 commits, 2026-12-10, no claim here), so this builds on it:
+  `5ca3525` merges main `c1b2fbc` in, `33d359b` adds the launch wiring. Gil's design and words kept, except below.
+- LAUNCH DAY, two flips (header of `src/data/revamp.ts`): 1. `revamp.ts` `gateWired: true` once the hub's
+  `DL_PLUGINS.revamp` is deployed and R2 holds revamp-win + revamp-mac; 2. `plugins.ts` `REVAMP_PRICE_ID` = the live
+  Paddle `pri_...`. That one value turns status 'live' + trialOpen: home TV (after OBDTUNE, meter-green channel 128/46),
+  /support, /buy/revamp, the cart, Buy keys pressable, /revamp indexed. `assertRevampConfig()` fails the build on a
+  price without the gate (the TV's trial key would post an id the worker doesn't know = RevLimiter's trial).
+- Before the flips: /revamp is noindex, its trial keys open the gate's honest "goes live shortly" (no POST), its Buy
+  keys show "$49 · on sale at launch" and are disabled; RevAmp is nowhere else on the site.
+- Words (RevAmp 1.0.0 source): a NO WINDOW bay (floats on Windows, opens in ROOM on a Mac: REVAMP_MAC_FLOAT is off),
+  the mic drag, the Service Log, SET LEVEL as the UI says it, "bias tremolo" -> "tremolo" (Smooth is the default mode);
+  fine print on the note + the pass: dry after 30 days until a key, one key two computers, "Windows VST3 (AVX2 CPU) ·
+  Mac VST3 + AU". sync.py rewords three Presets.h descriptions ("blackface", "TS into a clean Fender", "TS-boosted")
+  and stops on any other brand word; re-sync from RevAmp main changed only those (art + fonts byte-identical).
+- `public/updates/revamp.json` = {latest 1.0.0, url https://revaudio.net/revamp/} (PluginEditor.cpp reads both keys).
+- Checks: `npm run build` green (38 pages); preview at 1440 + 390: no horizontal overflow, console = only the local CF
+  beacon CORS; trial gate pressed = "goes live shortly", nothing sent. Launch state tried locally and reverted
+  (fake price id + gate on): build green, TV shows RevAmp with Try + $49 + Add to cart, cart catalog has it, /downloads
+  + /buy/revamp list it, /revamp indexed; price without gate = build error as meant. `npx playwright test
+  tests/smoke.spec.ts`: 50 passed, /revamp green on chromium + mobile-safari; 2 failed = `/` and `/plugins` on
+  mobile-safari, page.goto load timeout (the known WebKit-on-Windows stall, memory feedback_webkit_windows_fonts_ready_hangs).
+  Shots: `C:\RevAudio\Website\_wt\revamp-shots\` (pre-launch + launch-state + the home TV).
+- Open for the owner: the review picker (`REVIEW_PLUGINS`) left out until the review worker is known to take 'revamp';
+  the bundle (sale.ts) untouched (Paddle product, pricing); does the SANTA code cover RevAmp's Paddle price; the macOS
+  version to print (10.13 vs 11, README-MAC Safari 15 question); the plugin itself still shows "Vintage 30s"
+  (index.html ~l.2993 cab hint) and "Fender" / "TS" / "blackface" in Presets.h descriptions; preset names "Voodoo Child"
+  and "Scuttle Buttin'" are song titles; HEAT HAZE's type "UNI-VIBE" is a trademark.
+
 ## 2026-12-21 — Home TV: Product page cut on a 1280x585 laptop; the Christmas wreath goes (Claude Code `revaudio-50 [2352eb]`, Yoni's laptop 2, Opus 5.5) — branch `fix/tv-sale-fit` (worktree `../revaudio-website-noline`, from main `335b737`)
 
 Claim: CLOSED 2026-12-21 at the push, `revaudio-50`. Files: `src/components/WordWall.astro` (the lock's and the glide's
