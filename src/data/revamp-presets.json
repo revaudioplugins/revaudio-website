@@ -558,7 +558,7 @@
      "desc": "Tight distortion, scooped mids"
     },
     {
-     "name": "Voodoo Child",
+     "name": "Voodoo Drive",
      "board": [
       7,
       4,
@@ -596,7 +596,7 @@
      "desc": "Wah-voiced heavy lead"
     },
     {
-     "name": "Scuttle Buttin'",
+     "name": "Texas Shuffle",
      "board": [
       0
      ],
@@ -615,7 +615,7 @@
       "od_tone": 9.0,
       "od_level": 9.0
      },
-     "desc": "Texas blues: GREENLINE into a clean amp"
+     "desc": "Texas blues: drive into a clean amp"
     }
    ]
   },
@@ -1028,7 +1028,7 @@
       "mt_scoop": 3.0,
       "mt_level": 5.0
      },
-     "desc": "GREENLINE-boosted djent, hard gate, mids up"
+     "desc": "Boosted djent, hard gate, mids up"
     },
     {
      "name": "Impact Wrench",

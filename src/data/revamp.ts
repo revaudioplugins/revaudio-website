@@ -121,7 +121,7 @@ export const PEDALS: PedalDef[] = [
     knobs: [['ps_trip', 'TRIP', 5], ['ps_drift', 'DRIFT', 4], ['ps_mix', 'MIX', 5]], modes: { param: 'ps_mode', list: ['HAZE', 'SWIRL', 'MELT'] } },
   { id: 12, name: 'WIPERS', type: 'TREMOLO', on: 'tr_on', ink: 'dark', post: true, desc: 'Rhythmic volume pulsing, smooth to choppy. Syncs to tempo.',
     knobs: [['tr_rate', 'RATE', 4], ['tr_depth', 'DEPTH', 6]], modes: { param: 'tr_mode', list: ['SINE', 'TRI', 'SQUARE'] } },
-  { id: 13, name: 'HEAT HAZE', type: 'UNI-VIBE', on: 'vb_on', ink: 'dark', post: true, desc: 'Throbbing, liquid 60s vibe swirl.',
+  { id: 13, name: 'HEAT HAZE', type: 'OPTO VIBE', on: 'vb_on', ink: 'dark', post: true, desc: 'Throbbing, liquid 60s vibe swirl.',
     knobs: [['vb_speed', 'SPEED', 3], ['vb_intensity', 'INTENSITY', 6]], modes: { param: 'vb_mode', list: ['CHORUS', 'VIBRATO'] } },
   { id: 14, name: 'RIMS', type: 'ROTARY', on: 'ro_on', post: true, desc: 'Spinning-speaker cabinet: slow, fast, or brake.',
     knobs: [['ro_ramp', 'RAMP', 4], ['ro_depth', 'DEPTH', 7], ['ro_mix', 'MIX', 10]], modes: { param: 'ro_mode', list: ['SLOW', 'FAST', 'BRAKE'] } },
