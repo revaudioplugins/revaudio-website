@@ -20,7 +20,7 @@
  */
 
 export type PluginStatus = 'in-development' | 'beta' | 'live';
-export type PluginCategory = 'limiter' | 'saturation' | 'panner' | 'eq' | 'multi-fx' | 'stereo' | 'vocal';
+export type PluginCategory = 'limiter' | 'saturation' | 'panner' | 'eq' | 'multi-fx' | 'stereo' | 'vocal' | 'guitar';
 
 /** A category on the home TV's plugin library (labels + order: src/data/library.ts). 'free' is never listed on a
  *  plugin: the library adds it from `isFree`, so "free" has one source. */
@@ -225,6 +225,11 @@ const baseSystemReq: SystemReq = {
 // GAS — always free, no checkout. Ships via the same download portal as
 // RevLimiter's trial (also linked from the header "Downloads" nav).
 const GAS_DOWNLOAD_URL: string | null = 'https://revlimiter-license.revaudio.workers.dev/download';
+
+/** RevAmp's live Paddle price id (pri_...), the one copy: src/data/revamp.ts reads it from the entry below. Null until
+ *  launch day. Setting it puts RevAmp on sale everywhere at once (status 'live': the home TV, /support, /buy/revamp,
+ *  the cart, an indexed /revamp). Set revamp.ts gateWired first: the build refuses the price without it. */
+const REVAMP_PRICE_ID: string | null = null; // launch day (revaudio-a4): 'pri_...' (the live Paddle price, $49)
 
 export const plugins: Plugin[] = [
   {
@@ -757,6 +762,59 @@ export const plugins: Plugin[] = [
       blurb:
         'Plug in the DETECT connector and it finds the key, then pulls every note in, from a hard snap to no trace. Two harmony voices and an FX page finish the vocal.',
       alt: 'OBDTUNE plugin: a red handheld scan tool with an LCD of six tiles (TUNE, NOTES, FX, HARMONY, LIVE DATA, CUSTOM), a D-pad, BACK and POWER keys, and the DETECT plug on its cable',
+    },
+  },
+  {
+    // RevAmp (branch feat/revamp-page, 2026-12-22): ready for launch day, off the site until REVAMP_PRICE_ID is set
+    // (above): then 'live' with an open trial = the home TV (`library`), /support, /buy/revamp and the cart. Before it
+    // RevAmp is nowhere but its own page. The /revamp page is its own route ([slug].astro OWN_ROUTE); its state and
+    // words are src/data/revamp.ts. Copy checked against RevAmp 1.0.0 (Source/ui/public/index.html help texts,
+    // Presets.h, packaging/): never a real amp, speaker or pedal name.
+    slug: 'revamp',
+    name: 'RevAmp',
+    category: 'guitar',
+    tagline: 'A tube guitar amp with a pedal garage',
+    oneLiner: 'A road-worn tube combo, sixteen pedals and two cabinets in one plugin.',
+    plainHook: "The amp that's been everywhere.",
+    plainWhat:
+      'A guitar amp plugin: drive, a three-band tone stack, spring reverb and tremolo, sixteen pedals in any order, and an open 1x10 or a closed 4x12 with a mic you drag.',
+    longPitch:
+      'A worn tube combo drawn as the real thing. Sixteen pedals on the board in any order, some after the amp on the POST lane; two cabinets and a mic you drag across the speaker; 70 level-matched presets on an odometer; and SET LEVEL, which sets your input from ten seconds of playing.',
+    status: REVAMP_PRICE_ID ? 'live' : 'in-development',
+    statusLabel: REVAMP_PRICE_ID ? 'Available now' : 'Coming soon',
+    trialOpen: !!REVAMP_PRICE_ID,
+    introPriceUsd: 49, // = the Paddle price ($49.00 USD, launch plan 2026-12-03); revamp.ts reads it from here
+    regularPriceUsd: null,
+    paddlePriceId: REVAMP_PRICE_ID,
+    checkoutPaused: false,
+    demoUrl: null,
+    releaseTarget: '2026',
+    heroImage: 'revamp-hero.jpg',
+    galleryImages: [],
+    features: [
+      { name: 'Sixteen pedals', desc: 'The order on the board is the signal path; modulation, delay and reverb can go after the amp.' },
+      { name: 'Two cabinets, one mic', desc: 'An open 1x10 or a closed 4x12. Drag the mic: brighter in the centre, warmer at the edge.' },
+      { name: 'SET LEVEL', desc: 'Play for ten seconds and your guitar hits every preset at the level it was made for.' },
+    ],
+    audioDemos: [],
+    // = revamp.ts fine.formats: RevAmp.iss ships the VST3 (no AAX until the PACE WrapConfig exists) and refuses a CPU
+    // without AVX2; the Mac pkg = VST3 + AU, universal. No macOS version: the Safari 15 floor is open (README-MAC Risks).
+    systemReq: { ...baseSystemReq, os: 'Windows 10/11 64-bit, macOS', cpu: 'Windows: a CPU with AVX2', formats: 'VST3 + AU on Mac, VST3 on Windows', daws: 'Any VST3 or AU host' },
+    reviewsCount: 0,
+    reviewsAvg: 0,
+    library: {
+      cats: ['guitar'],
+      typeWord: 'guitar amp',
+      words: [
+        { w: 'Clean',  o: 0.5 },
+        { w: 'Gritty', o: 0.72 },
+        { w: 'Loud',   o: 1, hot: true },
+        { w: 'Heavy',  o: 0.72 },
+        { w: 'Spacey', o: 0.5 },
+      ],
+      blurb:
+        'A worn tube combo with a sixteen-pedal garage and two cabinets. SET LEVEL listens to ten seconds of your playing and sets the input for every preset.',
+      alt: 'RevAmp plugin: a worn black tube combo with ten knobs, a meter bridge with SET LEVEL and a preset odometer on top, the PEDAL GARAGE plate and a red pilot jewel',
     },
   },
   {

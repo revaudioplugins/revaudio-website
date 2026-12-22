@@ -9,11 +9,14 @@
  *   4. THE ROAD CASE: what is in the plugin.  5. LAST CALL: the trial and buy keys on a backstage pass.
  * The headline, the line under it and the trial / buy keys sit on a paper note taped onto the amp (the plugin's WELCOME note).
  * The sound is a Web Audio sketch (src/lib/revamp/rig.ts) and the page says so (sketchNote). Live words (Gil 2026-12-10);
- * state and words in src/data/revamp.ts, which also lists what checkout still needs. Styles src/styles/revamp.css (ra- classes).
+ * state and words in src/data/revamp.ts, which also lists the two launch-day flips (gateWired, plugins.ts REVAMP_PRICE_ID):
+ * until then the trial keys say the download goes live shortly and the Buy keys are shown but not pressable (the
+ * obdtune.astro pattern: data-register-url only when wired, data-add-to-cart only when Paddle sells it). Styles
+ * src/styles/revamp.css (ra- classes).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RaPedal from '../components/revamp/RaPedal.astro';
-import { revamp, keys, hero, sketchNote, PEDALS, DEFAULT_BOARD, BOARD_SLOTS, AMP_KNOBS, RIFFS, CASE } from '../data/revamp';
+import { revamp, keys, hero, sketchNote, fine, buyable, registerUrl, assertRevampConfig, PEDALS, DEFAULT_BOARD, BOARD_SLOTS, AMP_KNOBS, RIFFS, CASE } from '../data/revamp';
 import presets from '../data/revamp-presets.json';
 import '../styles/revamp.css';
 
@@ -26,7 +29,13 @@ const box = (x: number, y: number, w: number, h: number) => `left:${pct(x, W)};t
 const knobBg = (x: number) => `background-size:${((W / KNOB_D) * 100).toFixed(3)}% ${((H / KNOB_D) * 100).toFixed(3)}%;background-position:${((x / (W - KNOB_D)) * 100).toFixed(4)}% ${((KNOB_Y / (H - KNOB_D)) * 100).toFixed(4)}%`;
 const dialOf = (k: (typeof AMP_KNOBS)[number]) => ((k.def - k.range[0]) / (k.range[1] - k.range[0])) * 10;
 
+assertRevampConfig(); // a launch-day half flip (price without the gate) fails the build here
 const k = keys();
+const trialRegister = registerUrl();
+// the Buy keys: the cart's add (and open) only when Paddle sells it, else shown but not pressable
+const buyAttrs = (open: boolean) => k.buy.live
+  ? { 'data-add-to-cart': true, ...(open ? { 'data-cart-open': true } : {}), 'data-slug': revamp.slug, 'data-name': revamp.name, 'data-price': revamp.priceUsd }
+  : { disabled: true };
 const board = DEFAULT_BOARD.map((id) => PEDALS.find((p) => p.id === id)!);
 const shelf = PEDALS.filter((p) => !DEFAULT_BOARD.includes(p.id));
 const sets = presets.sets as { set: string; presets: { name: string; desc: string }[] }[];
@@ -34,7 +43,7 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
 <BaseLayout
   title="RevAmp: the amp that's been everywhere"
   description={`RevAmp: a road-worn tube combo with a sixteen-pedal garage, two cabinets and seventy level-matched presets. Free ${revamp.trialDays}-day trial, then $${revamp.priceUsd} one-time.`}
-  index={revamp.listed}
+  index={buyable()}
 >
   <div class="ra" data-ra-page>
     <script is:inline type="application/json" id="ra-presets" set:html={JSON.stringify(presets)}></script>
@@ -56,17 +65,18 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
           {/* the keys (src/data/revamp.ts keys()): the trial = the site's TrialGateModal, Buy / Add to cart = the cart */}
           <div class="ra-keys">
             <button type="button" class="ra-nkey ra-nkey--trial"
-              data-trial-gate-open data-plugin-name={revamp.name} data-plugin-slug={revamp.slug}>
+              data-trial-gate-open data-plugin-name={revamp.name} data-plugin-slug={revamp.gateId}
+              data-register-url={trialRegister ?? undefined}>
               <span class="ra-nkey-label">{k.trial.label}</span><span class="ra-nkey-sub">{k.trial.sub}</span>
             </button>
             <div class="ra-key-buy">
-              <button type="button" class="ra-nkey ra-nkey--buy" data-add-to-cart data-cart-open
-                data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>
+              <button type="button" class="ra-nkey ra-nkey--buy" {...buyAttrs(true)}>
                 <span class="ra-nkey-label">{k.buy.label}</span><span class="ra-nkey-sub">{k.buy.sub}</span>
               </button>
-              <button type="button" class="ra-addcart" data-add-to-cart data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>+ add to cart</button>
+              {k.buy.live && <button type="button" class="ra-addcart" {...buyAttrs(false)}>+ add to cart</button>}
             </div>
           </div>
+          <p class="ra-note-fine">{fine.formats}</p>
         </div>
       </header>
 
@@ -265,14 +275,15 @@ const sets = presets.sets as { set: string; presets: { name: string; desc: strin
         </div>
         <div class="ra-pass-body">
           <div class="ra-pass-keys">
-            <button type="button" class="rv-btn rv-btn--lg rv-btn--stack" data-trial-gate-open data-plugin-name={revamp.name} data-plugin-slug={revamp.slug}>
+            <button type="button" class="rv-btn rv-btn--lg rv-btn--stack" data-trial-gate-open data-plugin-name={revamp.name} data-plugin-slug={revamp.gateId} data-register-url={trialRegister ?? undefined}>
               <span class="rv-btn__label">{k.trial.label}</span><span class="rv-btn__sub">{k.trial.sub}</span>
             </button>
-            <button type="button" class="rv-btn rv-btn--lg rv-btn--ghost rv-btn--stack" data-add-to-cart data-cart-open data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>
+            <button type="button" class="rv-btn rv-btn--lg rv-btn--ghost rv-btn--stack" {...buyAttrs(true)}>
               <span class="rv-btn__label">{k.buy.label}</span><span class="rv-btn__sub">{k.buy.sub}</span>
             </button>
-            <button type="button" class="ra-addcart" data-add-to-cart data-slug={revamp.slug} data-name={revamp.name} data-price={revamp.priceUsd}>+ Add to cart</button>
+            {k.buy.live && <button type="button" class="ra-addcart" {...buyAttrs(false)}>+ Add to cart</button>}
           </div>
+          <p class="ra-pass-fine">{fine.terms}<br />{fine.formats}</p>
           <p class="ra-barcode" aria-hidden="true">RVAMP 0001 · ADMIT ONE</p>
         </div>
       </div>

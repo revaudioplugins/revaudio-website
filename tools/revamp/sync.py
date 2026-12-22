@@ -54,6 +54,20 @@ for m in re.finditer(r'static const Preset (\w+)\[\]\s*=\s*\{(.*?)\n\};', src, r
     arrays[m.group(1)] = items
 cats = re.findall(r'\{\s*"(\w+)",\s*(\w+),', src[src.index('categories[]'):])
 sets = [{'set': label, 'presets': arrays[arr]} for label, arr in cats]
+# The page names no real amp, speaker or pedal brand or model (launch plan R7), but some Presets.h descriptions still do
+# (RevAmp 1.0.0): reword them here in the plugin's own words (GREENLINE = the overdrive those presets put on the board).
+SCRUB = {
+    'Polished blackface clean': 'Polished vintage clean',
+    'TS into a clean Fender': 'GREENLINE into a clean amp',
+    'TS-boosted djent': 'GREENLINE-boosted djent',
+}
+BANNED = re.compile(r'princeton|fender|blackface|marshall|celestion|vintage ?30|mesa|boogie|\bvox\b|orange|\bTS\d*\b|tube ?screamer', re.I)
+for s in sets:
+    for p in s['presets']:
+        for old, new in SCRUB.items():
+            p['desc'] = p['desc'].replace(old, new)
+        if BANNED.search(p['desc']):
+            sys.exit(f"sync: a brand name in {p['name']!r}: {p['desc']!r} - add a SCRUB line")
 n = sum(len(s['presets']) for s in sets)
 (SITE / 'src' / 'data' / 'revamp-presets.json').write_text(json.dumps({'count': n, 'sets': sets}, indent=1) + '\n')
 print(f'presets: {n} in {len(sets)} sets ->', ', '.join(f"{s['set']} {len(s['presets'])}" for s in sets))

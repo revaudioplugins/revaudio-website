@@ -1,59 +1,72 @@
 /**
  * /revamp: the one place the RevAmp page reads its state and its words from (the widebeam.ts / obdtune.ts pattern).
- * RevAmp = revaudioplugins/RevAmp: a road-worn tube combo + a 16-pedal garage. Not released: the launch plan
- * (RevAmp research/10-LAUNCH-PLAN-2026-12-03.md) is open, with the York IR licence in writing as its blocker, no Mac
- * build yet, and the licence port on branch v1/licence. So the page is pre-open: one ask, the launch email.
+ * RevAmp = revaudioplugins/RevAmp: a road-worn tube combo + a 16-pedal garage. Windows 1.0.0 is built (RevAmp main
+ * f8c3e6b, pre-release v1.0.0-beta: dist/RevAmp_Windows.exe = VST3); the launch waits for the Mac 1.0.0 pkg (VST3 + AU,
+ * no AAX until RevAmp's PACE WrapConfig exists), Yoni 2026-12-22: "Hold for Mac". Its licence worker revamp-license is
+ * deployed; the hub entries (DL_PLUGINS.revamp, PADDLE_PRICE_MAP, LICENSE_TARGETS) are not, nor the Paddle price.
  *
  * Every pedal word here (name, type, description, knob labels, modes) is the plugin's own (Source/ui/public/index.html
- * PEDALS, read 2026-12-10 on main ba7b355); the presets come from Source/Presets.h via tools/revamp/sync.py
- * (src/data/revamp-presets.json). Never name the amp the plugin is modelled on: the launch plan (R7) keeps that word off
- * every customer surface.
+ * PEDALS, read 2026-12-10 on main ba7b355; unchanged on 1.0.0); the presets come from Source/Presets.h via
+ * tools/revamp/sync.py (src/data/revamp-presets.json), which rewords the few descriptions that name real gear. Never name
+ * the amp, speaker or pedals the plugin is modelled on: the launch plan (R7) keeps those words off every customer surface.
  *
- * Gil 2026-12-10: the page reads as LIVE (phase 'released', $49 per the launch plan). The page's words and keys are
- * live; the money chain behind them is not yet: the Buy / Add to cart keys need paddlePriceId here AND a plugins.ts
- * entry with the same id (Cart.astro only sells plugins.ts slugs with a paddlePriceId), and the trial key needs the
- * licence worker's DL_PLUGINS.revamp (the TrialGateModal posts {email, plugin:'revamp'} to /download/register).
+ * LAUNCH DAY (revaudio-a4), two flips, in this order:
+ *  1. gateWired: true below, once the hub worker's DL_PLUGINS.revamp is deployed and R2 holds revamp-win + revamp-mac
+ *     (the trial keys then post {email, plugin: 'revamp'} to /download/register, and /downloads lists RevAmp).
+ *  2. REVAMP_PRICE_ID in src/data/plugins.ts = the live Paddle price (after the hub's PADDLE_PRICE_MAP has it). That
+ *     one value puts RevAmp on sale everywhere: the Buy keys here, the cart, the home TV, /support, /buy/revamp, and
+ *     indexes this page. The price and the price id are read from plugins.ts, never copied here.
+ * assertRevampConfig() (this page's frontmatter) refuses a build with the price set and the gate not wired: the home
+ * TV's trial key would post an id the worker doesn't know, and the worker treats an unknown id as RevLimiter.
  */
 import { site } from './site';
+import { bySlug } from './plugins';
 
-export type RevampPhase = 'preopen' | 'open' | 'released';
+const entry = bySlug('revamp');
 
 export const revamp = {
   slug: 'revamp',
   name: 'RevAmp',
-  phase: 'released' as RevampPhase, // Gil 2026-12-10: treat it as live
-  /** launch plan: Yoni's $49 (2026-12-03). Shown only once Paddle sells it. */
-  priceUsd: 49 as number | null, // launch plan 2026-12-03 (Yoni: $49)
-  paddlePriceId: null as string | null,
-  trialDays: 30,
-  listed: true,
+  /** plugins.ts introPriceUsd: launch plan 2026-12-03, Yoni's $49, one-time */
+  priceUsd: (entry?.introPriceUsd ?? null) as number | null,
+  /** plugins.ts REVAMP_PRICE_ID (null until launch day) */
+  paddlePriceId: (entry?.paddlePriceId ?? null) as string | null,
+  /** the licence worker has DL_PLUGINS.revamp + the R2 builds: the trial keys post to /download/register */
+  gateWired: false, // launch day (revaudio-a4): true once the hub's DL_PLUGINS.revamp is live (step 1 above)
+  gateId: 'revamp', // = dlGateId() of the plugins.ts entry, the licence worker's product id
+  trialDays: 30, // the plugin's LicenseManager: 30 days, full version, then it plays dry
   presetCount: 70, // Presets.h on main ba7b355 (66 + the four v0.56.0 METAL chug presets); sync.py prints it
 };
 
-/** The hero's two keys. Pre-open both lead to the launch email (the trial gate needs the licence worker's
- *  DL_PLUGINS.revamp, the buy key a Paddle price + a plugins.ts entry); they go live with the phase. */
+/** Buy + Add to cart only when Paddle sells it (the cart drops any slug without a plugins.ts paddlePriceId) */
+export const buyable = () => revamp.priceUsd != null && !!revamp.paddlePriceId;
+/** Without it the trial gate says the download goes live shortly and sends nothing (TrialGateModal) */
+export const registerUrl = () => (revamp.gateWired ? site.downloadGate.workerUrl + '/download/register' : null);
+
+export function assertRevampConfig() {
+  if (!entry) throw new Error('revamp.ts: no revamp entry in src/data/plugins.ts (the cart sells only plugins.ts slugs)');
+  if (revamp.paddlePriceId && !revamp.gateWired)
+    throw new Error("revamp.ts: REVAMP_PRICE_ID is set but gateWired is false: the home TV's trial key would post 'revamp' to a worker that doesn't know it (it falls back to RevLimiter). Wire the hub's DL_PLUGINS.revamp first, then set gateWired.");
+}
+
+/** The hero's two keys (and the pass's): the trial = the site's TrialGateModal, Buy = the cart. */
 export function keys() {
-  const trialLive = revamp.phase !== 'preopen';
-  // live with the phase; checkout itself needs paddlePriceId + the plugins.ts entry (see the header)
-  const buyLive = revamp.phase === 'released' && revamp.priceUsd != null;
   const price = revamp.priceUsd != null ? `$${revamp.priceUsd}` : null;
   return {
-    trial: { live: trialLive, label: 'Start your free trial', sub: trialLive ? `${revamp.trialDays} days · full version · no card` : `${revamp.trialDays} days free · opens at launch` },
-    buy: { live: buyLive, label: buyLive ? `Buy now · ${price}` : 'Buy now', sub: buyLive ? 'one-time · yours to keep' : 'Price at launch' },
+    trial: { label: 'Start your free trial', sub: `${revamp.trialDays} days · full version · no card` },
+    buy: buyable()
+      ? { live: true, label: `Buy now · ${price}`, sub: 'one-time · yours to keep' }
+      : { live: false, label: 'Buy now', sub: price ? `${price} · on sale at launch` : 'Price at launch' },
   };
 }
 
-export const onceUrl = () => site.downloadGate.workerUrl + '/form-once';
-
-/** The page's one ask while pre-open (the widebeam.ts askFor('preopen') words, for RevAmp). */
-export const ask = {
-  label: 'Get the 30-day trial the day it opens',
-  key: 'Email me at launch',
-  consent: 'One email when RevAmp is out. You join our list · unsubscribe anytime',
-  ok: "You're on the list. We'll email you the day RevAmp opens.",
-  already: "You're already on our list. Email info@revaudio.net, subject RevAmp, and we'll tell you the day it opens.",
-  source: 'revamp-notify',
-  note: 'RevAmp is in final testing. Price, formats and details are set at launch.',
+/** The fine print under the keys: the plugin's own licence (its INFO letter: "Trial · N days left", "Trial over ·
+ *  playing dry", "key in use on 2 computers") and what packaging ships (RevAmp.iss: VST3 on Windows, refuses a CPU
+ *  without AVX2, Yoni 2026-12-03: "kept + stated"; README-MAC: VST3 + AU, universal). No macOS version yet: 10.13 in
+ *  CMake, but the Safari 15 floor (README-MAC Risks) is open with Dan. */
+export const fine = {
+  terms: `After ${revamp.trialDays} days RevAmp lets your guitar through dry until you activate a key. One key, two computers.`,
+  formats: 'Windows VST3 (AVX2 CPU) · Mac VST3 + AU',
 };
 
 export const hero = {
@@ -145,12 +158,13 @@ export const RIFFS = [
 ] as const;
 export const RIFF_FOR_SET: Record<string, string> = { CLEAN: 'chords', DIRTY: 'blues', METAL: 'chug', EXPERIMENTAL: 'arps', SPACEY: 'arps', BEGINNER: 'chords' };
 
-/** The road case: what's in it (each line true of main ba7b355). */
+/** The road case: what's in it (each line true of main ba7b355 and of 1.0.0 f8c3e6b: the UI's own help texts, the
+ *  Background setting, FloatWindow; Mac = ROOM while REVAMP_MAC_FLOAT is off, packaging/README-MAC.md). */
 export const CASE = [
-  { stencil: 'THE AMP', title: 'A combo that has done the miles', body: 'Drive, volume, a three-band tone stack, spring reverb and bias tremolo on one worn faceplate. A gate and a master on the end.' },
-  { stencil: '2 CABS', title: 'Open 1x10 or closed 4x12', body: 'Swap the speaker cabinet, then slide the mic across the cone to place it.' },
-  { stencil: '16 PEDALS', title: 'The order is the signal path', body: 'Drag a pedal and the sound follows. Modulation, delay and reverb can sit after the amp, on the POST lane.' },
-  { stencil: `${revamp.presetCount} PRESETS`, title: 'Rolled on an odometer', body: 'Six sets, from clean to metal to spacey, all level-matched so a switch never jumps you out of the mix.' },
-  { stencil: 'SET LEVEL', title: 'Play ten seconds, done', body: 'Click SET LEVEL on the meter, play, and RevAmp sets your guitar into the amp at the right level.' },
-  { stencil: 'TAGS', title: 'Undo, redo, A/B', body: 'Taped to the grille, where your hand already is. Plus a tuner on the board, standard or drop D.' },
+  { stencil: 'THE AMP', title: 'A combo that has done the miles', body: 'Drive, volume, a three-band tone stack, spring reverb and tremolo on one worn faceplate. A gate and a master on the end, undo, redo and A/B taped to the grille.' },
+  { stencil: 'NO WINDOW', title: 'It floats on your session', body: 'On Windows the amp sits right on your DAW with a real shadow under it, no window around it. Want a backdrop? Set the background to ROOM, a lamp-lit room. On a Mac it opens in the ROOM.' },
+  { stencil: '2 CABS', title: 'Open 1x10 or closed 4x12', body: "The amp's own open 1x10, or a closed 4x12 for heavy tones. Drag the mic across the speaker: brighter in the centre, warmer towards the edge." },
+  { stencil: '16 PEDALS', title: 'The order is the signal path', body: 'Drag a pedal and the sound follows. Modulation, delay and reverb can sit after the amp, on the POST lane. A tuner too, standard or drop D.' },
+  { stencil: `${revamp.presetCount} PRESETS`, title: 'Rolled on an odometer', body: 'Six sets, from clean to metal to spacey, all level-matched so a switch never jumps you out of the mix. The Service Log on the grille lists them all and saves your own.' },
+  { stencil: 'SET LEVEL', title: 'Play ten seconds, done', body: 'Click SET LEVEL on the meter and play like you play for ten seconds. RevAmp sets the input so your guitar hits every preset at the level it was made for.' },
 ];

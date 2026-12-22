@@ -48,6 +48,7 @@ import rrImg from '../assets/plugins/radioroulette-hero.png';
 import revfxImg from '../assets/plugins/revfx-hero.png';
 import widebeamImg from '../assets/plugins/widebeam-hero.png';
 import obdtuneImg from '../assets/plugins/obdtune-hero.png';
+import revampImg from '../assets/plugins/revamp-hero.jpg';
 import driftImg from '../assets/showcase/drift-window-init.png';
 import brokenMeta from '../assets/seasons/drift/tv-broken.json';
 import { drift } from '../data/drift';
@@ -161,6 +162,7 @@ const WINDOWS: Record<string, { img: ImageMetadata; portrait?: boolean; float?: 
   revfx: { img: revfxImg },
   widebeam: { img: widebeamImg },
   obdtune: { img: obdtuneImg, portrait: true, float: true }, // the scanner alone (transparent), as GAS 2
+  revamp: { img: revampImg }, // the 1.0.0 UI at 1x (the amp on its own dark ground); on the TV once plugins.ts REVAMP_PRICE_ID is set
   'radio-roulette': { img: rrImg },
 };
 type Item = {
@@ -2238,7 +2240,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
      saturation (unitless %) from the plugin's own UI: RevLimiter amber (its
      gauge + LCDs; kept well clear of race-red, the homepage's one red is
      .hh-redline), GAS brass gold, GAS 2 its pump's oxide red-orange, Radio Roulette the dial glass's pale warm
-     cream, DRIFT violet (its screen stays /drift's own tube), RevFX its rack's neon magenta, WIDE BEAM its LCDs' blue, OBDTUNE its screen's cyan (pushed toward teal, clear of WIDE BEAM). A plugin with no
+     cream, DRIFT violet (its screen stays /drift's own tube), RevFX its rack's neon magenta, WIDE BEAM its LCDs' blue, OBDTUNE its screen's cyan (pushed toward teal, clear of WIDE BEAM), RevAmp its meter bridge's green LEDs. A plugin with no
      channel here plays in neutral cream. */
   .ww {
     --ww-ch-revlimiter-h: 26;      --ww-ch-revlimiter-s: 78;
@@ -2249,6 +2251,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     --ww-ch-revfx-h: 305;          --ww-ch-revfx-s: 72;
     --ww-ch-widebeam-h: 205;       --ww-ch-widebeam-s: 60;
     --ww-ch-obdtune-h: 184;        --ww-ch-obdtune-s: 62;
+    --ww-ch-revamp-h: 128;         --ww-ch-revamp-s: 46;
     --ww-on-h: 38;
     --ww-on-s: 28;
   }
@@ -2261,6 +2264,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   .ww-panel[data-ww-panel='revfx'] { --ww-ch-h: var(--ww-ch-revfx-h); --ww-ch-s: var(--ww-ch-revfx-s); }
   .ww-panel[data-ww-panel='widebeam'] { --ww-ch-h: var(--ww-ch-widebeam-h); --ww-ch-s: var(--ww-ch-widebeam-s); }
   .ww-panel[data-ww-panel='obdtune'] { --ww-ch-h: var(--ww-ch-obdtune-h); --ww-ch-s: var(--ww-ch-obdtune-s); }
+  .ww-panel[data-ww-panel='revamp'] { --ww-ch-h: var(--ww-ch-revamp-h); --ww-ch-s: var(--ww-ch-revamp-s); }
   .ww[data-ww-on='revlimiter'] { --ww-on-h: var(--ww-ch-revlimiter-h); --ww-on-s: var(--ww-ch-revlimiter-s); }
   .ww[data-ww-on='gas'] { --ww-on-h: var(--ww-ch-gas-h); --ww-on-s: var(--ww-ch-gas-s); }
   .ww[data-ww-on='gas2'] { --ww-on-h: var(--ww-ch-gas2-h); --ww-on-s: var(--ww-ch-gas2-s); }
@@ -2269,6 +2273,7 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   .ww[data-ww-on='revfx'] { --ww-on-h: var(--ww-ch-revfx-h); --ww-on-s: var(--ww-ch-revfx-s); }
   .ww[data-ww-on='widebeam'] { --ww-on-h: var(--ww-ch-widebeam-h); --ww-on-s: var(--ww-ch-widebeam-s); }
   .ww[data-ww-on='obdtune'] { --ww-on-h: var(--ww-ch-obdtune-h); --ww-on-s: var(--ww-ch-obdtune-s); }
+  .ww[data-ww-on='revamp'] { --ww-on-h: var(--ww-ch-revamp-h); --ww-on-s: var(--ww-ch-revamp-s); }
 
   /* ---- THE SCREEN (WALL_BG 'screen') --------------------------------------
      /drift's digital screen (the keep-it TV's phosphor tube, .d-crt.d-keep-

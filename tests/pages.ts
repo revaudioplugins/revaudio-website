@@ -18,6 +18,7 @@ export const STATIC_PAGES = [
   '/thank-you',
   '/widebeam', // the WIDE BEAM page (unlisted until launch): 200 and no console errors; tests/widebeam.spec.ts holds its own assertions
   '/obdtune', // the OBDTUNE page: 200 and no console errors
+  '/revamp', // the RevAmp page: 200 and no console errors
   '/plugins',
   '/downloads',
 ];
