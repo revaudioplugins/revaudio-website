@@ -1,3 +1,14 @@
+## 2026-12-23 - DRIFT's update file says 5.2.10 (Claude Code side session `38b102`, laptop 1, Opus 5.6) - on main
+
+Claim: CLOSED 2026-12-23. Live as `61b5e70` on the user's yes in chat. Files: `public/updates/drift.json`, this entry.
+- What: `latest` 4.21.0 -> 5.2.10, `url` /drift/ -> /downloads/?p=drift. Only CHECK FOR UPDATES in DRIFT's INFO reads it, on a click.
+- Who sees it: copies 4.21.0 to 5.2.9 now read "v5.2.10 AVAILABLE"; 5.2.10 and later stay UP TO DATE (from the shipped source, no old
+  build was opened).
+- Next: 5.2.10 is the lower of the two live versions (Mac 5.2.10, Windows 5.3.8). Raise it to 5.3.8 only when the Mac 5.3.8 is live.
+- Do NOT raise `public/updates/revlimiter.json` above 1.0.4: every installed RevLimiter would show a popup at every open. Why, and the
+  scheme for all plugins: `shared/collaboration/plans/2026-12-23-plugin-update-notice.md`.
+- Checks: deploy green 13:46 Israel, the live file reads 5.2.10, the link lands on "Download Drift" with the mail form.
+
 ## 2026-12-23 — /revfx says Mac + Windows (Claude Code `משימות ראב אדיו` [f047ec], laptop 1, Opus 5.6) — branch `fix/revfx-windows` (worktree `../revaudio-website-revfx-win`, from main `c1b2fbc`)
 
 Claim: CLOSED 2026-12-23 `משימות ראב אדיו` [f047ec]. Live as `0dc9f02` on the user's yes in chat. Files: `src/data/revfx.ts` (`winReady`,
