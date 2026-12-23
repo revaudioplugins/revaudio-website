@@ -1,3 +1,17 @@
+## 2026-12-23 — The Christmas bulbs made the whole site crawl in Chrome (Claude Code "Rev Audio website performance" [105aa2], Dan's Mac, Opus 5.6) — branch `fix/xmas-bulbs-gpu` (worktree `.claude/worktrees/xmas-bulbs`, from main `38eed98`)
+
+Claim: CLOSED 2026-12-23 at the push. Files: `src/components/XmasStrip.astro` (the `xs-twinkle` keyframes only), this entry.
+- Dan: "It's working very slow. Now let's fix that." His Chrome, 1312x734: the home page at 4-6 fps, resting. The server was fine.
+- Cause: `xs-twinkle` animated `box-shadow` with the opacity, so Chrome redrew each of the strip's 36 bulbs every frame (trace: 324 of
+  423 paints in 4 s, over 9 frames). The strip is on every page while the season is on. What made it show: two Blender renders held the
+  graphics chip at 99-100% the whole time, so every redraw waited in line.
+- Fix: the keyframes change opacity only; the glow stays drawn and fades with the bulb. Lit = the same; at its dimmest a bulb keeps a
+  faint halo (looked at 3x, side by side).
+- Measured on the live site with the fix switched on and off in one window, 3 rounds, Blender still running: 7 -> 102 fps, graphics time
+  109 -> 3.5 ms a frame. The built site: opening line 93, press + TV menu 118-120, scroll to the end 119, footer 118 fps; no page errors.
+- Tests on the built site: chromium 99 passed, 1 skipped; mobile-safari 93 passed, 5 skipped; 0 failed. Not checked: Dan's Safari, a real phone.
+- Rule for the next season strip: nothing that loops may animate `box-shadow` or `filter`; opacity and transform only.
+
 ## 2026-12-23 - DRIFT's update file says 5.2.10 (Claude Code side session `38b102`, laptop 1, Opus 5.6) - on main
 
 Claim: CLOSED 2026-12-23. Live as `61b5e70` on the user's yes in chat. Files: `public/updates/drift.json`, this entry.

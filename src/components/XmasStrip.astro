@@ -288,11 +288,10 @@ const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
   .xs-lights .xs-b-y { --c: #ffc94a; }
   .xs-lights .xs-b-b { --c: #4aa8ff; }
   .xs-lights .xs-b-w { --c: #fff2d6; }
+  /* opacity only: a box-shadow in here made Chrome redraw all 36 bulbs every frame (7 fps on a busy M1 Max, 12-23) */
   @keyframes xs-twinkle {
-    0%, 100% { opacity: 1; }
-    45% { opacity: 1; }
-    60% { opacity: 0.35; box-shadow: 0 0 2px 0 var(--c); }
-    75% { opacity: 1; }
+    0%, 45%, 75%, 100% { opacity: 1; }
+    60% { opacity: 0.35; }
   }
 
   @media (max-width: 1080px) { .xs-wide { display: none; } }
