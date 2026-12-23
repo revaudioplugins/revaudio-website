@@ -119,7 +119,7 @@ export function tryAction(p: Plugin): TvAction | null {
     return { label: `Try free for ${drift.trialDays} days`, sub: 'Download by email', href: '/drift#try' };
   }
   // RevFX's open trial (not 'live' yet: no price) opens the same gate as a paid plugin once the worker knows it
-  // (revfx.ts gateWired); the sub says Mac while the Windows installer waits on its signature (winReady).
+  // (revfx.ts gateWired); the sub says Mac only while revfx.ts winReady is off.
   if (p.slug === 'revfx' && p.trialOpen && revfx.gateWired) {
     return { label: `Try free for ${revfx.trialDays} days`, sub: revfx.winReady ? 'Full version · no credit card' : 'Mac · full version · no credit card', attrs: gate(false) };
   }

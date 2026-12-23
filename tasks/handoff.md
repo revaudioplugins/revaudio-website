@@ -2,7 +2,7 @@
 
 Claim: OPEN `משימות ראב אדיו` [f047ec]. NOT on main, not live: waits for the user's yes. Files: `src/data/revfx.ts` (`winReady`,
 `formatsWin()`, the two `fine` lines), `src/components/revfx/RfxGet.astro` (the buy sub line, the phone bar), `src/pages/revfx.astro`
-(the search description), `src/data/plugins.ts` (RevFX `systemReq`), this entry. The old open claim of `revaudio-2f` covers
+(the search description), `src/data/plugins.ts` (RevFX `systemReq`), `src/data/library.ts` (one comment), this entry. The old open claim of `revaudio-2f` covers
 other lines (`hearTracks`).
 - Why: the Christmas emails (12-20, today 19:00 Israel, 12-25, 12-29) say "Every plugin runs on Mac and Windows" (Yoni 2026-12-20:
   "revfx is in all os mac and win"), while /revfx said WIN "Not yet", "Open it on a Mac", "30 DAYS FREE · MAC" and the TV
@@ -16,8 +16,9 @@ other lines (`hearTracks`).
   formats line in the cart. Nothing else.
 - Checks: build green; Playwright chromium 99 passed, 1 skipped. mobile-safari on this laptop: 32 fail, the same 32 fail on
   a build of main without this change (WebKit on Windows never fires `load` on / and /plugins/, the live site too). Looked at:
-  /revfx at 1280, 1920, 375, 320; the cart and the TV card at 1280. Not checked: a real iPhone; the live exe was not downloaded
-  or run here.
+  /revfx at 1280, 1920, 375, 320; the cart and the TV card at 1280. The raw built /revfx has no Mac-only wording left (tags,
+  og and search text included). Not checked: a real iPhone; the live exe was not downloaded or run here; what the support
+  bot answers about RevFX on Windows (its `kb/` is only in Yoni's tree).
 - To publish: merge into main, push, watch the deploy, look at /revfx, then close this claim.
 
 ## 2026-12-21 — Home TV: Product page cut on a 1280x585 laptop; the Christmas wreath goes (Claude Code `revaudio-50 [2352eb]`, Yoni's laptop 2, Opus 5.5) — branch `fix/tv-sale-fit` (worktree `../revaudio-website-noline`, from main `335b737`)
