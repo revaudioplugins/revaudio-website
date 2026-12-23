@@ -1,6 +1,6 @@
 ## 2026-12-23 — /revfx says Mac + Windows (Claude Code `משימות ראב אדיו` [f047ec], laptop 1, Opus 5.6) — branch `fix/revfx-windows` (worktree `../revaudio-website-revfx-win`, from main `c1b2fbc`)
 
-Claim: OPEN `משימות ראב אדיו` [f047ec]. NOT on main, not live: waits for the user's yes. Files: `src/data/revfx.ts` (`winReady`,
+Claim: CLOSED 2026-12-23 `משימות ראב אדיו` [f047ec]. Live as `0dc9f02` on the user's yes in chat. Files: `src/data/revfx.ts` (`winReady`,
 `formatsWin()`, the two `fine` lines), `src/components/revfx/RfxGet.astro` (the buy sub line, the phone bar), `src/pages/revfx.astro`
 (the search description), `src/data/plugins.ts` (RevFX `systemReq`), `src/data/library.ts` (one comment), this entry. The old open claim of `revaudio-2f` covers
 other lines (`hearTracks`).
@@ -17,9 +17,13 @@ other lines (`hearTracks`).
 - Checks: build green; Playwright chromium 99 passed, 1 skipped. mobile-safari on this laptop: 32 fail, the same 32 fail on
   a build of main without this change (WebKit on Windows never fires `load` on / and /plugins/, the live site too). Looked at:
   /revfx at 1280, 1920, 375, 320; the cart and the TV card at 1280. The raw built /revfx has no Mac-only wording left (tags,
-  og and search text included). Not checked: a real iPhone; the live exe was not downloaded or run here; what the support
-  bot answers about RevFX on Windows (its `kb/` is only in Yoni's tree).
-- To publish: merge into main, push, watch the deploy, look at /revfx, then close this claim.
+  og and search text included). Not checked: a real iPhone; the live exe was not downloaded or run here.
+- Live check 2026-12-23 11:48 Israel, after the deploy (11:47): 21 of 21 (the raw pages; /revfx at 1280 in Chromium and 375 in WebKit;
+  the cart; the RevFX card on /; no page errors). GitHub on `0dc9f02`: Deploy green; Smoke test green, 190 passed, 6 skipped, 2 passed
+  on the second try (`welcome-discount-popup.spec.ts` in mobile-safari, a slow run: 9.3 min against 6.9; not touched here).
+- Found on the way, not this repo: the support bot behind the /support chat does not know RevFX, OBDTUNE, WIDE BEAM or GAS 2, says
+  DRIFT is not for sale and that there is no Christmas code. Its articles are from 2026-09-07 (`revaudioplugins/revaudio-support`, `kb/`).
+- The worktree and the local branch are gone; `origin/fix/revfx-windows` is merged and can be deleted.
 
 ## 2026-12-21 — Home TV: Product page cut on a 1280x585 laptop; the Christmas wreath goes (Claude Code `revaudio-50 [2352eb]`, Yoni's laptop 2, Opus 5.5) — branch `fix/tv-sale-fit` (worktree `../revaudio-website-noline`, from main `335b737`)
 
