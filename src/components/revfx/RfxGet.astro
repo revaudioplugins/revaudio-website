@@ -46,7 +46,7 @@ import { revfx, compatRows, buyable, formatsMac } from '../../data/revfx';
               <div class="d-buyslot rfx-buyslot">
                 <button type="button" class="d-cta" data-add-to-cart data-cart-open data-cart-label data-slug="revfx" data-name="RevFX"
                   data-price={revfx.priceUsd}>Buy RevFX · ${revfx.priceUsd}</button>
-                <p class="d-cta-sub">{formatsMac()} · Mac</p>
+                <p class="d-cta-sub">{formatsMac()} · {revfx.winReady ? 'Mac + Windows' : 'Mac'}</p>
               </div>
             )}
             <RfxCapture id="rfx-get" look="stack" />
@@ -59,6 +59,6 @@ import { revfx, compatRows, buyable, formatsMac } from '../../data/revfx';
 
 <!-- phones: the sticky way in (hides while a trial form is on screen) -->
 <div class="rfx-sticky" data-rfx-sticky aria-hidden="true">
-  <span>{revfx.trialDays} DAYS FREE · MAC</span>
+  <span>{revfx.trialDays} DAYS FREE{revfx.winReady ? '' : ' · MAC'}</span>
   <a href="#try" class="d-cta" data-rfx-jump tabindex="-1">Get it</a>
 </div>

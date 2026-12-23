@@ -28,10 +28,12 @@ export const revfx = {
    *  post to /download/register, which emails the download at once (Yoni 2026-11-09) */
   gateWired: true,
   gateId: 'revfx',
-  /** RevFX 1.3.9 (2026-11-08): the notarized Mac pkg installs VST3 + AU + PACE-signed AAX. Windows waits on an
-   *  Authenticode-signed installer (RevFX packaging/signed/README.md), so winReady stays false until it ships. */
+  /** RevFX 1.3.9: the notarized Mac pkg installs VST3 + AU + PACE-signed AAX (2026-11-08). The Windows installer (VST3 +
+   *  PACE-signed AAX) is live on the worker since 2026-11-09 (`revfx-win`). Yoni installed 1.3.9 on Windows and it works in
+   *  Pro Tools (RevFX HANDOFF.md, 2026-11-05); 2026-12-20: RevFX is for Mac and Windows. The setup exe has no Authenticode
+   *  signature, the same as DRIFT, GAS 2, WIDE BEAM and OBDTUNE. */
   aaxReady: true,
-  winReady: false,
+  winReady: true,
   version: '1.3.9',
   /** true = RevFX shows in the homepage carousel and the store; false = only the /revfx page is live (Gil 2026-10-18:
    *  "keep the page link live for now") */
@@ -39,9 +41,10 @@ export const revfx = {
 };
 
 export const formatsMac = () => (revfx.aaxReady ? 'VST3 · AU · AAX' : 'VST3 · AU');
+export const formatsWin = () => 'VST3 · AAX';
 export const compatRows = () => [
   { k: 'MAC', v: `${formatsMac()} · macOS 10.13+ · Apple silicon + Intel` },
-  { k: 'WIN', v: revfx.winReady ? 'VST3 · 64-bit · needs WebView2' : 'Not yet' },
+  { k: 'WIN', v: revfx.winReady ? `${formatsWin()} · 64-bit · needs WebView2` : 'Not yet' },
 ];
 
 /** The five, in the order MEET THE FIVE shows them (Gil 2026-10-19: HALO first). The plugin's default chain is
@@ -107,8 +110,8 @@ export const registerUrl = (): string | undefined =>
   revfx.gateWired ? site.downloadGate.workerUrl + '/download/register' : undefined;
 
 export const captureCopy = () => (revfx.gateWired
-  ? { source: 'revfx-trial', ok: "You're in. Download on its way by email.", already: 'Already on our list. Email info@revaudio.net, subject REVFX TRIAL, and we send it.', fine: 'Download by email. Open it on a Mac. You join our list · unsubscribe anytime.' }
-  : { source: 'revfx-trial', ok: "You're in. The download link comes to this inbox.", already: 'Already on our list. Email info@revaudio.net, subject REVFX TRIAL, and we send it.', fine: 'The download link comes by email. Open it on a Mac. You join our list · unsubscribe anytime.' });
+  ? { source: 'revfx-trial', ok: "You're in. Download on its way by email.", already: 'Already on our list. Email info@revaudio.net, subject REVFX TRIAL, and we send it.', fine: 'Download by email. Open it on a computer. You join our list · unsubscribe anytime.' }
+  : { source: 'revfx-trial', ok: "You're in. The download link comes to this inbox.", already: 'Already on our list. Email info@revaudio.net, subject REVFX TRIAL, and we send it.', fine: 'The download link comes by email. Open it on a computer. You join our list · unsubscribe anytime.' });
 
 export const buyable = () => revfx.phase === 'released' && !!revfx.paddlePriceId && revfx.priceUsd != null;
 

@@ -17,7 +17,7 @@ import RfxHero from '../components/revfx/RfxHero.astro';
 import RfxHear from '../components/revfx/RfxHear.astro';
 import RfxPedals from '../components/revfx/RfxPedals.astro';
 import RfxGet from '../components/revfx/RfxGet.astro';
-import { revfx, assertRevfxConfig, formatsMac } from '../data/revfx';
+import { revfx, assertRevfxConfig, formatsMac, formatsWin } from '../data/revfx';
 import '../styles/drift.css';
 import '../styles/revfx.css';
 
@@ -51,7 +51,7 @@ const imgVars = [
 ---
 <BaseLayout
   title="RevFX: five effects, your order"
-  description={`RevFX is DRIFT's effects rack on its own: pitch, echo, reverb, halo and a bus glue compressor in any order, a randomizer with 21 named scenes, and four automatable snapshots. ${revfx.trialDays}-day free trial. ${formatsMac()} on Mac.`}
+  description={`RevFX is DRIFT's effects rack on its own: pitch, echo, reverb, halo and a bus glue compressor in any order, a randomizer with 21 named scenes, and four automatable snapshots. ${revfx.trialDays}-day free trial. ${formatsMac()} on Mac${revfx.winReady ? `, ${formatsWin()} on Windows` : ''}.`}
 >
   <div class="drift-page rfx-page" data-rfx-page style={imgVars}>
     <RfxHero />

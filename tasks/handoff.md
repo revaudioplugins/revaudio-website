@@ -1,3 +1,25 @@
+## 2026-12-23 — /revfx says Mac + Windows (Claude Code `משימות ראב אדיו` [f047ec], laptop 1, Opus 5.6) — branch `fix/revfx-windows` (worktree `../revaudio-website-revfx-win`, from main `c1b2fbc`)
+
+Claim: OPEN `משימות ראב אדיו` [f047ec]. NOT on main, not live: waits for the user's yes. Files: `src/data/revfx.ts` (`winReady`,
+`formatsWin()`, the two `fine` lines), `src/components/revfx/RfxGet.astro` (the buy sub line, the phone bar), `src/pages/revfx.astro`
+(the search description), `src/data/plugins.ts` (RevFX `systemReq`), this entry. The old open claim of `revaudio-2f` covers
+other lines (`hearTracks`).
+- Why: the Christmas emails (12-20, today 19:00 Israel, 12-25, 12-29) say "Every plugin runs on Mac and Windows" (Yoni 2026-12-20:
+  "revfx is in all os mac and win"), while /revfx said WIN "Not yet", "Open it on a Mac", "30 DAYS FREE · MAC" and the TV
+  card "Mac · full version".
+- Why it is true: the worker serves `revfx-win` since 2026-11-09 (`RevFX_Windows-20261109-160717.exe`, 33,282,785 bytes; the
+  download email offers both). Yoni installed 1.3.9 on Windows and it works in Pro Tools (RevFX `HANDOFF.md`, 2026-11-05).
+- `winReady` was false because the setup exe has no Authenticode signature. DRIFT, GAS 2, WIDE BEAM and OBDTUNE ship the same way
+  (Windows shows "unknown publisher"), so it is no longer a RevFX-only blocker.
+- What changes on the built site (compared file by file with a build of main): /revfx (WIN row "VST3 · AAX · 64-bit · needs
+  WebView2", "Mac + Windows", "Open it on a computer", phone bar "30 DAYS FREE"), the RevFX card on / and /plugins, and RevFX's
+  formats line in the cart. Nothing else.
+- Checks: build green; Playwright chromium 99 passed, 1 skipped. mobile-safari on this laptop: 32 fail, the same 32 fail on
+  a build of main without this change (WebKit on Windows never fires `load` on / and /plugins/, the live site too). Looked at:
+  /revfx at 1280, 1920, 375, 320; the cart and the TV card at 1280. Not checked: a real iPhone; the live exe was not downloaded
+  or run here.
+- To publish: merge into main, push, watch the deploy, look at /revfx, then close this claim.
+
 ## 2026-12-21 — Home TV: Product page cut on a 1280x585 laptop; the Christmas wreath goes (Claude Code `revaudio-50 [2352eb]`, Yoni's laptop 2, Opus 5.5) — branch `fix/tv-sale-fit` (worktree `../revaudio-website-noline`, from main `335b737`)
 
 Claim: CLOSED 2026-12-21 at the push, `revaudio-50`. Files: `src/components/WordWall.astro` (the lock's and the glide's

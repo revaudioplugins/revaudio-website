@@ -640,8 +640,8 @@ export const plugins: Plugin[] = [
       { name: 'Four snapshots', desc: 'Hold to save, click to recall. FX Scene is automatable, so your DAW can switch them.' },
     ],
     audioDemos: [],
-    // RevFX 1.3.9: Mac universal, macOS 10.13 floor (CMakeLists.txt), PACE-signed AAX in the pkg; no Windows build yet.
-    systemReq: { ...baseSystemReq, os: 'macOS 10.13+ (Apple silicon + Intel)', formats: 'VST3 + AU + AAX on Mac' },
+    // RevFX 1.3.9: Mac universal, macOS 10.13 floor (CMakeLists.txt); Windows x64 (WebView2); PACE-signed AAX in both installers.
+    systemReq: { ...baseSystemReq, os: 'Windows 10/11 64-bit, macOS 10.13+', formats: 'VST3 + AU + AAX on Mac, VST3 + AAX on Windows' },
     reviewsCount: 0,
     reviewsAvg: 0,
     library: {
