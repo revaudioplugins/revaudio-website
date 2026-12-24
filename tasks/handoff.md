@@ -1,3 +1,18 @@
+## 2026-12-24 — The "What's inside" pile crawled in Safari (Claude Code "Rev Audio website performance" [105aa2], Dan's Mac, Opus 5.6) — branch `fix/safari-pile-shadow` (worktree `.claude/worktrees/safari-pile`, from main `b35a63e`)
+
+Claim: CLOSED 2026-12-24 at the push. Files: `src/pages/[slug].astro` (the tags' markup + shadow), this entry.
+- Dan: "measure again safari". Measured in Playwright's WebKit 26.5 at 1312x734 @2, scrolling through the pile (2000-6600 px in 4 s):
+  /revlimiter 6-8 fps, worst frame 0.45 s; /radio-roulette 16-19 fps. The home page, /plugins and /downloads held 58-60.
+- Cause: each tag carried two chained `drop-shadow()`s and moves every frame. With one drop-shadow WebKit holds 52-55 fps, with two it
+  redraws them every frame (its GPU process sat at 103-106% CPU). Not the cause (switched off one by one): the welcome popup and its blur.
+- Fix, only while the pile is on (`.features.deck`): the soft shadow stays as the one `drop-shadow`; the tight contact shadow is a new
+  `<i class="tag-sh">`, a flat dark copy of the tag's own mask, 2 px down-right. Phones and the plain list keep the two-shadow filter.
+- After, built site: /revlimiter 47-54 fps, /radio-roulette 49. Chrome the same before and after (56-60). Look: tags 4, 8 and 14 side by
+  side, at most 0.16% of pixels differ by more than 8/255, none by more than 23.
+- Tests on the built site: chromium 99 passed, 1 skipped; mobile-safari 93 passed, 5 skipped; 0 failed.
+- Not checked at the push: Dan's real Safari, a real phone. Also seen, not changed: /drift around 1000-2000 px, 38-41 fps in WebKit.
+- Rule: a thing that moves gets at most ONE `filter: drop-shadow()`; draw any second shadow as a plain shape.
+
 ## 2026-12-23 — The Christmas bulbs made the whole site crawl in Chrome (Claude Code "Rev Audio website performance" [105aa2], Dan's Mac, Opus 5.6) — branch `fix/xmas-bulbs-gpu` (worktree `.claude/worktrees/xmas-bulbs`, from main `38eed98`)
 
 Claim: CLOSED 2026-12-23 at the push. Files: `src/components/XmasStrip.astro` (the `xs-twinkle` keyframes only), this entry.
