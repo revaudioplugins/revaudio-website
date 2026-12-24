@@ -685,3 +685,12 @@ to read through `tail -3`: send it to a log file (one failed `pack.mjs build` ru
 - Container-query rules add no specificity: a phone rule placed above the base rule for the same selector loses. Put it after.
 - The texture kit wraps `.th-read` and each line in its own wrappers and moves them: take element references before it runs,
   and measure with `.kt-measure` on (it zeroes the kit's transforms only).
+
+## 2026-12-24 — moving layers: what makes Chrome and Safari redraw every frame ("Rev Audio website performance" [105aa2])
+
+- Safari (WebKit) moves an element with ONE `filter: drop-shadow()` on the graphics chip, but redraws a chain of two in software every
+  frame: the "What's inside" pile fell to 6 fps. Rule: a thing that moves gets at most one; draw the second shadow as a plain shape.
+- Chrome redraws an element whose `box-shadow` is animated every frame: the 36 Christmas bulbs took the home page to 4-6 fps. Rule:
+  nothing that loops animates `box-shadow` or `filter`; opacity and transform only.
+- The bulbs showed while a render held the graphics chip, the pile only in Safari and only while scrolling through it. Check a new
+  moving section in WebKit as well as Chrome, from its top to its end.

@@ -22,6 +22,14 @@ Claim: CLOSED 2026-12-24 at the push. Files: `src/pages/[slug].astro` (the tags'
 - Tests on the built site: chromium 99 passed, 1 skipped; mobile-safari 93 passed, 5 skipped; 0 failed.
 - Not checked at the push: Dan's real Safari, a real phone. Also seen, not changed: /drift around 1000-2000 px, 38-41 fps in WebKit.
 - Rule: a thing that moves gets at most ONE `filter: drop-shadow()`; draw any second shadow as a plain shape.
+- Later on 12-24 (~10:40), Dan's real Safari 26.6.2, 1312x676, old page -> fixed page, scrolling top to bottom (60 = Safari's full
+  speed): /revlimiter 43 -> 58 fps, slowest stretch 17 -> 42; /radio-roulette 45 -> 57, slowest stretch 27 -> 40. A Blender render ran
+  during part of it, so the exact gap is approximate. Home at rest and press + TV menu: 60.
+- Paused on Dan's word (12-24: "after the redsing we will be back to it"): Drift's and Home's scroll in his real Safari (the first run
+  restarted at the bottom of the page, so its two scroll numbers do not count). WebKit 26.5, live /drift/ at 21:51: 55 fps on average,
+  41-43 between 1000 and 2000 px, the same stretch in every run; cause not looked for.
+- To pick it up: the README in `~/Pictures/project-renders/revaudio/2026-12-24-safari-speed-test/` on Dan's Mac (one script, a Start
+  page, about 30 seconds). Measure whatever is live after the redesign first; the old Drift numbers may no longer apply.
 
 ## 2026-12-23 — The Christmas bulbs made the whole site crawl in Chrome (Claude Code "Rev Audio website performance" [105aa2], Dan's Mac, Opus 5.6) — branch `fix/xmas-bulbs-gpu` (worktree `.claude/worktrees/xmas-bulbs`, from main `38eed98`)
 
