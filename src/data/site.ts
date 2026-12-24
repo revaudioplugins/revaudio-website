@@ -52,9 +52,11 @@ export const site = {
   /**
    * Formspree (newsletter, affiliate, DRIFT feedback): the form ids live ONLY in
    * the license worker's secrets (FORMSPREE_NEWSLETTER / _AFFILIATE /
-   * _DRIFT_FB). Every form posts to the worker (`/form-once?form=<name>`, with
-   * or without JS; DRIFT feedback to `/drift-feedback`), which checks the
-   * address and relays. Never print a Formspree URL in a page again: until
+   * _DRIFT_FB). Every form posts to the worker from script, as JSON
+   * (`/form-once`; DRIFT feedback to `/drift-feedback`), which checks the
+   * address and relays. Since 2026-12-24 the worker answers a plain no-JS form
+   * post with a "needs JavaScript" page and takes posts from this site only.
+   * Never print a Formspree URL in a page again: until
    * 2026-11-02 the sign-up forms' no-JS `action` did, and bots posted junk
    * (empty emails) straight to it, past every check.
    */

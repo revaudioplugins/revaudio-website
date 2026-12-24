@@ -1,0 +1,5 @@
+# How to report a security problem on revaudio.net or in a RevAudio plugin (RFC 9116).
+Contact: mailto:support@revaudio.net
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, he
+Canonical: https://revaudio.net/.well-known/security.txt

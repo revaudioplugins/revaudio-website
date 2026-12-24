@@ -1,3 +1,12 @@
+## 2026-12-24 - Security checkup: the site's share (Claude Code `Bot submissions process [5127a3]`, Yoni's laptop 2, Fable 5.2) - main, pushed
+
+Yoni asked for a security checkup of the site and said "do all and deploy". The findings and the backend fixes are in the RevLimiter repo's `tasks/handoff.md` (private); this repo is public, so nothing about open problems is written here.
+
+- **Changed:** `src/pages/paddle-test.astro` removed (the throwaway checkout test page from before the store went live; Paddle's default checkout link is `https://revaudio.net`, read from Paddle the same day) and its entry in `astro.config.mjs` NOINDEX. New `public/.well-known/security.txt` (RFC 9116, contact support@, **Expires 2027-12-01: renew before then**). `.github/workflows/deploy.yml`: the right to publish (`pages: write`, `id-token: write`) moved from the whole workflow to the deploy job, so the build job, which runs npm packages, only reads the repo. `.github/workflows/test.yml`: `permissions: contents: read`. `src/data/site.ts`: the Formspree comment said the forms post "with or without JS"; the worker now answers a plain no-JS post with a "needs JavaScript" page.
+- **GitHub settings, same day (this repo and Revlimiter):** Dependabot alerts on, secret scanning and push protection on.
+- **Checks:** `npm run build` green (36 pages), `dist/.well-known/security.txt` present, no `dist/paddle-test`. The Deploy and Smoke runs of this push and the live URLs: see the line added below after the push.
+- **Left for the owners (Gil for the site):** `/founders-intake-2yr/` is still a live page (noindex only); the Astro major upgrade that `npm audit` asks for (build-time findings; not done in the Christmas sale week); the response headers that are set at Cloudflare, not in this repo.
+
 ## 2026-12-24 — The "What's inside" pile crawled in Safari (Claude Code "Rev Audio website performance" [105aa2], Dan's Mac, Opus 5.6) — branch `fix/safari-pile-shadow` (worktree `.claude/worktrees/safari-pile`, from main `b35a63e`)
 
 Claim: CLOSED 2026-12-24 at the push. Files: `src/pages/[slug].astro` (the tags' markup + shadow), this entry.
