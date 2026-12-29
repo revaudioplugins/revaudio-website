@@ -104,6 +104,8 @@ const dims = (m: ImageMetadata) => (m as ImageMetadata & { clone?: ImageMetadata
    tools/cut-drift-tv-frame-broken.py, tv-broken.json = each one's size, bezel
    and corner patches in its own pixels); the bench picks one. */
 const WALL_FRAME: 'rails' | '1' | '2' | '3' = '2';
+/* the cabinet each season wears (src/data/season.ts id -> roll) */
+const SEASON_ROLLS: Record<string, string> = { xmas: '4', newyear: '5' };
 const brokenRolls = import.meta.glob<{ default: ImageMetadata }>('../assets/seasons/drift/tv-broken-*.png', { eager: true });
 // every roll gets its cuts, picked or not: an imported image Astro never transforms ships as the raw PNG (MBs);
 // only the roll on show is ever fetched
@@ -121,12 +123,12 @@ const frameRolls = await Promise.all(
     return { n, m, cuts };
   }),
 );
-/* The soft cabinet (2026-12-08, the loading stage): the roll on show and the Christmas one (roll 4) ride in the page
+/* The soft cabinet (2026-12-08, the loading stage): the roll on show and the season ones (roll 4 Christmas, roll 5 New Year's) ride in the page
    as a 160 px WebP (about 2 KB each), so the TV is never a bare rectangle while the real cut waits for the script;
    blurry because it is stretched, which is the point. The script's cut replaces it (image and slices together). */
 const SOFT_W = 160;
 const softRolls = Object.fromEntries(await Promise.all(
-  frameRolls.filter(({ n }) => n === WALL_FRAME || n === '4').map(async ({ n, m }) => {
+  frameRolls.filter(({ n }) => n === WALL_FRAME || Object.values(SEASON_ROLLS).includes(n)).map(async ({ n, m }) => {
     const buf = await sharp(`src/assets/seasons/drift/tv-broken-${n}.png`).resize(SOFT_W).webp({ quality: 45, alphaQuality: 60 }).toBuffer();
     return [n, { url: `data:image/webp;base64,${buf.toString('base64')}`, sl: m.slice.map((v) => Math.round((v * SOFT_W) / m.w)).join(' ') }];
   }),
@@ -219,15 +221,16 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     data-ww-bg={WALL_BG}
     data-ww-frame={WALL_FRAME}
     data-ww-frame-own={WALL_FRAME}
+    data-ww-season-rolls={JSON.stringify(SEASON_ROLLS)}
     data-ww-art={wallArt}
     data-ww-on={first}
     data-ww-view="list"
     style={`${frameVars};--ww-rows:${items.length}`}
   >
     <noscript><style is:inline set:html={noJsArt}></style></noscript>
-    {/* Christmas: the cabinet's roll picked before the first paint (BaseLayout's head sets html[data-season]), so the
+    {/* A season: the cabinet's roll picked before the first paint (BaseLayout's head sets html[data-season]), so the
         soft cabinet never changes roll when the script comes */}
-    <script is:inline>(function () { var w = document.currentScript.parentElement; if (document.documentElement.dataset.season === 'xmas' && w.style.getPropertyValue('--wf4-sl')) w.dataset.wwFrame = '4'; })();</script>
+    <script is:inline>(function () { var w = document.currentScript.parentElement, r = JSON.parse(w.dataset.wwSeasonRolls)[document.documentElement.dataset.season]; if (r && w.style.getPropertyValue('--wf' + r + '-sl')) w.dataset.wwFrame = r; })();</script>
     {/* the set: the lit tube behind everything (the last channel's glow fading over the new one), the glass over it,
         the cabinet front */}
     <div class="ww-screen" aria-hidden="true"><div class="ww-screen-glow"></div><div class="ww-screen-was"></div></div>
@@ -476,12 +479,14 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
       await img.decode().catch(() => {});
       if (up[slot] === c[0]) apply(url); // a wider cut asked for meanwhile wins
     };
-    // Christmas (src/data/season.ts): the TV wears roll 4, its Christmas cabinet, while html[data-season='xmas'] is on,
-    // and goes back to its own roll when the season ends with the page open
+    // A season (src/data/season.ts): the TV wears its cabinet (Christmas roll 4, New Year's roll 5) while html[data-season]
+    // names it, and goes back to its own roll when the season ends with the page open
     const ownFrame = wall.dataset.wwFrameOwn ?? wall.dataset.wwFrame ?? '';
+    const seasonRolls = JSON.parse(wall.dataset.wwSeasonRolls || '{}') as Record<string, string>;
     const seasonFrame = () => {
-      const want = document.documentElement.dataset.season === 'xmas' && art.frame?.['4'] ? '4' : ownFrame;
-      if (wall.dataset.wwFrame !== want && (wall.dataset.wwFrame === ownFrame || wall.dataset.wwFrame === '4')) wall.dataset.wwFrame = want;
+      const roll = seasonRolls[document.documentElement.dataset.season ?? ''];
+      const want = roll && art.frame?.[roll] ? roll : ownFrame;
+      if (wall.dataset.wwFrame !== want && (wall.dataset.wwFrame === ownFrame || Object.values(seasonRolls).includes(wall.dataset.wwFrame ?? ''))) wall.dataset.wwFrame = want;
     };
     seasonFrame();
     new MutationObserver(seasonFrame).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'] });
@@ -1737,6 +1742,8 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
   /* the Christmas cabinet (roll 4): its holly hangs over the glass's top-left corner, so the menu's first line steps
      clear of it (about 200 of the roll's pixels, at the frame's own scale) */
   .ww[data-ww-frame='4'] .ww-osd { padding-left: calc(var(--ww-frame-u) * 200); }
+  /* the New Year's one (roll 5): the party horn, the same way */
+  .ww[data-ww-frame='5'] .ww-osd { padding-left: calc(var(--ww-frame-u) * 180); }
   /* a channel guide (the bench pick of 2026-11-01): the ask in big type, then the categories as big words, the
      picked one in inverse video, each with how many plugins it holds */
   .ww-tag {
@@ -2457,6 +2464,13 @@ const bundleIn = saleBundle.slugs.flatMap((slug) => {
     --wf-img: var(--wf4-img); --wf-sl: var(--wf4-sl);
     --wf-t: var(--wf4-t); --wf-r: var(--wf4-r); --wf-b: var(--wf4-b); --wf-l: var(--wf4-l);
     --wf-zt: var(--wf4-zt); --wf-zr: var(--wf4-zr); --wf-zb: var(--wf4-zb); --wf-zl: var(--wf4-zl);
+  }
+  /* roll 5: roll 2 dressed for New Year's (tools/make-newyear-tv-frame.mjs: a mirror ball + party horn, a gold bow,
+     confetti on the bezel); worn only while html[data-season='newyear'] */
+  .ww[data-ww-frame='5'] {
+    --wf-img: var(--wf5-img); --wf-sl: var(--wf5-sl);
+    --wf-t: var(--wf5-t); --wf-r: var(--wf5-r); --wf-b: var(--wf5-b); --wf-l: var(--wf5-l);
+    --wf-zt: var(--wf5-zt); --wf-zr: var(--wf5-zr); --wf-zb: var(--wf5-zb); --wf-zl: var(--wf5-zl);
   }
   .ww-frame {
     position: absolute;

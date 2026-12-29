@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { christmas } from '../src/data/season';
+import { christmas, newYear, seasons } from '../src/data/season';
 import { saleBundle } from '../src/data/sale';
 import { plugins } from '../src/data/plugins';
 
@@ -11,7 +11,9 @@ import { plugins } from '../src/data/plugins';
 
 const mid = (a: string, b: string) => new Date((Date.parse(a) + Date.parse(b)) / 2);
 const XMAS = mid(christmas.start, christmas.end);
-const AFTER = new Date(Date.parse(christmas.end) + 14 * 86400e3);
+const NEW_YEAR = mid(newYear.start, newYear.end);
+const LAST = seasons[seasons.length - 1];
+const AFTER = new Date(Date.parse(LAST.end) + 14 * 86400e3);
 
 const price = (slug: string) => {
   const p = plugins.find((x) => x.slug === slug)!;
@@ -87,6 +89,13 @@ test.describe('the cart\'s "You pay" row', () => {
     await expect(sentence(page)).toHaveText(`${christmas.name}: ${christmas.pct}% off with code ${christmas.code}, applied automatically at payment.`);
   });
 
+  test('one plugin inside the New Year\'s sale: the row and the sentence carry its own code', async ({ page }) => {
+    await open(page, NEW_YEAR, ['revlimiter']);
+    const full = price('revlimiter');
+    await expectRow(page, full, after(full, newYear.pct));
+    await expect(sentence(page)).toHaveText(`${newYear.name}: ${newYear.pct}% off with code ${newYear.code}, applied automatically at payment.`);
+  });
+
   test('only the bundle inside the sale: the row takes the code off the bundle', async ({ page }) => {
     await open(page, XMAS, [saleBundle.slug]);
     await expectRow(page, saleBundle.priceUsd, after(saleBundle.priceUsd, christmas.pct));
@@ -159,10 +168,10 @@ test.describe('the cart\'s "You pay" row', () => {
   });
 
   test('the sale ends with the drawer open: a change to the cart takes the row away', async ({ page }) => {
-    await open(page, new Date(Date.parse(christmas.end) - 10 * 60e3), ['revlimiter', 'radio-roulette']);
+    await open(page, new Date(Date.parse(LAST.end) - 10 * 60e3), ['revlimiter', 'radio-roulette']);
     const both = price('revlimiter') + price('radio-roulette');
-    await expectRow(page, both, after(both, christmas.pct));
-    await page.clock.setSystemTime(new Date(Date.parse(christmas.end) + 1000));
+    await expectRow(page, both, after(both, LAST.pct));
+    await page.clock.setSystemTime(new Date(Date.parse(LAST.end) + 1000));
     await page.locator('[data-cart-items] [data-remove="radio-roulette"]').click();
     await expectToday(page, price('revlimiter'));
   });

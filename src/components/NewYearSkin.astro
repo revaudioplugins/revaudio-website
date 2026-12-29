@@ -1,0 +1,268 @@
+---
+// New Year's 2027 skin: a seasonal layer over the garage, nothing underneath changes (like XmasSkin.astro). Site-wide
+// from BaseLayout, shown only while html[data-season='newyear']. Everything is aria-hidden and pointer-events:none.
+//   confetti: one canvas behind the nav glass, foil pieces tumbling down at three depths, sparser than the snow was
+//             (foil is louder than snow over text); the pointer's wind pushes it. Stops when the tab is hidden.
+//   skyline:  the town at midnight on top of the footer, a "2027" sign on a roof, fireworks over it. The fireworks run
+//             only while the skyline is on screen.
+// Reduced motion: no confetti, the fireworks are one still picture. html.hc: off entirely.
+
+let seed = 57;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const W = 1600, H = 260;
+type B = { x: number; w: number; h: number };
+const row = (min: number, max: number, wMin: number, wMax: number): B[] => {
+  const out: B[] = [];
+  for (let x = -10; x < W + 10; ) {
+    const w = wMin + rnd() * (wMax - wMin);
+    out.push({ x, w, h: min + rnd() * (max - min) });
+    x += w + (rnd() < 0.3 ? 4 + rnd() * 10 : 0);
+  }
+  return out;
+};
+const outline = (bs: B[]) => bs.map((b, i) => {
+  const t = H - b.h, x = b.x, r = b.x + b.w, m = b.x + b.w / 2;
+  // some roofs: a water tank, a mast, a step
+  const top = i % 5 === 1 ? `V${t}H${m - 7}V${t - 14}L${m} ${t - 21}L${m + 7} ${t - 14}V${t}H${r}`
+    : i % 5 === 3 ? `V${t}H${m - 1}V${t - 26}H${m + 1}V${t}H${r}`
+    : i % 5 === 4 ? `V${t + 10}H${x + b.w * 0.2}V${t}H${r - b.w * 0.2}V${t + 10}H${r}`
+    : `V${t}H${r}`;
+  return `M${x.toFixed(1)} ${H}${top}V${H}Z`;
+}).join('');
+const back = row(60, 128, 44, 90);
+// the sign's own building, wide and low, stands in the middle of the front row
+const sign = { x: W / 2 - 120, w: 240, h: 66 };
+const front = [...row(26, 80, 56, 120).filter((b) => b.x + b.w < sign.x - 4 || b.x > sign.x + sign.w + 4), sign];
+const windows = (bs: B[], chance: number) => bs.flatMap((b) => {
+  const out: string[] = [];
+  for (let y = H - b.h + 14; y < H - 8; y += 12)
+    for (let x = b.x + 8; x < b.x + b.w - 9; x += 11) if (rnd() < chance) out.push(`M${x.toFixed(1)} ${y.toFixed(1)}h4v6h-4z`);
+  return out;
+}).join('');
+const backWin = windows(back, 0.14);
+const frontWin = windows(front, 0.2);
+---
+
+<div class="ny" data-ny-skin aria-hidden="true">
+  <canvas class="ny-confetti" data-ny-confetti></canvas>
+
+  {/* moved before the footer by the script */}
+  <div class="ny-town" data-ny-town>
+    <canvas class="ny-sky" data-ny-sky></canvas>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+      <path class="ny-back" d={outline(back)} />
+      <path class="ny-win-back" d={backWin} />
+      <g class="ny-sign">
+        <path class="ny-sign-legs" d={`M${W / 2 - 84} ${H - 66}v-14M${W / 2 - 28} ${H - 66}v-14M${W / 2 + 28} ${H - 66}v-14M${W / 2 + 84} ${H - 66}v-14M${W / 2 - 98} ${H - 80}h196`} />
+        <text x={W / 2} y={H - 84} text-anchor="middle">2027</text>
+      </g>
+      <path class="ny-front" d={outline(front)} />
+      <path class="ny-win" d={frontWin} />
+    </svg>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-ny-skin]');
+  const html = document.documentElement;
+  if (root) {
+    // Fixed layers must live on <body>, out of any transformed ancestor; the town goes in front of the footer.
+    document.body.appendChild(root);
+    const town = root.querySelector<HTMLElement>('[data-ny-town]');
+    const footer = document.querySelector('footer.site-footer');
+    if (town && footer) footer.before(town);
+
+    const on = () => html.dataset.season === 'newyear' && !html.classList.contains('hc');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* ── confetti ── */
+    const cv = root.querySelector<HTMLCanvasElement>('[data-ny-confetti]');
+    const ctx = cv?.getContext('2d');
+    // each foil has a lit face and a shaded back; a piece shows one or the other as it tumbles
+    const FOIL = [['#f3d58c', '#8c6f3a'], ['#e8c878', '#7a5c28'], ['#fff0c8', '#b79a5e'], ['#dfe3ea', '#6f7683'], ['#5f78b8', '#26345c']];
+    type Bit = { x: number; y: number; z: number; w: number; h: number; vy: number; vx: number; ph: number; sw: number; a: number; va: number; f: number; vf: number; c: string[] };
+    let bits: Bit[] = [];
+    let W = 0, H = 0, raf = 0, last = 0;
+    const make = (anywhere: boolean): Bit => {
+      const z = Math.random() < 0.08 ? 2 : Math.random() < 0.45 ? 1 : 0;
+      const s = [4, 6.5, 11][z] * (0.8 + Math.random() * 0.5);
+      return {
+        x: Math.random() * W, y: anywhere ? Math.random() * H : -20, z,
+        w: s, h: s * (0.45 + Math.random() * 0.4),
+        vy: [20, 34, 58][z] * (0.75 + Math.random() * 0.5), vx: 0,
+        ph: Math.random() * 6.28, sw: 0.6 + Math.random() * 1.1,
+        a: Math.random() * 6.28, va: (Math.random() - 0.5) * 1.6,
+        f: Math.random() * 6.28, vf: 1.4 + Math.random() * 2.6,
+        c: FOIL[Math.floor(Math.random() * FOIL.length)],
+      };
+    };
+    const dprOf = () => Math.min(devicePixelRatio || 1, 1.5);
+    const size = () => {
+      if (!cv || !ctx) return;
+      W = innerWidth; H = innerHeight;
+      cv.width = Math.round(W * dprOf()); cv.height = Math.round(H * dprOf());
+      const n = Math.round(Math.min(64, Math.max(22, (W * H) / 26000)));
+      while (bits.length < n) bits.push(make(true));
+      bits.length = n;
+    };
+    // wind from the pointer: its velocity, felt within a radius, fading out
+    let px = -999, py = -999, pvx = 0, pvy = 0;
+    addEventListener('pointermove', (e) => {
+      if (px > -999) { pvx = pvx * 0.6 + (e.clientX - px) * 0.4; pvy = pvy * 0.6 + (e.clientY - py) * 0.4; }
+      px = e.clientX; py = e.clientY;
+    }, { passive: true });
+    let sy = scrollY, sdy = 0;
+    addEventListener('scroll', () => { sdy += scrollY - sy; sy = scrollY; }, { passive: true });
+
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame);
+      if (!ctx) return;
+      const dt = Math.min(0.05, (t - (last || t)) / 1000), k = dprOf();
+      last = t;
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const gust = Math.sin(t / 3900) * 8;
+      const scroll = sdy; sdy = 0;
+      for (const b of bits) {
+        const depth = [0.4, 0.75, 1.25][b.z];
+        const d = Math.hypot(b.x - px, b.y - py);
+        if (d < 140) { const f = (1 - d / 140) * depth; b.vx += pvx * f * 0.9; b.y += pvy * f * 0.05; b.vf = Math.min(9, b.vf + Math.abs(pvx) * f * 0.02); }
+        b.vx *= 0.94;
+        b.vf += (2.6 - b.vf) * dt * 0.4;
+        b.ph += dt * b.sw; b.a += dt * b.va; b.f += dt * b.vf;
+        b.x += (Math.sin(b.ph) * 18 * depth + gust * depth + b.vx) * dt * 2;
+        b.y += b.vy * dt * (0.75 + 0.35 * Math.abs(Math.sin(b.f))) - scroll * depth * 0.35;
+        if (b.y > H + 20) Object.assign(b, make(false)); else if (b.y < -40) b.y = H + 10;
+        if (b.x > W + 20) b.x = -20; else if (b.x < -20) b.x = W + 20;
+        const flip = Math.cos(b.f), ca = Math.cos(b.a) * k, sa = Math.sin(b.a) * k;
+        ctx.setTransform(ca, sa, -sa * flip, ca * flip, b.x * k, b.y * k);
+        ctx.globalAlpha = [0.5, 0.75, 0.5][b.z];
+        ctx.fillStyle = flip > 0 ? b.c[0] : b.c[1];
+        ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+      }
+      ctx.globalAlpha = 1;
+      pvx *= 0.9; pvy *= 0.9;
+    };
+
+    /* ── fireworks over the town ── */
+    const sky = town?.querySelector<HTMLCanvasElement>('[data-ny-sky]');
+    const sctx = sky?.getContext('2d');
+    type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string; w: number };
+    let sparks: Spark[] = [], shells: { x: number; y: number; to: number; c: string }[] = [];
+    let SW = 0, SH = 0, sraf = 0, slast = 0, next = 0, seen = false;
+    const HUES = ['255,214,130', '255,240,205', '240,170,90', '150,180,255', '130,215,170'];
+    const pick = () => HUES[Math.floor(Math.random() * HUES.length)];
+    const skySize = () => {
+      if (!sky || !sctx) return;
+      SW = sky.clientWidth; SH = sky.clientHeight;
+      sky.width = Math.round(SW * dprOf()); sky.height = Math.round(SH * dprOf());
+      sctx.setTransform(dprOf(), 0, 0, dprOf(), 0, 0);
+    };
+    const burst = (x: number, y: number, c: string) => {
+      const n = 64, v = SH * (0.8 + Math.random() * 0.4);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283 + Math.random() * 0.08, s = v * (i % 2 ? 1 : 0.62) * (0.92 + Math.random() * 0.16);
+        const max = 1.3 + Math.random() * 0.7;
+        sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: max, max, c: i % 2 ? c : '255,240,205', w: 2.1 });
+      }
+    };
+    const step = (dt: number) => {
+      if (!sctx) return;
+      sctx.clearRect(0, 0, SW, SH);
+      sctx.globalCompositeOperation = 'lighter';
+      sctx.lineCap = 'round';
+      shells = shells.filter((s) => {
+        const v = Math.max(50, (s.y - s.to) * 2.4);
+        s.y -= v * dt;
+        sctx.strokeStyle = 'rgba(255,225,160,.8)'; sctx.lineWidth = 1.6;
+        sctx.beginPath(); sctx.moveTo(s.x, s.y); sctx.lineTo(s.x, s.y + 9); sctx.stroke();
+        if (s.y > s.to + 3) return true;
+        burst(s.x, s.to, s.c);
+        return false;
+      });
+      sparks = sparks.filter((s) => {
+        s.life -= dt;
+        if (s.life <= 0) return false;
+        const drag = Math.pow(0.12, dt);
+        s.vx *= drag; s.vy = s.vy * drag + 34 * dt;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        const f = s.life / s.max;
+        sctx.strokeStyle = `rgba(${s.c},${(f * 0.95).toFixed(3)})`; sctx.lineWidth = s.w * (0.5 + f * 0.7);
+        sctx.beginPath(); sctx.moveTo(s.x, s.y); sctx.lineTo(s.x - s.vx * 0.15 - 0.1, s.y - s.vy * 0.15); sctx.stroke();
+        return true;
+      });
+      sctx.globalCompositeOperation = 'source-over';
+    };
+    const skyFrame = (t: number) => {
+      sraf = requestAnimationFrame(skyFrame);
+      const dt = Math.min(0.05, (t - (slast || t)) / 1000);
+      slast = t;
+      if (t > next && shells.length < 3) {
+        next = t + 420 + Math.random() * 900;
+        shells.push({ x: SW * (0.08 + Math.random() * 0.84), y: SH * 0.8, to: SH * (0.2 + Math.random() * 0.22), c: pick() });
+      }
+      step(dt);
+    };
+    const still = () => { // reduced motion: three bursts, caught open
+      skySize(); sparks = []; shells = [];
+      [[0.2, 0.32], [0.5, 0.24], [0.79, 0.34]].forEach(([x, y], i) => burst(SW * x, SH * y, HUES[i]));
+      for (let i = 0; i < 9; i++) step(0.04);
+    };
+
+    const sync = () => {
+      const live = on() && !document.hidden;
+      if (live && !reduced.matches) { if (!raf) { size(); last = 0; raf = requestAnimationFrame(frame); } }
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; ctx?.setTransform(1, 0, 0, 1, 0, 0); ctx?.clearRect(0, 0, cv!.width, cv!.height); }
+      if (live && !reduced.matches && seen) { if (!sraf) { skySize(); slast = 0; sraf = requestAnimationFrame(skyFrame); } }
+      else {
+        if (sraf) { cancelAnimationFrame(sraf); sraf = 0; }
+        if (live && reduced.matches && seen) still();
+      }
+    };
+    if (town) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; sync(); }).observe(town);
+    addEventListener('resize', () => { if (raf) size(); if (sraf) skySize(); else if (seen && on() && reduced.matches) still(); });
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener?.('change', sync);
+    new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-season', 'class'] });
+    sync();
+  }
+</script>
+
+<style>
+  .ny { display: none; }
+  :global(html[data-season='newyear']) .ny { display: block; }
+  :global(html.hc) .ny, :global(html.hc) .ny-town { display: none !important; }
+
+  .ny-confetti {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 45; /* over the page, under the nav glass (50) */
+    pointer-events: none;
+  }
+
+  .ny-town { display: none; }
+  :global(html[data-season='newyear']) .ny-town {
+    display: block;
+    position: relative;
+    height: clamp(190px, 22vw, 330px);
+    margin-top: clamp(1rem, 3vw, 2.5rem);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ny-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ny-town svg { position: absolute; inset: auto 0 0; width: 100%; height: 78%; }
+  .ny-back { fill: #131a2c; }
+  .ny-front { fill: #0a0d17; }
+  .ny-win-back { fill: #c9a35c; opacity: 0.4; }
+  .ny-win { fill: #ffcf7a; opacity: 0.85; }
+  .ny-sign text {
+    font-family: var(--font-display);
+    font-size: 78px;
+    letter-spacing: 0.06em;
+    fill: #ffe2a0;
+    filter: drop-shadow(0 0 7px rgba(255, 190, 90, 0.75)); /* still: a lit sign, never animated */
+  }
+  .ny-sign-legs { fill: none; stroke: #3a3f50; stroke-width: 2.5; }
+</style>

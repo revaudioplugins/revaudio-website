@@ -80,7 +80,7 @@ const clock = JSON.stringify({ start: christmas.start, end: christmas.end });
       // the end at midnight with the page open: the skin comes off in place (a preview stays put)
       if (!preview) {
         if (now >= start && now < end) html.dataset.season = 'xmas';
-        else delete html.dataset.season;
+        else if (html.dataset.season === 'xmas') delete html.dataset.season; // never another season's (New Year's follows)
       }
       if (!count || html.dataset.season !== 'xmas') return;
       const s = Math.max(0, Math.floor((end - now) / 1000));

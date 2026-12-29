@@ -1,0 +1,257 @@
+---
+// New Year's 2027: the offer strip over the nav, site-wide, while html[data-season='newyear'] (BaseLayout's head gate,
+// src/data/season.ts). Same footprint and jobs as the Christmas strip (XmasStrip.astro): it holds the page down by
+// --sale-h, the code copies on a click, the countdown runs to the real end.
+// The strip is the party's banner: midnight-blue lacquer with a gold sunburst, a gold foil ribbon with the offer, the
+// code on a punched party ticket, a gold tinsel fringe along the edge and a string of warm bulbs chasing under it.
+import { newYear } from '../data/season';
+
+const bulbs = Array.from({ length: 32 }, (_, i) => ({ x: ((i + 0.5) / 32) * 100, dl: ((i % 4) * 0.45).toFixed(2) }));
+// The fringe: thin foil strands of uneven length, two shades (SSR-stable).
+let seed = 31;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const strands = (n: number, min: number, max: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const x = ((i + rnd() * 0.8) / n) * 1200, h = min + rnd() * (max - min), w = 2 + rnd() * 1.6;
+    return `M${x.toFixed(1)} 0h${w.toFixed(1)}L${(x + w * 0.7).toFixed(1)} ${h.toFixed(1)}h-${(w * 0.6).toFixed(1)}Z`;
+  }).join('');
+const fringeBack = strands(230, 7, 14);
+const fringeFront = strands(190, 4, 11);
+const clock = JSON.stringify({ start: newYear.start, end: newYear.end });
+---
+
+<div class="ns" data-ny-strip data-clock={clock}>
+  <section class="ns-bar" aria-label={`${newYear.name} sale`}>
+    <span class="ns-kicker">Happy New Year</span>
+    <span class="ns-ribbon"><b>{newYear.pct}%</b> off <span class="ns-wide">everything</span></span>
+    {/* the note sits beside the ticket, not in it: the ticket's mask would cut it */}
+    <span class="ns-tagwrap">
+      <button type="button" class="ns-ticket" data-ny-code={newYear.code} aria-label={`Copy code ${newYear.code}`}>
+        <span class="ns-ticket-with">code</span>
+        <span class="ns-ticket-code">{newYear.code}</span>
+      </button>
+      <span class="ns-copied" aria-live="polite" data-ny-copied></span>
+    </span>
+    <span class="ns-ends">
+      <span class="ns-ends-label">Ends in</span>
+      <span class="ns-odo" aria-hidden="true" data-ny-count></span>
+      <span class="sr-only">Ends {newYear.endLabel}</span>
+    </span>
+  </section>
+  {/* the banner's edge: tinsel, then the bulbs (over the nav's top edge, never takes a click) */}
+  <div class="ns-edge" aria-hidden="true">
+    <svg class="ns-fringe" viewBox="0 0 1200 16" preserveAspectRatio="none">
+      <path class="ns-f-back" d={fringeBack} />
+      <path class="ns-f-front" d={fringeFront} />
+    </svg>
+    <div class="ns-lights">
+      {bulbs.map((b) => <i style={`--x:${b.x.toFixed(2)}%;--dl:-${b.dl}s`}></i>)}
+    </div>
+  </div>
+</div>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('[data-ny-strip]');
+  const html = document.documentElement;
+  if (strip) {
+    const c = JSON.parse(strip.dataset.clock || '{}') as { start: string; end: string };
+    const start = Date.parse(c.start), end = Date.parse(c.end);
+    const preview = html.dataset.seasonPreview === '1';
+    // A dev preview before the sale runs the clock as if it were 09:00 PT on its first day.
+    const skew = preview && (Date.now() < start || Date.now() >= end) ? start + 9 * 3600e3 - Date.now() : 0;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const count = strip.querySelector<HTMLElement>('[data-ny-count]');
+    const render = () => {
+      const now = Date.now() + skew;
+      // midnight with the page open: Christmas hands over to this skin, and this one comes off, in place
+      if (!preview) {
+        if (now >= start && now < end) html.dataset.season = 'newyear';
+        else if (html.dataset.season === 'newyear') delete html.dataset.season;
+      }
+      if (!count || html.dataset.season !== 'newyear') return;
+      const s = Math.max(0, Math.floor((end - now) / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      const phone = innerWidth <= 720;
+      const units = phone ? (d ? [`${d}d`, `${pad(h)}h`] : [`${h}h`, `${pad(m)}m`]) : (d ? [`${d}d`] : []).concat([`${pad(h)}h`, `${pad(m)}m`, `${pad(s % 60)}s`]);
+      count.innerHTML = units.map((u) => `<span>${u}</span>`).join('');
+    };
+    render();
+    setInterval(render, 1000);
+
+    const btn = strip.querySelector<HTMLButtonElement>('[data-ny-code]');
+    const note = strip.querySelector<HTMLElement>('[data-ny-copied]');
+    let t = 0;
+    btn?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.nyCode || ''); } catch { return; }
+      // the cart opens Paddle with the code already applied: nothing to paste
+      if (note) note.textContent = 'Applied for you at payment';
+      btn.classList.add('is-copied');
+      clearTimeout(t);
+      t = window.setTimeout(() => { btn.classList.remove('is-copied'); if (note) note.textContent = ''; }, 1600);
+    });
+  }
+</script>
+
+<style>
+  :global(html[data-season='newyear']) { --sale-h: 46px; }
+  @media (max-width: 720px) { :global(html[data-season='newyear']) { --sale-h: 42px; } }
+
+  .ns { display: none; }
+  :global(html[data-season='newyear']) .ns {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 51; /* over nav.site-nav (50) */
+    height: var(--sale-h);
+  }
+  .ns-bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.8rem, 2.2vw, 2rem);
+    padding: 0 1rem 3px;
+    position: relative;
+    overflow: hidden;
+    color: var(--fg);
+    /* midnight lacquer, a gold sunburst rising from the middle of its lower edge */
+    background:
+      radial-gradient(50% 170% at 50% 125%, rgba(255, 205, 120, 0.2), transparent 70%),
+      repeating-conic-gradient(from -90deg at 50% 135%, rgba(232, 200, 120, 0.075) 0 2deg, transparent 2deg 6deg),
+      linear-gradient(180deg, #18213b, #0f1629 60%, #0a0f1d);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  :where(.ns button) { font: inherit; text-transform: inherit; letter-spacing: inherit; border: 0; background: none; padding: 0; cursor: copy; color: inherit; -webkit-tap-highlight-color: transparent; }
+
+  .ns-kicker {
+    font-family: 'Yellowtail', cursive;
+    font-size: 1.65rem;
+    line-height: 1;
+    color: #fff3d6;
+    white-space: nowrap;
+    translate: 0 1px;
+    text-shadow: 0 0 10px rgba(255, 210, 140, 0.35), 0 2px 0 #6e5424;
+  }
+  /* the offer: a gold foil ribbon, notched ends, dark letters pressed into it */
+  .ns-ribbon {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #22180a;
+    padding: 0.34rem 1.5rem 0.26rem;
+    background:
+      linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 47%, transparent 56%),
+      linear-gradient(180deg, #f6dc98, #dcb45f 50%, #b1863a);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+    text-shadow: 0 1px 0 rgba(255, 244, 210, 0.6);
+  }
+  .ns-ribbon b { font-weight: 400; }
+  /* the code: a party ticket, punched round at both ends, a tear line after "code" */
+  .ns-ticket {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.95rem 0.26rem;
+    background: linear-gradient(180deg, #fbf1d9, #ecdcb6 70%, #dcc894);
+    color: #2a1d0c;
+    -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 5px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat;
+    rotate: -1.5deg;
+    transition: rotate 0.14s cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  }
+  .ns-ticket:hover { rotate: 2.5deg; }
+  .ns-ticket-with {
+    font: 600 0.6rem/1.6 var(--font-mono);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    padding-right: 0.45rem;
+    margin-right: 0.55rem;
+    border-right: 1px dashed rgba(42, 29, 12, 0.55);
+  }
+  .ns-ticket-code { font-family: var(--font-display); font-size: 1.22rem; line-height: 1; letter-spacing: 0.1em; color: #16203c; }
+  .ns-ticket:focus-visible { outline: 2px solid #ffe39a; outline-offset: -3px; }
+  .ns-tagwrap { position: relative; display: inline-flex; border-radius: 2px; }
+  .ns-copied {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    background: #16203c;
+    color: #fff3d6;
+    font: 600 0.58rem/1 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .is-copied + .ns-copied { opacity: 1; }
+  /* wider than a phone the note covers the ticket alone, in two lines */
+  @media (min-width: 721px) {
+    .ns-copied { left: 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.15; }
+  }
+
+  .ns-ends { display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
+  .ns-ends-label { font: 600 0.6rem/1 var(--font-mono); letter-spacing: 0.28em; text-transform: uppercase; color: #b3bdd6; }
+  .ns-odo { display: inline-flex; gap: 3px; }
+  .ns-odo :global(span) {
+    min-width: 1.85em;
+    padding: 0.2rem 0.3rem 0.16rem;
+    text-align: center;
+    font: 600 0.82rem/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: #ffe6a8;
+    background: linear-gradient(180deg, #0b0a09, #1d1916 50%, #0b0a09);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(232, 200, 120, 0.4), inset 0 3px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ── the edge ── */
+  .ns-edge { position: absolute; left: 0; right: 0; top: calc(100% - 3px); height: 22px; pointer-events: none; }
+  .ns-edge::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; z-index: 1; background: linear-gradient(180deg, #f6dc98, #a57c33); }
+  .ns-fringe { position: absolute; inset: 1px 0 auto; width: 100%; height: 9px; } /* short: it must not reach the nav buttons */
+  .ns-f-back { fill: #8c6f3a; }
+  .ns-f-front { fill: #e3bd68; }
+  .ns-lights { position: absolute; inset: 0; z-index: 2; }
+  .ns-lights i {
+    position: absolute;
+    left: var(--x);
+    top: 3px;
+    width: 7px;
+    height: 7px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fffdf4 0 25%, #ffd27a 65%);
+    box-shadow: 0 0 6px 1px #ffc860, 0 0 14px 3px rgba(255, 190, 90, 0.4);
+    /* opacity only: a looping box-shadow redraws every bulb every frame (tasks/handoff.md, 2026-12-23) */
+    animation: ns-chase 1.8s ease-in-out var(--dl) infinite;
+  }
+  @keyframes ns-chase { 0%, 50%, 100% { opacity: 1; } 75% { opacity: 0.35; } }
+
+  @media (max-width: 1080px) { .ns-wide { display: none; } }
+  @media (max-width: 900px) {
+    .ns-kicker { font-size: 1.4rem; }
+    .ns-ends-label { display: none; }
+  }
+  @media (max-width: 720px) {
+    .ns-bar { gap: 0.6rem; padding: 0 0.6rem 3px; }
+    .ns-kicker { display: none; }
+    .ns-ribbon { font-size: 1.05rem; padding: 0.28rem 1.15rem 0.22rem; }
+    .ns-ticket-with { display: none; }
+    .ns-ticket-code { font-size: 1.02rem; }
+    .ns-odo :global(span) { font-size: 0.72rem; }
+    .ns-lights i:nth-child(even) { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ns-lights i { animation: none; }
+    .ns-ticket { transition: none; }
+  }
+  :global(html.hc) .ns-bar { background: var(--bg-0); box-shadow: none; }
+  :global(html.hc) .ns-edge { display: none; }
+</style>

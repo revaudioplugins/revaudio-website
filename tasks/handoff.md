@@ -1,3 +1,16 @@
+## 2026-12-28 — New Year's skin, code NY2027 (Claude Code, Gil's Mac, Opus 5.6) — branch `feat/newyear-skin` (worktree `../revaudio-website-newyear`)
+
+Gil: "the same concept, but for New Year's", code NY2027, right after Christmas, off Jan 3 00:00 PT. Claim: CLOSED at the push.
+- **Schedule** (`src/data/season.ts` `newYear`): starts at `christmas.end` (Dec 30 00:00 PT), ends 2027-01-03 00:00 PT, 40% like Christmas.
+  The browser switches by itself, also on a page left open. `seasons` lists both; the head gate, cart and price lines read it.
+- **Pieces:** `NewYearStrip` (midnight lacquer, gold ribbon, ticket code, tinsel, bulbs), `NewYearSkin` (foil confetti; town, 2027 sign and
+  fireworks over the footer), `NewYearTransition` (doors shut, clock runs to twelve; confetti on arrival), TV roll 5
+  (`tools/make-newyear-tv-frame.mjs`: roll 2 + mirror ball, bow, confetti), price lines on product pages, /obdtune, /widebeam.
+- **Fixed on the way:** `XmasStrip`'s clock deleted any `html[data-season]` that wasn't its own; it now clears only 'xmas'.
+- **Preview:** `npm run dev`, any page with `?season=newyear` (`?season=off` clears).
+- **Checks (built site):** chromium 108 passed, 1 skipped; mobile-safari 102 passed, 5 skipped, then the season, cart and trial-plate specs
+  again after the last change (fireworks size). New `tests/season-handover.spec.ts`: both midnights. Not checked: a real phone, real Safari.
+
 ## 2026-12-24 - Security checkup: the site's share (Claude Code `Bot submissions process [5127a3]`, Yoni's laptop 2, Fable 5.2) - main, pushed
 
 Yoni asked for a security checkup of the site and said "do all and deploy". The findings and the backend fixes are in the RevLimiter repo's `tasks/handoff.md` (private); this repo is public, so nothing about open problems is written here.

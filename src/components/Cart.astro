@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import { pluginImage } from '../lib/images';
 import { plugins } from '../data/plugins';
 import { saleBundle, salePhases } from '../data/sale';
-import { christmas } from '../data/season';
+import { seasons } from '../data/season';
 import bundleThumbSrc from '../assets/sale/bundle-thumb.png';
 import TermsContent from './legal/TermsContent.astro';
 import EulaContent from './legal/EulaContent.astro';
@@ -69,10 +69,10 @@ const bundleThumb = await getImage({ src: bundleThumbSrc, width: 288, format: 'w
 cartCatalog[saleBundle.slug] = { name: saleBundle.name, price: saleBundle.priceUsd, img: bundleThumb.src, formats: saleBundle.formats, meta: saleBundle.meta, includes: saleBundle.slugs };
 // Site-wide seasonal codes (Gil 2026-12-17: people missed SANTA because only Paddle's own field took it). Keyed by
 // the head gate's html[data-sale] / html[data-season] value; the cart names the code and rides it into Paddle.
-// Personal codes never go here. A new season adds its line.
+// Personal codes never go here. A new season joins src/data/season.ts's list.
 const seasonCodes: Record<string, { name: string; code: string; pct: number; start: number; end: number }> = {};
 for (const p of salePhases) seasonCodes[p.id] = { name: p.name, code: p.code, pct: p.pct, start: Date.parse(p.start), end: Date.parse(p.end) };
-seasonCodes[christmas.id] = { name: christmas.name, code: christmas.code, pct: christmas.pct, start: Date.parse(christmas.start), end: Date.parse(christmas.end) };
+for (const s of seasons) seasonCodes[s.id] = { name: s.name, code: s.code, pct: s.pct, start: Date.parse(s.start), end: Date.parse(s.end) };
 ---
 
 <script is:inline type="application/json" data-cart-catalog set:html={JSON.stringify(cartCatalog).replace(/</g, '\\u003c')}></script>

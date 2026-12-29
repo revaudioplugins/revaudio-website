@@ -18,6 +18,7 @@ import { test, expect, type Page } from '@playwright/test';
 const DAYS = [
   { name: 'a plain day', at: '2027-03-10T12:00:00Z' },
   { name: 'the Christmas sale', at: '2026-12-20T12:00:00Z' },
+  { name: 'the New Year\'s sale', at: '2027-01-01T12:00:00Z' },
 ];
 
 type Call = unknown[];

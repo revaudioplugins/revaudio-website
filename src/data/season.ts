@@ -20,3 +20,21 @@ export const christmas = {
   /** Shown to screen readers as the countdown's plain-words end. */
   endLabel: 'Wednesday, December 30, 00:00 Pacific',
 };
+
+// New Year's 2027 (Gil 2026-12-28: "the same concept, but for New Year's"; code NY2027): starts the second Christmas
+// ends, off Jan 3, 12 a.m. PT. Same 40% as Christmas. Its own pieces: NewYearStrip, NewYearSkin, NewYearTransition and
+// the TV's roll 5. Preview in dev: ?season=newyear.
+export const newYear = {
+  id: 'newyear' as const,
+  name: "New Year's",
+  start: christmas.end,
+  /** Exclusive. */
+  end: '2027-01-03T00:00:00-08:00',
+  pct: 40,
+  /** Has to exist in Paddle, on every product, before the start. */
+  code: 'NY2027',
+  endLabel: 'Sunday, January 3, 00:00 Pacific',
+};
+
+/** Every season, in order. The head gate, the cart and the price lines read this; they never overlap. */
+export const seasons = [christmas, newYear];

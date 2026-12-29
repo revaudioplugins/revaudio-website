@@ -8,7 +8,7 @@
    trial (TrialStamp / TrialPlates), the price on the door, and the door's
    terms list (machines, refund, no iLok). Change them together. */
 import { fmtPrice, type Plugin } from '../data/plugins';
-import { christmas } from '../data/season';
+import { seasons } from '../data/season';
 
 interface Props {
   plugin: Plugin;
@@ -17,9 +17,9 @@ interface Props {
 }
 
 const { plugin, hasDemos, buyable } = Astro.props;
-// Christmas (src/data/season.ts): what the price costs with the code, cents when not whole ($29.40)
-const xmasUsd = (usd: number) => {
-  const v = Math.round(usd * (100 - christmas.pct)) / 100;
+// The season (src/data/season.ts: Christmas, New Year's): what the price costs with the code, cents when not whole ($29.40)
+const seasonUsd = (usd: number, pct: number) => {
+  const v = Math.round(usd * (100 - pct)) / 100;
   return Number.isInteger(v) ? fmtPrice(v) : `$${v.toFixed(2)}`;
 };
 ---
@@ -41,12 +41,12 @@ const xmasUsd = (usd: number) => {
       <li>No iLok</li>
     </ul>
   )}
-  {/* its own group, so it wraps whole (phones: its own line); shown only under html[data-season='xmas'] */}
-  {buyable && plugin.introPriceUsd != null && (
-    <ul class="hf-group hf-xmas">
-      <li><span class="hf-xmas-usd">{xmasUsd(plugin.introPriceUsd)}</span> · {christmas.code} applied at payment</li>
+  {/* its own group, so it wraps whole (phones: its own line); one per season, shown only under its html[data-season] */}
+  {buyable && plugin.introPriceUsd != null && seasons.map((s) => (
+    <ul class={`hf-group hf-season hf-s-${s.id}`}>
+      <li><span class="hf-season-usd">{seasonUsd(plugin.introPriceUsd!, s.pct)}</span> · {s.code} applied at payment</li>
     </ul>
-  )}
+  ))}
 </div>
 
 <style>
@@ -89,12 +89,13 @@ const xmasUsd = (usd: number) => {
   .hf-link:hover { text-decoration-color: currentColor; }
   .hf-link:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 2px; }
   .hf-play { font-size: 0.85em; }
-  /* Christmas: the price with the code, a quiet fact in the row's own type; leaves with the season (no JS) */
+  /* The season: the price with the code, a quiet fact in the row's own type; leaves with the season (no JS) */
   /* always its own line (a separator dot never starts it), no row gap above: it adds only its own height */
-  .hf-xmas { display: none; flex-basis: 100%; margin-top: -0.35rem; }
-  .hf-group + .hf-group.hf-xmas::before { content: none; }
-  :global(html[data-season='xmas']) .hf-xmas { display: flex; }
-  .hf-xmas-usd { color: var(--fg); }
+  .hf-season { display: none; flex-basis: 100%; margin-top: -0.35rem; }
+  .hf-group + .hf-group.hf-season::before { content: none; }
+  :global(html[data-season='xmas']) .hf-s-xmas,
+  :global(html[data-season='newyear']) .hf-s-newyear { display: flex; }
+  .hf-season-usd { color: var(--fg); }
 
   /* Phones: the hero stack is centred under the door ([slug].astro); one
      group per line, a touch smaller so the facts group fits a 360px row. */
@@ -106,6 +107,6 @@ const xmasUsd = (usd: number) => {
       letter-spacing: 0.05em;
     }
     .hf-group + .hf-group::before { content: none; }
-    .hf-xmas { font-size: 0.75rem; }
+    .hf-season { font-size: 0.75rem; }
   }
 </style>

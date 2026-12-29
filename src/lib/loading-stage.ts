@@ -36,7 +36,7 @@ export const GAUGE_ART: Record<string, string> = {
 // known in the head; the garage is not, see the top)
 export const STAGE_ART = `(function () {
   var H = document.documentElement;
-  if (H.classList.contains('hc') || H.classList.contains('xm-arrive') || location.hash || /[?&](plugin|cat)=/.test(location.search)) return;
+  if (H.classList.contains('hc') || H.classList.contains('xm-arrive') || H.classList.contains('ny-arrive') || location.hash || /[?&](plugin|cat)=/.test(location.search)) return;
   // first in the line with the page's own code and type: on a slow line the hidden menu's pictures would take it
   var art = ${JSON.stringify(GAUGE_ART)}, L = window.__thArt = {};
   for (var k in art) { var i = new Image(); i.decoding = 'async'; i.fetchPriority = 'high'; i.src = art[k]; i.k = k; L[k] = i; }
@@ -48,8 +48,8 @@ export const STAGE_START = `(function () {
   // (?plugin= / ?cat= / #...)
   if (H.classList.contains('ho-on') || H.classList.contains('hc') || location.hash || /[?&](plugin|cat)=/.test(q)) return;
   H.classList.add('th-on');
-  // the Christmas present (BaseLayout's xm-arrive) is the wait on an arrival from another page: no stage under it
-  if (H.classList.contains('xm-arrive')) return;
+  // the season's cover (BaseLayout's xm-arrive / ny-arrive) is the wait on an arrival from another page: no stage under it
+  if (H.classList.contains('xm-arrive') || H.classList.contains('ny-arrive')) return;
   H.classList.add('ld-on');
   // the set is on screen by 1.5 s whatever becomes of the stage's own script (which fades it in sooner)
   setTimeout(function () { if (H.classList.contains('ld-on')) H.classList.add('ld-fr'); }, 1500);

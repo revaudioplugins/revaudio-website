@@ -19,8 +19,11 @@ import SaleTransition from '../components/SaleTransition.astro';
 import XmasStrip from '../components/XmasStrip.astro';
 import XmasSkin from '../components/XmasSkin.astro';
 import XmasTransition from '../components/XmasTransition.astro';
+import NewYearStrip from '../components/NewYearStrip.astro';
+import NewYearSkin from '../components/NewYearSkin.astro';
+import NewYearTransition from '../components/NewYearTransition.astro';
 import { salePhases, saleSoonFrom } from '../data/sale';
-import { christmas } from '../data/season';
+import { seasons } from '../data/season';
 import { site } from '../data/site';
 import { buyable as widebeamBuyable } from '../data/widebeam';
 
@@ -35,8 +38,8 @@ const saleSoon = [Date.parse(saleSoonFrom), Date.parse(salePhases[0].start)];
 const salePreviewOk = import.meta.env.DEV;
 // /widebeam keeps the sale strip off only while WIDE BEAM can't be bought (src/data/widebeam.ts buyable())
 const wbNoSale = !widebeamBuyable();
-// Christmas 2026 (src/data/season.ts): its own gate, html[data-season], so the BF/CM bundle stays off the TV.
-const xmasClock = [Date.parse(christmas.start), Date.parse(christmas.end)];
+// Christmas 2026, New Year's 2027 (src/data/season.ts): their own gate, html[data-season], so the BF/CM bundle stays off the TV.
+const seasonClock = seasons.map((s) => [s.id, Date.parse(s.start), Date.parse(s.end)]);
 
 interface Props {
   title: string;
@@ -141,26 +144,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       } catch (e) {}
     </script>
 
-    {/* Christmas 2026 (src/data/season.ts): the strip (XmasStrip) and --sale-h on the first frame, then the
-        arrival half of the gift-wrap page change (XmasTransition) if fresh. ?season=xmas|off previews in dev only.
+    {/* The season (src/data/season.ts: Christmas, New Year's): its strip and --sale-h on the first frame, then the
+        arrival half of its page change (XmasTransition / NewYearTransition) if fresh. ?season=xmas|newyear|off
+        previews in dev only.
         A live BF/CM phase wins (they never overlap). */}
-    <script is:inline define:vars={{ xmasClock, salePreviewOk }}>
+    <script is:inline define:vars={{ seasonClock, salePreviewOk }}>
       try {
         var xH = document.documentElement, xNow = Date.now();
-        var xOn = xNow >= xmasClock[0] && xNow < xmasClock[1];
+        var xOn = '', xIds = [];
+        for (var xi = 0; xi < seasonClock.length; xi++) {
+          xIds.push(seasonClock[xi][0]);
+          if (xNow >= seasonClock[xi][1] && xNow < seasonClock[xi][2]) xOn = seasonClock[xi][0];
+        }
         if (salePreviewOk) {
           var xQ = new URLSearchParams(location.search).get('season');
           if (xQ === 'off') sessionStorage.removeItem('season-preview');
-          else if (xQ === 'xmas') sessionStorage.setItem('season-preview', xQ);
-          if (sessionStorage.getItem('season-preview') === 'xmas') { xOn = true; xH.dataset.seasonPreview = '1'; }
+          else if (xIds.indexOf(xQ) >= 0) sessionStorage.setItem('season-preview', xQ);
+          var xP = sessionStorage.getItem('season-preview');
+          if (xIds.indexOf(xP) >= 0) { xOn = xP; xH.dataset.seasonPreview = '1'; }
         }
         if (xOn && !xH.dataset.sale) {
-          xH.dataset.season = 'xmas';
+          xH.dataset.season = xOn;
           delete xH.dataset.saleSoon;
-          var xA = sessionStorage.getItem('xm-arrive');
-          if (xA && xNow - +xA < 5000) xH.classList.add('xm-arrive');
+          var xC = xOn === 'xmas' ? 'xm-arrive' : 'ny-arrive', xA = sessionStorage.getItem(xC);
+          if (xA && xNow - +xA < 5000) xH.classList.add(xC);
         }
         sessionStorage.removeItem('xm-arrive');
+        sessionStorage.removeItem('ny-arrive');
       } catch (e) {}
     </script>
 
@@ -186,6 +196,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         html[data-sale] back on a live sale date (the head script above clears it there) */}
     {!(wbNoSale && /^\/widebeam(\/|$)/.test(Astro.url.pathname)) && <SaleStrip />}
     <XmasStrip />
+    <NewYearStrip />
     {/* the smoke: two drifting haze plates + veil, fixed behind the page (src/lib/haze.ts) */}
     <div class="haze" data-haze aria-hidden="true">
       <div class="haze-plate h1" data-haze-1></div>
@@ -206,6 +217,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <SaleTransition />
     <XmasSkin />
     <XmasTransition />
+    <NewYearSkin />
+    <NewYearTransition />
     {/* the sale's offer pop-up (SaleIntro.astro, Gil) is off: the bundle lives on the TV instead (Dan 2026-11-25) */}
     <script>
       import { initMotion } from '../lib/motion';
