@@ -1,7 +1,7 @@
 ## 2026-12-28 — New Year's skin, code NY2027 (Claude Code, Gil's Mac, Opus 5.6) — branch `feat/newyear-skin` (worktree `../revaudio-website-newyear`)
 
 Gil: "the same concept, but for New Year's", code NY2027, right after Christmas, off Jan 3 00:00 PT. Claim: CLOSED at the push.
-- **Schedule** (`src/data/season.ts` `newYear`): starts at `christmas.end` (Dec 30 00:00 PT), ends 2027-01-03 00:00 PT, 40% like Christmas.
+- **Schedule** (`src/data/season.ts` `newYear`): starts at `christmas.end` (Dec 30 00:00 PT), ends 2027-01-03 00:00 PT, 30% (Gil, same day; first pushed as 40).
   The browser switches by itself, also on a page left open. `seasons` lists both; the head gate, cart and price lines read it.
 - **Pieces:** `NewYearStrip` (midnight lacquer, gold ribbon, ticket code, tinsel, bulbs), `NewYearSkin` (foil confetti; town, 2027 sign and
   fireworks over the footer), `NewYearTransition` (doors shut, clock runs to twelve; confetti on arrival), TV roll 5
